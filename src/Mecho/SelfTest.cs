@@ -1347,6 +1347,8 @@ public sealed partial class PetWindow
             _save.Fullness = 60;
             _save.FoodGroup = "";
             if (SpawnWish(DateTime.Now, announce: false) == null) throw new Exception("не се появи желание");
+            // Без насрочени за днес (иначе след изпълнението може да изникне същото ястие наново).
+            _save.WishTimes = "";
             var w = Wishes();
             if (w.Length == 0) throw new Exception("няма желания");
             if (w.Any(f => !Kitchen.FitsNow(f, DateTime.Now))) throw new Exception("желание не за това хранене");
