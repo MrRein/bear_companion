@@ -2286,8 +2286,8 @@ public sealed class MenuWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
-        // Само иконката (думата „Ситост“/„Енергия“ – при посочване).
-        var ic = Icon(icon);
+        // Само иконката (думата „Ситост“/„Енергия“ – при посочване); голяма – колкото лентата.
+        var ic = Icon(icon, 2);
         ic.VerticalAlignment = VerticalAlignment.Center;
         ic.Margin = new Thickness(0, 0, 6 * U, 0);
         ic.ToolTip = Tip(label);
