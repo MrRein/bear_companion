@@ -286,22 +286,27 @@ public static class PixelBar
         return Cache[key] = Bitmap(px, w, h);
     }
 
-    /// <summary>Малки звена на храната: отделни заоблени звенца 2×3 – зелени (дава) или червени (взима).</summary>
+    /// <summary>
+    /// Малки звена на храната (рисунката на Тут): свързани звенца 2×3 с обща черта между тях,
+    /// контур отгоре/отдолу само над звената (ъглите – празни) – зелени (дава) или червени (взима).
+    /// </summary>
     public static BitmapSource Mini(int cells, bool minus)
     {
         cells = Math.Clamp(cells, 1, 10);
-        string key = $"mini|{cells}|{minus}";
+        string key = $"mini2|{cells}|{minus}";
         if (Cache.TryGetValue(key, out var hit)) return hit;
         var lv = Levels[minus ? 0 : 9];
-        int w = cells * 5 - 1, h = 5;
+        int w = 1 + cells * 3, h = 5;
         var px = new Color?[w, h];
+        for (int i = 0; i <= cells; i++)
+            for (int y = 1; y <= 3; y++) px[i * 3, y] = Ink;
         for (int i = 0; i < cells; i++)
-        {
-            int x = i * 5;
-            px[x + 1, 0] = px[x + 2, 0] = px[x + 1, 4] = px[x + 2, 4] = Ink;
-            for (int y = 1; y <= 3; y++) { px[x, y] = Ink; px[x + 3, y] = Ink; }
-            for (int dx = 1; dx <= 2; dx++) { px[x + dx, 1] = lv.Light; px[x + dx, 2] = lv.Base; px[x + dx, 3] = lv.Dark; }
-        }
+            for (int dx = 1; dx <= 2; dx++)
+            {
+                int x = i * 3 + dx;
+                px[x, 0] = Ink; px[x, 4] = Ink;
+                px[x, 1] = lv.Light; px[x, 2] = lv.Base; px[x, 3] = lv.Dark;
+            }
         return Cache[key] = Bitmap(px, w, h);
     }
 
