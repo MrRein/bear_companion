@@ -209,4 +209,114 @@ public static class PixelBar
         bmp.Freeze();
         return Cache[key] = bmp;
     }
+
+    // ───────────── Дизайнът на Тут (ноември): едноцветни звена в дървена рамка ─────────────
+
+    /// <summary>Цветовете на пълно звено по броя звена (1 – червено … 10 – зелено): основа, светла ивица, сянка.</summary>
+    private static readonly (Color Base, Color Light, Color Dark)[] Levels =
+    {
+        (C(255, 49, 6), C(255, 215, 201), C(208, 32, 3)),      // 1
+        (C(255, 86, 13), C(255, 222, 202), C(208, 59, 6)),     // 2
+        (C(255, 163, 29), C(255, 238, 204), C(209, 122, 19)),  // 3
+        (C(255, 163, 29), C(255, 238, 204), C(209, 122, 19)),  // 4
+        (C(255, 228, 44), C(255, 250, 207), C(202, 172, 30)),  // 5
+        (C(255, 228, 44), C(255, 250, 207), C(202, 172, 30)),  // 6
+        (C(206, 236, 45), C(255, 253, 204), C(154, 173, 30)),  // 7
+        (C(206, 236, 45), C(255, 253, 204), C(154, 173, 30)),  // 8
+        (C(161, 237, 45), C(252, 254, 203), C(123, 173, 30)),  // 9
+        (C(161, 237, 45), C(252, 254, 203), C(123, 173, 30)),  // 10
+    };
+
+    private static readonly Color Ink = C(14, 23, 37), WoodTop = C(192, 143, 99), WoodSide = C(160, 114, 74),
+        WoodLow = C(122, 82, 52), WoodBottom = C(107, 73, 49), Warn = C(236, 79, 45);
+    // Празно звено – отгоре надолу.
+    private static readonly Color[] EmptyRows = { C(215, 198, 168), C(229, 215, 191), C(232, 220, 197), C(229, 215, 191), C(226, 210, 184) };
+
+    /// <summary>
+    /// Лентата (ситост, енергия, страници): filled от cells звена, всички в цвета на level (1–10).
+    /// warn – червена рамка отвън (гладен). Мястото за рамката е запазено винаги (размерът не скача).
+    /// </summary>
+    public static BitmapSource Bar(int filled, int cells, int level, bool warn)
+    {
+        cells = Math.Max(1, cells);
+        filled = Math.Clamp(filled, 0, cells);
+        level = Math.Clamp(level, 1, 10);
+        string key = $"bar|{filled}|{cells}|{level}|{warn}";
+        if (Cache.TryGetValue(key, out var hit)) return hit;
+        // Рамката: 1 (контур) + 1 (дърво) + звената (по 5: 4 вътре + обща черта) + 1 черта + 1 дърво + 1 контур.
+        int iw = 3 + cells * 5 + 1 + 1, ih = 12;          // вътрешната част (без червената рамка)
+        int w = iw + 2, h = ih + 2;                        // +1 отвсякъде за червената рамка
+        var px = new Color?[w, h];
+        void P(int x, int y, Color c) => px[x + 1, y + 1] = c;
+        // Червената рамка (заоблена).
+        if (warn)
+        {
+            for (int x = 1; x < w - 1; x++) { px[x, 0] = Warn; px[x, h - 1] = Warn; }
+            for (int y = 1; y < h - 1; y++) { px[0, y] = Warn; px[w - 1, y] = Warn; }
+        }
+        // Контур и дърво.
+        for (int x = 1; x < iw - 1; x++) { P(x, 0, Ink); P(x, ih - 1, Ink); }
+        for (int y = 1; y < ih - 1; y++) { P(0, y, Ink); P(iw - 1, y, Ink); }
+        for (int x = 1; x < iw - 1; x++)
+            for (int y = 1; y < ih - 1; y++)
+                P(x, y, y == 1 ? WoodTop : y == ih - 3 ? WoodLow : y == ih - 2 ? WoodBottom : WoodSide);
+        P(1, ih - 3, WoodBottom); P(iw - 2, ih - 3, WoodBottom);
+        P(1, 2, WoodTop); P(iw - 2, 2, WoodTop);
+        // Звената: обща черна рамка, между тях черти; ъглите на всяко звено – дърво (заоблени).
+        int x0 = 2, y0 = 2, cw = 4, rows = 5;
+        int right = x0 + cells * (cw + 1);
+        for (int x = x0; x <= right; x++) { P(x, y0, Ink); P(x, y0 + rows + 1, Ink); }
+        for (int i = 0; i <= cells; i++)
+        {
+            int cx = x0 + i * (cw + 1);
+            for (int y = y0 + 1; y <= y0 + rows; y++) P(cx, y, Ink);
+            P(cx, y0, WoodSide); P(cx, y0 + rows + 1, WoodSide);
+        }
+        var lv = Levels[level - 1];
+        for (int i = 0; i < cells; i++)
+        {
+            bool full = i < filled;
+            for (int dx = 0; dx < cw; dx++)
+                for (int dy = 0; dy < rows; dy++)
+                {
+                    var c = full ? (dy == 1 ? lv.Light : dy >= 3 ? lv.Dark : lv.Base) : EmptyRows[dy];
+                    P(x0 + 1 + i * (cw + 1) + dx, y0 + 1 + dy, c);
+                }
+        }
+        return Cache[key] = Bitmap(px, w, h);
+    }
+
+    /// <summary>Малки звена на храната: отделни заоблени звенца 2×3 – зелени (дава) или червени (взима).</summary>
+    public static BitmapSource Mini(int cells, bool minus)
+    {
+        cells = Math.Clamp(cells, 1, 10);
+        string key = $"mini|{cells}|{minus}";
+        if (Cache.TryGetValue(key, out var hit)) return hit;
+        var lv = Levels[minus ? 0 : 9];
+        int w = cells * 5 - 1, h = 5;
+        var px = new Color?[w, h];
+        for (int i = 0; i < cells; i++)
+        {
+            int x = i * 5;
+            px[x + 1, 0] = px[x + 2, 0] = px[x + 1, 4] = px[x + 2, 4] = Ink;
+            for (int y = 1; y <= 3; y++) { px[x, y] = Ink; px[x + 3, y] = Ink; }
+            for (int dx = 1; dx <= 2; dx++) { px[x + dx, 1] = lv.Light; px[x + dx, 2] = lv.Base; px[x + dx, 3] = lv.Dark; }
+        }
+        return Cache[key] = Bitmap(px, w, h);
+    }
+
+    private static BitmapSource Bitmap(Color?[,] px, int w, int h)
+    {
+        var bytes = new byte[w * h * 4];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (px[x, y] is not { } c) continue;
+                int o = (y * w + x) * 4;
+                bytes[o] = c.B; bytes[o + 1] = c.G; bytes[o + 2] = c.R; bytes[o + 3] = 255;
+            }
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, bytes, w * 4);
+        bmp.Freeze();
+        return bmp;
+    }
 }

@@ -1747,8 +1747,9 @@ public sealed class MenuWindow : Window
                 row.Children.Add(heart);
                 foreach (var f in wishes)
                 {
-                    var img = Pixel(_pet.FoodMenuImage(f), 2);
-                    img.Margin = new Thickness(0, 0, 6 * U, 0);
+                    // Желаната храна – по-голяма (да личи какво му се яде).
+                    var img = Pixel(_pet.FoodMenuImage(f), 4);
+                    img.Margin = new Thickness(0, 0, 8 * U, 0);
                     img.VerticalAlignment = VerticalAlignment.Center;
                     img.ToolTip = Tip("Иска му се: " + f.Name + " (в Храна)");
                     row.Children.Add(img);
@@ -2292,8 +2293,8 @@ public sealed class MenuWindow : Window
         ic.ToolTip = Tip(label);
         grid.Children.Add(ic);
 
-        // Лентата – пикселна картинка (PixelBar): обща рамка със заоблени ъгли, звена с половинки.
-        var track = BarImage(PixelBar.Big(0, Segments, PixelBar.Empty));
+        // Лентата – пикселна картинка (PixelBar.Bar, дизайнът на Тут): дървена рамка, едноцветни звена.
+        var track = BarImage(PixelBar.Bar(0, Segments, 1, warn: false));
         track.VerticalAlignment = VerticalAlignment.Center;
         segments = track;
         Grid.SetColumn(track, 1);
@@ -2315,13 +2316,21 @@ public sealed class MenuWindow : Window
         return img;
     }
 
-    /// <summary>Лентата: колко половинки са пълни (закръглено до половин звено), цветът – по нивото.</summary>
-    private static void SetBar(Image bar, TextBlock text, double value, string word)
+    /// <summary>
+    /// Лентата: колко звена са пълни (закръглено; нещичко има – поне 1), всички в цвета за този брой
+    /// (1 – червено … 10 – зелено). warnLow – червена рамка при 0–2 звена (храната).
+    /// </summary>
+    private static void SetBar(Image bar, TextBlock text, double value, string word, bool warnLow = false)
     {
-        int halves = (int)Math.Round(Math.Clamp(value, 0, 100) / 100 * Segments * 2);
-        if (value > 0 && halves == 0) halves = 1;   // нещичко има – поне половинка
-        var bmp = PixelBar.Big(halves, Segments, PixelBar.Level((halves + 1) / 2));
-        if (!ReferenceEquals(bar.Source, bmp)) bar.Source = bmp;
+        int cells = (int)Math.Round(Math.Clamp(value, 0, 100) / 100 * Segments);
+        if (value > 0 && cells == 0) cells = 1;
+        var bmp = PixelBar.Bar(cells, Segments, cells, warnLow && cells <= 2);
+        if (!ReferenceEquals(bar.Source, bmp))
+        {
+            bar.Source = bmp;
+            bar.Width = bmp.PixelWidth * P;
+            bar.Height = bmp.PixelHeight * P;
+        }
         if (text.Text == word) return;
         text.Text = word;
         if (text.Parent is FrameworkElement row) row.ToolTip = Tip(char.ToUpper(word[0]) + word[1..]);
@@ -2415,8 +2424,10 @@ public sealed class MenuWindow : Window
             // Какво дава: барчета – сегашното и (в мед) колко ще добави.
             var effects = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
             double full = Kitchen.FullnessOf(f, s);
-            if (f.Fullness >= 5 || f.Fullness < 0) effects.Children.Add(GainOnly("food", full, s.Fullness, "ситост"));
-            if (f.Energy != 0) effects.Children.Add(GainOnly("energy", f.Energy, s.Energy, "енергия"));
+            var gains = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+            if (f.Fullness >= 5 || f.Fullness < 0) gains.Children.Add(GainOnly("food", full, s.Fullness, "ситост"));
+            if (f.Energy != 0) gains.Children.Add(GainOnly("energy", f.Energy, s.Energy, "енергия"));
+            if (gains.Children.Count > 0) effects.Children.Add(gains);
 
             // Колко се готви: часовниче и общото време на всички уреди; ако са няколко –
             // при посочване пише всеки уред с неговото време.
@@ -2497,7 +2508,7 @@ public sealed class MenuWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         });
         // Страниците – пикселни звена в мед (като лентите горе).
-        var pages = BarImage(PixelBar.Big(Math.Min(s.RecipePages, need) * 2, need, PixelBar.Honey));
+        var pages = BarImage(PixelBar.Bar(Math.Min(s.RecipePages, need), need, 5, warn: false));
         pages.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(pages);
         row.Children.Add(new TextBlock { Text = $"  {s.RecipePages}/{need} страници", VerticalAlignment = VerticalAlignment.Center });
@@ -2538,27 +2549,23 @@ public sealed class MenuWindow : Window
 
 
     /// <summary>
-    /// Какво дава храната: иконка, „+“ и зелени звена (или „−“ и червени – колко отнема); едно звено – 10.
+    /// Какво дава храната: иконка и зелени звенца (или червени – колко взима); едно звено – 10.
     /// Посочиш ли – сега колко е и колко ще стане.
     /// </summary>
     private static UIElement GainOnly(string icon, double gain, double now, string what)
     {
         bool minus = gain < 0;
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 1, 0, 1), HorizontalAlignment = HorizontalAlignment.Center, Background = Brushes.Transparent };
+        // Подравнени вляво (иконките една под друга); целият блок е в средата на плочката.
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 1, 0, 1), HorizontalAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent };
         var i0 = Icon(icon);
         i0.Margin = new Thickness(0, 0, 4, 0);
         i0.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(i0);
-        // „+“ и зелени звена – колкото дава; „−“ и червени – колкото отнема (звено – 10, половинка – 5).
-        int halves = Math.Clamp((int)Math.Round(Math.Abs(gain) / 5), 1, 20);
-        var strip = BarImage(PixelBar.Small(halves, minus ? PixelBar.Bad : PixelBar.Good));
+        // Зелени звенца – колкото дава; червени – колкото взима (звено – 10, поне 1).
+        int cells = Math.Clamp((int)Math.Round(Math.Abs(gain) / 10), 1, 10);
+        var strip = BarImage(PixelBar.Mini(cells, minus));
         strip.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(strip);
-        // „+“/„−“ – след звената.
-        var sign = BarImage(PixelBar.Sign(minus));
-        sign.VerticalAlignment = VerticalAlignment.Center;
-        sign.Margin = new Thickness(P, 0, 0, 0);
-        row.Children.Add(sign);
         double after = Math.Clamp(now + gain, 0, 100);
         row.ToolTip = Tip($"{(minus ? "−" : "+")}{Math.Round(Math.Abs(gain))} {what}: сега {Math.Round(now)}/100 → {Math.Round(after)}/100");
         return row;
@@ -4603,7 +4610,7 @@ public sealed class MenuWindow : Window
             >= 50 => "добре",
             >= 25 => "огладнял",
             _ => "гладен!",
-        });
+        }, warnLow: true);
         SetBar(_energyBar, _energyText, s.Energy, _pet.IsAsleep ? "спи…" : _pet.IsSick ? "болничък" : s.Energy switch
         {
             >= 70 => "бодър",
