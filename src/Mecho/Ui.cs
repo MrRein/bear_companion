@@ -120,17 +120,19 @@ public static class Ui
     /// </summary>
     public static Style ScrollBarStyle()
     {
-        const string xaml = @"
+        // Широк 5 пиксела на менюто: контур, 3 за палеца, контур (scroll_track.png / scroll_thumb.png).
+        string width = (5 * P).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string xaml = @"
 <Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
        xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
        xmlns:m='clr-namespace:Mecho;assembly=Mecho' TargetType='ScrollBar'>
-  <Setter Property='Width' Value='16'/>
-  <Setter Property='MinWidth' Value='16'/>
+  <Setter Property='Width' Value='" + width + @"'/>
+  <Setter Property='MinWidth' Value='" + width + @"'/>
   <Setter Property='Margin' Value='6,0,0,0'/>
   <Setter Property='Template'>
     <Setter.Value>
       <ControlTemplate TargetType='ScrollBar'>
-        <Border Background='{Binding Source={x:Static m:Ui.PaperDark}}' BorderBrush='{Binding Source={x:Static m:Ui.Ink}}' BorderThickness='2' CornerRadius='5' Padding='1'>
+        <Border m:UiSkin.Sprite='scroll_track' Background='{Binding Source={x:Static m:Ui.PaperDark}}' BorderBrush='{Binding Source={x:Static m:Ui.Ink}}' BorderThickness='2' CornerRadius='5' Padding='0'>
           <Track x:Name='PART_Track' IsDirectionReversed='True'>
             <Track.DecreaseRepeatButton>
               <RepeatButton Command='ScrollBar.PageUpCommand' Focusable='False' Opacity='0'/>
@@ -142,13 +144,13 @@ public static class Ui
               <Thumb Cursor='Hand'>
                 <Thumb.Template>
                   <ControlTemplate TargetType='Thumb'>
-                    <Border x:Name='T' Background='{Binding Source={x:Static m:Ui.Honey}}' BorderBrush='{Binding Source={x:Static m:Ui.Ink}}' BorderThickness='2,2,2,3' CornerRadius='3' MinHeight='24'/>
+                    <Border x:Name='T' m:UiSkin.Sprite='scroll_thumb' Background='{Binding Source={x:Static m:Ui.Honey}}' BorderBrush='{Binding Source={x:Static m:Ui.Ink}}' BorderThickness='2,2,2,3' CornerRadius='3' MinHeight='24'/>
                     <ControlTemplate.Triggers>
                       <Trigger Property='IsMouseOver' Value='True'>
-                        <Setter TargetName='T' Property='Background' Value='{Binding Source={x:Static m:Ui.Hover}}'/>
+                        <Setter TargetName='T' Property='m:UiSkin.State' Value='hover'/>
                       </Trigger>
                       <Trigger Property='IsDragging' Value='True'>
-                        <Setter TargetName='T' Property='Background' Value='#F0AA3C'/>
+                        <Setter TargetName='T' Property='m:UiSkin.State' Value='down'/>
                       </Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>

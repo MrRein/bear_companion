@@ -48,6 +48,8 @@ public static class SelfTest
                 errors.Add(ex.ToString());
                 Log("ГРЕШКА: " + ex);
             }
+            // Кои картинки на менюто изобщо се показаха (за чистене на неползваните).
+            Log("ползвани спрайтове: " + string.Join(" ", UiSkin.Used.OrderBy(n => n)));
             Log(errors.Count == 0 ? "OK" : $"{errors.Count} грешки");
             // Накрая пак – само първият ред на всяка (иначе се губят в дългия лог).
             foreach (var e in errors) Log("  ✗ " + e.Split('\n')[0].Trim());

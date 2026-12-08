@@ -385,7 +385,10 @@ internal sealed class DayTimeline : DockPanel
             ToolTip = Tip($"{t.Title}\n{Range(start, Length(t))}" + (t.Minutes == 0 ? " (без казано време – 30 мин)" : "")
                 + (ghost ? "\nПредложено време – хвани и пусни, за да я сложиш в графика." : "")),
         };
-        if (ghost)
+        block.Padding = new Thickness(4 * U, 1 * U, 3 * U, 0);
+        TaskCards.TagSkin(block, "tagblock", tag, WoodDark);
+        if (ghost && UiSkin.Get(block) != null) UiSkin.SetState(block, "ghost");
+        else if (ghost)
         {
             // Предложените – с пунктир (рисуван) и по-бледи.
             block.BorderBrush = new DrawingBrush

@@ -1424,6 +1424,7 @@ public sealed class MenuWindow : Window
         byte M(byte a, byte p) => (byte)Math.Round(p + (a - p) * mix);
         var brush = new SolidColorBrush(Color.FromRgb(M(c.R, paper.R), M(c.G, paper.G), M(c.B, paper.B)));
         brush.Freeze();
+        UiSkin.RegisterSoft(brush, tint, mix);
         return SoftCache[key] = brush;
     }
 
@@ -1938,8 +1939,20 @@ public sealed class MenuWindow : Window
             Padding = new Thickness(10 * U, 8 * U, 10 * U, 9 * U), Margin = new Thickness(0, 4, 0, 0), Child = row,
             Cursor = System.Windows.Input.Cursors.Hand, ToolTip = Tip("Всички завършени проекти – цъкни"),
         };
-        plaque.MouseEnter += (_, _) => plaque.Background = plaqueHover;
-        plaque.MouseLeave += (_, _) => plaque.Background = plaqueBg;
+        // Картинка за всеки ранг: assets/ui/menu/default/rank/plaque_<медал>.png (и _hover).
+        string plaqueSprite = "rank/plaque_" + PetWindow.RankMaterial(_pet.RankBadge);
+        if (UiSkin.Has(plaqueSprite))
+        {
+            plaque.Padding = new Thickness(10 * U, 8 * U, 10 * U, 9 * U);
+            plaque.Skinned(plaqueSprite);
+            plaque.MouseEnter += (_, _) => UiSkin.SetState(plaque, "hover");
+            plaque.MouseLeave += (_, _) => UiSkin.SetState(plaque, null);
+        }
+        else
+        {
+            plaque.MouseEnter += (_, _) => plaque.Background = plaqueHover;
+            plaque.MouseLeave += (_, _) => plaque.Background = plaqueBg;
+        }
         TaskCards.Clickable(plaque, () => CompletedProjectsWindow.Show(_pet, this));
         _doneProjectsBox.Children.Add(plaque);
     }

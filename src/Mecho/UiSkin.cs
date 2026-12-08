@@ -36,6 +36,17 @@ public static class UiSkin
     public static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
         "State", typeof(string), typeof(UiSkin), new PropertyMetadata(null, (d, _) => Changed(d)));
 
+    /// <summary>Оцветяване на сив спрайт (етикетите): черното става този цвят, бялото – кремавото на менюто.</summary>
+    public static readonly DependencyProperty TintProperty = DependencyProperty.RegisterAttached(
+        "Tint", typeof(Color?), typeof(UiSkin), new PropertyMetadata(null, (d, _) => Changed(d)));
+
+    public static void SetTint(DependencyObject d, Color? tint) => d.SetValue(TintProperty, tint);
+    public static Color? GetTint(DependencyObject d) => (Color?)d.GetValue(TintProperty);
+
+    // За XAML (шаблона на плъзгача).
+    public static void SetSprite(DependencyObject d, string? sprite) => d.SetValue(SpriteProperty, sprite);
+    public static string? GetSprite(DependencyObject d) => (string?)d.GetValue(SpriteProperty);
+
     public static void Set(DependencyObject d, string? sprite) => d.SetValue(SpriteProperty, sprite);
     public static string? Get(DependencyObject d) => (string?)d.GetValue(SpriteProperty);
     public static void SetState(DependencyObject d, string? state) => d.SetValue(StateProperty, state);
@@ -120,6 +131,7 @@ public static class UiSkin
     {
         _theme = theme;
         Images.Clear();
+        TintCache.Clear();
         Parts.Clear();
         Composed.Clear();
         PartPixels.Clear();
@@ -150,6 +162,8 @@ public static class UiSkin
         string? state = GetState(b);
         string? name = Resolve(state == null ? sprite : sprite + "_" + state);
         if (name == null || Image(name) is not { } img) return;
+        Used.Add(name);
+        if (GetTint(b) is { } tint) img = Tinted(name, img, tint);
         var def = Defs[name];
         double p = Ui.P;
         // Собствените промени не се броят за „кодът смени рамката“ (виж Touched).
@@ -191,6 +205,9 @@ public static class UiSkin
 
     private static readonly ConditionalWeakTable<Border, Auto> Autos = new();
 
+    /// <summary>Кои спрайтове са се показвали (за самопроверката).</summary>
+    internal static readonly HashSet<string> Used = new();
+
     /// <summary>Колко пъти рамка е станала спрайт (за самопроверката).</summary>
     internal static int AutoCount { get; private set; }
     private static bool _busy;
@@ -199,9 +216,28 @@ public static class UiSkin
     private static readonly DependencyPropertyDescriptor LineDesc = DependencyPropertyDescriptor.FromProperty(Border.BorderBrushProperty, typeof(Border));
     private static readonly DependencyPropertyDescriptor ThickDesc = DependencyPropertyDescriptor.FromProperty(Border.BorderThicknessProperty, typeof(Border));
 
+    private static readonly ConditionalWeakTable<Brush, Tuple<Brush, double>> SoftOf = new();
+
+    /// <summary>Светъл тон (цвят, смесен с кремавото) – за да се познае после като фон „honeysoft35“.</summary>
+    internal static void RegisterSoft(Brush soft, Brush tint, double mix)
+    {
+        if (!SoftOf.TryGetValue(soft, out _)) SoftOf.Add(soft, Tuple.Create(tint, mix));
+    }
+
+    /// <summary>Светлите тонове, които спрайтовете ползват (за преоцветяването между скиновете).</summary>
+    private static readonly (string Tint, double Mix)[] Softs =
+    {
+        ("honey", 0.15), ("honey", 0.25), ("honey", 0.35), ("honey", 0.45), ("honey", 0.55), ("honey", 0.65),
+        ("good", 0.3), ("woodlight", 0.3),
+    };
+
     private static string? FillName(Brush? fill)
     {
         if (fill == null) return null;
+        if (SoftOf.TryGetValue(fill, out var soft) && FillName(soft.Item1) is { } tintName && !tintName.Contains("soft"))
+            return tintName + "soft" + (int)Math.Round(soft.Item2 * 100);
+        if (ReferenceEquals(fill, Ui.Good)) return "good";
+        if (ReferenceEquals(fill, Ui.Bad)) return "bad";
         if (ReferenceEquals(fill, Ui.Cream)) return "cream";
         if (ReferenceEquals(fill, Ui.Paper)) return "paper";
         if (ReferenceEquals(fill, Ui.PaperDark)) return "paperdark";
@@ -235,7 +271,7 @@ public static class UiSkin
     private static string? AutoName(Brush? line, Thickness thick, Brush? fill, CornerRadius r)
     {
         if (LineName(line) is not { } l || !Uniform(thick)) return null;
-        if (FillName(fill) is not { } f || !Has($"boxes/{l}_{f}")) return null;
+        if (FillName(fill) is not { } f || Resolve($"boxes/{l}_{f}") == null) return null;
         double max = Math.Max(Math.Max(r.TopLeft, r.TopRight), Math.Max(r.BottomLeft, r.BottomRight));
         return $"boxes/{l}_{f}" + (max >= 6 ? "_round" : max > 0 ? "" : "_square");
     }
@@ -249,7 +285,7 @@ public static class UiSkin
         if (LineName(b.BorderBrush) is not { } l) return "контур " + Named(b.BorderBrush) + ", фон " + Named(b.Background);
         if (!Uniform(b.BorderThickness)) return "неравна дебелина";
         if (FillName(b.Background) is not { } f) return "фон " + Named(b.Background);
-        if (!Has($"boxes/{l}_{f}")) return $"няма boxes/{l}_{f}";
+        if (Resolve($"boxes/{l}_{f}") == null) return $"няма boxes/{l}_{f}";
         return b.IsLoaded ? "пропусната (Loaded)" : "не е заредена";
     }
 
@@ -380,6 +416,30 @@ public static class UiSkin
         {
             _busy = false;
         }
+    }
+
+    private static readonly Dictionary<(string, Color), BitmapSource> TintCache = new();
+
+    /// <summary>Сивият спрайт в цвета: черно → цветът, бяло → кремавото на менюто (прозрачността – същата).</summary>
+    private static BitmapSource Tinted(string name, BitmapSource src, Color tint)
+    {
+        if (TintCache.TryGetValue((name, tint), out var done)) return done;
+        var paper = (Ui.Cream as SolidColorBrush)?.Color ?? Colors.White;
+        var conv = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight, stride = w * 4;
+        var px = new byte[h * stride];
+        conv.CopyPixels(px, stride, 0);
+        for (int i = 0; i < px.Length; i += 4)
+        {
+            if (px[i + 3] == 0) continue;
+            double g = px[i + 2] / 255.0;
+            px[i + 2] = (byte)Math.Round(tint.R + (paper.R - tint.R) * g);
+            px[i + 1] = (byte)Math.Round(tint.G + (paper.G - tint.G) * g);
+            px[i] = (byte)Math.Round(tint.B + (paper.B - tint.B) * g);
+        }
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
+        bmp.Freeze();
+        return TintCache[(name, tint)] = bmp;
     }
 
     private static readonly Dictionary<(string, int, int), BitmapSource> Composed = new();
@@ -637,6 +697,14 @@ public static class UiSkin
 
     private static byte Clamp(int v) => (byte)Math.Clamp(v, 0, 255);
 
-    private static Color[] Keys(UiTheme t) =>
-        new[] { t.Ink, t.Wood, t.WoodDark, t.WoodLight, t.Paper, t.PaperDark, t.Tile, t.TileArt, t.Hover, t.Honey, t.Cream, t.Muted, t.Empty };
+    private static Color[] Keys(UiTheme t)
+    {
+        Color Mix(Color a, double mix) => Color.FromRgb(
+            (byte)Math.Round(t.Cream.R + (a.R - t.Cream.R) * mix), (byte)Math.Round(t.Cream.G + (a.G - t.Cream.G) * mix), (byte)Math.Round(t.Cream.B + (a.B - t.Cream.B) * mix));
+        Color good = ((SolidColorBrush)Ui.Good).Color, bad = ((SolidColorBrush)Ui.Bad).Color;
+        var keys = new List<Color> { t.Ink, t.Wood, t.WoodDark, t.WoodLight, t.Paper, t.PaperDark, t.Tile, t.TileArt, t.Hover, t.Honey, t.Cream, t.Muted, t.Empty, good, bad };
+        foreach (var (tint, mix) in Softs)
+            keys.Add(Mix(tint switch { "good" => good, "woodlight" => t.WoodLight, _ => t.Honey }, mix));
+        return keys.ToArray();
+    }
 }

@@ -1833,6 +1833,8 @@ public sealed class WorkView : Border
                 Cursor = Cursors.Hand,
                 ToolTip = Tip($"{t.Title}\n{from:H:mm}–{to:H:mm}"),
             };
+            block.Padding = new Thickness(5 * U, 1 * U, 3 * U, 1 * U);
+            TaskCards.TagSkin(block, "tagblock", tag, WoodDark);
             var task = t;
             TaskCards.Clickable(block, () => OpenCard(task));
             Canvas.SetLeft(block, labelW + 4 * U);
@@ -2132,6 +2134,8 @@ public sealed class WorkView : Border
                     Child = new TextBlock { Text = (t.Start is { } st ? st.ToString("H:mm") + "  " : "") + t.Title, TextTrimming = TextTrimming.CharacterEllipsis },
                     ToolTip = Tip(t.Title),
                 };
+                row.Padding = new Thickness(4 * U, 2 * U, 4 * U, 3 * U);
+                TaskCards.TagSkin(row, "tagrow", tag, WoodLight);
                 TaskCards.Clickable(row, () => { close(); OpenCard(task); });
                 list.Children.Add(row);
             }
@@ -2226,6 +2230,8 @@ public sealed class WorkView : Border
                     },
                     ToolTip = Tip(t.Title),
                 };
+                chip.Padding = new Thickness(2 * U, 0, 2 * U, 1);
+                TaskCards.TagSkin(chip, "tagrow", tag, WoodLight);
                 TaskCards.Clickable(chip, () => OpenCard(task));
                 list.Children.Add(chip);
             }
