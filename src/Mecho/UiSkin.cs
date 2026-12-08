@@ -189,6 +189,9 @@ public static class UiSkin
     }
 
     private static readonly ConditionalWeakTable<Border, Auto> Autos = new();
+
+    /// <summary>Колко рамки са станали спрайтове (за самопроверката).</summary>
+    internal static int AutoCount { get; private set; }
     private static bool _busy;
 
     private static readonly DependencyPropertyDescriptor BgDesc = DependencyPropertyDescriptor.FromProperty(Border.BackgroundProperty, typeof(Border));
@@ -236,6 +239,7 @@ public static class UiSkin
         if (AutoName(b.BorderBrush, b.BorderThickness, b.Background, b.CornerRadius) == null) return false;
         var a = new Auto { Line = b.BorderBrush, Thick = b.BorderThickness, Pad = b.Padding, Radius = b.CornerRadius, Fill = b.Background };
         Autos.Add(b, a);
+        AutoCount++;
         b.Unloaded += (_, _) => Watch(b, false);
         Watch(b, true);
         SkinOn(b, a);
