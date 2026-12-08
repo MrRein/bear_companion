@@ -186,6 +186,7 @@ public static class UiSkin
         public CornerRadius Radius;
         public Brush? Fill;
         public bool On;
+        public bool Pending;
     }
 
     private static readonly ConditionalWeakTable<Border, Auto> Autos = new();
@@ -299,7 +300,17 @@ public static class UiSkin
 
     private static readonly ConditionalWeakTable<Border, EventHandler> Handlers = new();
 
-    private static EventHandler Handler(Border b) => Handlers.GetValue(b, _ => (_, _) => Touched(b));
+    // След промяната (а не по средата ѝ – WPF не позволява да се сменя фонът, докато още го слага).
+    private static EventHandler Handler(Border b) => Handlers.GetValue(b, _ => (_, _) =>
+    {
+        if (_busy || !Autos.TryGetValue(b, out var a) || a.Pending) return;
+        a.Pending = true;
+        b.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() =>
+        {
+            a.Pending = false;
+            Touched(b);
+        }));
+    });
 
     /// <summary>Кодът е сменил фона, контура или дебелината на рамката.</summary>
     private static void Touched(Border b)
