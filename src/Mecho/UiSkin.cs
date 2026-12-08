@@ -227,6 +227,21 @@ public static class UiSkin
         return "box_" + f + (max >= 6 ? "_round" : max > 0 ? "" : "_square");
     }
 
+    /// <summary>Защо рамката (не) е спрайт – за самопроверката.</summary>
+    internal static string Why(Border b)
+    {
+        if (Autos.TryGetValue(b, out var a)) return a.On ? "спрайт" : "върната";
+        if (Get(b) != null) return "свой спрайт";
+        if (b.TemplatedParent != null) return "шаблон";
+        if (!ReferenceEquals(b.BorderBrush, Ui.Ink)) return "контур " + Named(b.BorderBrush) + ", фон " + Named(b.Background);
+        if (!Uniform(b.BorderThickness)) return "неравна дебелина";
+        if (FillName(b.Background) is not { } f) return "фон " + Named(b.Background);
+        if (!Has("box_" + f)) return "няма box_" + f;
+        return b.IsLoaded ? "пропусната (Loaded)" : "не е заредена";
+    }
+
+    private static string Named(Brush? x) => x == null ? "няма" : ReferenceEquals(x, Ui.Ink) ? "ink" : FillName(x) ?? (x is SolidColorBrush c ? c.Color.ToString() : x.GetType().Name);
+
     /// <summary>Вика се от PixelLook, щом рамката се появи. true – рамката е спрайт (без стъпалата на PixelLook).</summary>
     internal static bool AutoSkin(Border b)
     {
