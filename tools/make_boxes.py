@@ -45,14 +45,17 @@ def fill_color(name):
     return T[name] + (255,)
 
 
-BASIC = ["cream", "paper", "paperdark", "tile", "tileart", "hover", "honey", "empty",
-         "wood", "woodlight", "wooddark", "muted", "clear"]
-COMBOS = {
-    "ink": BASIC + ["good", "bad", "honeysoft25", "honeysoft45", "honeysoft55", "goodsoft30", "woodlightsoft30"],
-    "wood": ["cream", "paper", "paperdark", "tile", "tileart", "hover", "empty", "clear", "honeysoft35"],
-    "woodlight": ["paper", "paperdark", "clear"],
-    "honey": ["cream", "paper", "hover", "clear", "honeysoft15", "honeysoft35"],
-}
+# Само тези, които менюто ползва (самопроверката пише „ползвани спрайтове“). Нов: добави го тук.
+# Липсващ вариант (_round/_square) → взима се обикновеният; липсваща кутия → рисува я кодът.
+BOXES = [
+    "honey_cream", "honey_honeysoft15", "honey_honeysoft15_round", "honey_honeysoft35", "ink_bad",
+    "ink_cream", "ink_cream_round", "ink_cream_square", "ink_empty", "ink_good",
+    "ink_goodsoft30", "ink_honey", "ink_honey_square", "ink_honeysoft25", "ink_honeysoft45",
+    "ink_honeysoft55", "ink_hover", "ink_paper", "ink_paperdark", "ink_tile",
+    "ink_tileart", "ink_tileart_round", "ink_woodlightsoft30", "wood_clear", "wood_cream",
+    "wood_honeysoft35", "wood_hover", "wood_paper", "wood_paperdark", "wood_tile",
+    "wood_tileart", "woodlight_clear", "woodlight_paper", "woodlight_paperdark",
+]
 
 RANKS = {  # светъл, тъмен – като PetWindow.RankColors
     "stone": ((176, 156, 128), (79, 66, 50)), "bronze": ((240, 150, 100), (96, 36, 23)),
@@ -102,10 +105,11 @@ def box(line, fill, steps, n=8, left=1, dashed=False, dash_gap=None):
 
 
 # ── boxes/ ──
-for line, fills in COMBOS.items():
-    for f in fills:
-        for suf, st in (("", 1), ("_round", 2), ("_square", 0)):
-            save(f"boxes/{line}_{f}{suf}", box(LINES[line], fill_color(f), st), [3, 3, 3, 3], [0, 0, 0, 0])
+STEPS = {"": 1, "_round": 2, "_square": 0}
+for name in BOXES:
+    shape = next((x for x in ("_round", "_square") if name.endswith(x)), "")
+    line, fill = name[: len(name) - len(shape)].split("_", 1)
+    save(f"boxes/{name}", box(LINES[line], fill_color(fill), STEPS[shape]), [3, 3, 3, 3], [0, 0, 0, 0])
 
 # ── rank/ ── (не се преоцветяват: цветът е на медала)
 for mat, (light, dark) in RANKS.items():
@@ -129,14 +133,18 @@ for suf, f in (("", GRAY45), ("_plain", WHITE)):
 
 # ── плъзгачът ──
 save("scroll_track", box(T["ink"], T["paperdark"] + (255,), 1, n=5), [2, 2, 2, 2], [1, 1, 1, 1])
-for suf, f, shade in (("", T["honey"], (222, 168, 64)), ("_hover", T["hover"], T["honey"]), ("_down", (240, 170, 60), (200, 130, 40))):
+for suf, f, light, shade in (("", T["honey"], T["hover"], (222, 168, 64)),
+                             ("_hover", T["hover"], (255, 240, 200), T["honey"]),
+                             ("_down", (240, 170, 60), T["honey"], (200, 130, 40))):
+    # Палецът запълва улея (3 пиксела): медено, светла ивица вляво, сянка вдясно и долу.
     im = Image.new("RGBA", (3, 8), f + (255,))
     for y in range(8):
-        im.putpixel((0, y), T["ink"] + (255,))
-        im.putpixel((2, y), T["ink"] + (255,))
-    im.putpixel((1, 0), T["ink"] + (255,))
-    im.putpixel((1, 6), shade + (255,))
-    im.putpixel((1, 7), T["ink"] + (255,))
+        im.putpixel((0, y), light + (255,))
+        im.putpixel((2, y), shade + (255,))
+    for x in range(3):
+        im.putpixel((x, 0), T["ink"] + (255,))
+        im.putpixel((x, 6), shade + (255,))
+        im.putpixel((x, 7), T["ink"] + (255,))
     save("scroll_thumb" + suf, im, [1, 1, 1, 2], [0, 0, 0, 0])
 
 # ── menu.json: махат се старите записи на тези файлове и се добавят новите ──
