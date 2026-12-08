@@ -2116,7 +2116,7 @@ public sealed partial class PetWindow
             }
             // Кутиите от кода трябва да са станали спрайтове box_*.png (UiSkin.AutoSkin).
             SelfTest.Log($"  кутии-спрайтове: {UiSkin.AutoCount}");
-            foreach (var g in FindAll<Border>(_menu!).Where(x => x.BorderBrush != null || UiSkin.Get(x) != null).GroupBy(UiSkin.Why).OrderByDescending(g => g.Count()))
+            foreach (var g in FindAll<System.Windows.Controls.Border>(_menu!).Where(x => x.BorderBrush != null || UiSkin.Get(x) != null).GroupBy(UiSkin.Why).OrderByDescending(g => g.Count()))
                 SelfTest.Log($"    {g.Key}: {g.Count()}");
             if (UiSkin.AutoCount == 0) throw new Exception("нито една кутия не стана спрайт (box_*.png)");
             // По-голям мащаб (като Windows на 125% и 150%).
