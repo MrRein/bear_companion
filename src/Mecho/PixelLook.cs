@@ -26,10 +26,19 @@ public static class PixelLook
         {
             if (s is Border b) Apply(b);
         }));
+        // Loaded стига само до рамки със свой абонат (WPF не го праща на всички), а SizeChanged –
+        // до всяка при първото нареждане. Така всяка рамка минава оттук поне веднъж.
+        EventManager.RegisterClassHandler(typeof(Border), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((s, e) =>
+        {
+            if (s is Border b && !Seen.TryGetValue(b, out _)) Apply(b);
+        }));
     }
+
+    private static readonly ConditionalWeakTable<Border, object> Seen = new();
 
     private static void Apply(Border b)
     {
+        if (!Seen.TryGetValue(b, out _)) Seen.Add(b, new object());
         // Кутиите с цвят от менюто стават картинки (UiSkin) – стъпалата са нарисувани в тях.
         if (UiSkin.AutoSkin(b)) return;
         if (!ReferenceEquals(b.BorderBrush, Ui.Ink) && !ReferenceEquals(b.BorderBrush, Ui.WoodDark)) return;

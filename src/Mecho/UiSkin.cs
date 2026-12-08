@@ -268,6 +268,7 @@ public static class UiSkin
         var a = new Auto { Line = b.BorderBrush, Thick = b.BorderThickness, Pad = b.Padding, Radius = b.CornerRadius, Fill = b.Background };
         Autos.Add(b, a);
         b.Unloaded += (_, _) => Watch(b, false);
+        b.Loaded += (_, _) => Watch(b, true);
         Watch(b, true);
         if (AutoName(a.Line, a.Thick, a.Fill, a.Radius) == null) return false;
         SkinOn(b, a);
