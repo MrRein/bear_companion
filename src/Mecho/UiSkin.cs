@@ -173,7 +173,7 @@ public static class UiSkin
     }
 
     // ── Кутиите, нарисувани от кода (рамка с контура Ui.Ink и фон от цветовете на менюто) ──
-    // Всяка такава рамка сама става спрайт box_<фон>[_round|_square].png, който може да се
+    // Всяка такава рамка сама става спрайт boxes/<контур>_<фон>[_round|_square].png, който може да се
     // прерисува/преоцвети като другите елементи. Фонът, контурът и дебелината се следят: щом
     // кодът ги смени (посочване, избрано…), спрайтът се сменя с другия цвят или рамката се връща
     // към нарисуваната от кода (ако новият цвят не е от менюто).
@@ -190,7 +190,7 @@ public static class UiSkin
 
     private static readonly ConditionalWeakTable<Border, Auto> Autos = new();
 
-    /// <summary>Колко рамки са станали спрайтове (за самопроверката).</summary>
+    /// <summary>Колко пъти рамка е станала спрайт (за самопроверката).</summary>
     internal static int AutoCount { get; private set; }
     private static bool _busy;
 
@@ -203,28 +203,40 @@ public static class UiSkin
         if (fill == null) return null;
         if (ReferenceEquals(fill, Ui.Cream)) return "cream";
         if (ReferenceEquals(fill, Ui.Paper)) return "paper";
-        if (ReferenceEquals(fill, Ui.PaperDark)) return "paper_dark";
+        if (ReferenceEquals(fill, Ui.PaperDark)) return "paperdark";
         if (ReferenceEquals(fill, Ui.Tile)) return "tile";
-        if (ReferenceEquals(fill, Ui.TileArt)) return "tile_art";
+        if (ReferenceEquals(fill, Ui.TileArt)) return "tileart";
         if (ReferenceEquals(fill, Ui.Hover)) return "hover";
         if (ReferenceEquals(fill, Ui.Honey)) return "honey";
         if (ReferenceEquals(fill, Ui.Empty)) return "empty";
         if (ReferenceEquals(fill, Ui.Wood)) return "wood";
-        if (ReferenceEquals(fill, Ui.WoodLight)) return "wood_light";
-        if (ReferenceEquals(fill, Ui.WoodDark)) return "wood_dark";
+        if (ReferenceEquals(fill, Ui.WoodLight)) return "woodlight";
+        if (ReferenceEquals(fill, Ui.WoodDark)) return "wooddark";
         if (ReferenceEquals(fill, Ui.Muted)) return "muted";
+        if (fill is SolidColorBrush { Color.A: 0 }) return "clear";
         return null;
     }
 
-    private static bool Uniform(Thickness t) => t.Left > 0 && t.Left == t.Top && t.Left == t.Right && t.Left == t.Bottom;
+    private static string? LineName(Brush? line)
+    {
+        if (ReferenceEquals(line, Ui.Ink)) return "ink";
+        if (ReferenceEquals(line, Ui.WoodDark)) return "wood";
+        if (ReferenceEquals(line, Ui.WoodLight)) return "woodlight";
+        if (ReferenceEquals(line, Ui.Honey)) return "honey";
+        return null;
+    }
+
+    /// <summary>Еднакъв контур, дебел колкото един пиксел на менюто (спрайтът е с такъв).</summary>
+    private static bool Uniform(Thickness t) =>
+        t.Left > 0 && t.Left == t.Top && t.Left == t.Right && t.Left == t.Bottom && Math.Abs(t.Left - Ui.P) <= 1;
 
     /// <summary>Името на спрайта за рамката (или null – остава нарисувана от кода).</summary>
     private static string? AutoName(Brush? line, Thickness thick, Brush? fill, CornerRadius r)
     {
-        if (!ReferenceEquals(line, Ui.Ink) || !Uniform(thick)) return null;
-        if (FillName(fill) is not { } f || !Has("box_" + f)) return null;
+        if (LineName(line) is not { } l || !Uniform(thick)) return null;
+        if (FillName(fill) is not { } f || !Has($"boxes/{l}_{f}")) return null;
         double max = Math.Max(Math.Max(r.TopLeft, r.TopRight), Math.Max(r.BottomLeft, r.BottomRight));
-        return "box_" + f + (max >= 6 ? "_round" : max > 0 ? "" : "_square");
+        return $"boxes/{l}_{f}" + (max >= 6 ? "_round" : max > 0 ? "" : "_square");
     }
 
     /// <summary>Защо рамката (не) е спрайт – за самопроверката.</summary>
@@ -233,14 +245,14 @@ public static class UiSkin
         if (Autos.TryGetValue(b, out var a)) return a.On ? "спрайт" : "върната";
         if (Get(b) != null) return "свой спрайт";
         if (b.TemplatedParent != null) return "шаблон";
-        if (!ReferenceEquals(b.BorderBrush, Ui.Ink)) return "контур " + Named(b.BorderBrush) + ", фон " + Named(b.Background);
+        if (LineName(b.BorderBrush) is not { } l) return "контур " + Named(b.BorderBrush) + ", фон " + Named(b.Background);
         if (!Uniform(b.BorderThickness)) return "неравна дебелина";
         if (FillName(b.Background) is not { } f) return "фон " + Named(b.Background);
-        if (!Has("box_" + f)) return "няма box_" + f;
+        if (!Has($"boxes/{l}_{f}")) return $"няма boxes/{l}_{f}";
         return b.IsLoaded ? "пропусната (Loaded)" : "не е заредена";
     }
 
-    private static string Named(Brush? x) => x == null ? "няма" : ReferenceEquals(x, Ui.Ink) ? "ink" : FillName(x) ?? (x is SolidColorBrush c ? c.Color.ToString() : x.GetType().Name);
+    private static string Named(Brush? x) => x == null ? "няма" : LineName(x) ?? FillName(x) ?? (x is SolidColorBrush c ? c.Color.ToString() : x.GetType().Name);
 
     /// <summary>Вика се от PixelLook, щом рамката се появи. true – рамката е спрайт (без стъпалата на PixelLook).</summary>
     internal static bool AutoSkin(Border b)
@@ -251,12 +263,13 @@ public static class UiSkin
             return known.On;
         }
         if (Get(b) != null || b.TemplatedParent != null) return false;
-        if (AutoName(b.BorderBrush, b.BorderThickness, b.Background, b.CornerRadius) == null) return false;
+        // Следят се всички рамки с контур: някои стават „от менюто“ чак после (посочване, избрано).
+        if (b.BorderBrush == null && b.BorderThickness == new Thickness(0)) return false;
         var a = new Auto { Line = b.BorderBrush, Thick = b.BorderThickness, Pad = b.Padding, Radius = b.CornerRadius, Fill = b.Background };
         Autos.Add(b, a);
-        AutoCount++;
         b.Unloaded += (_, _) => Watch(b, false);
         Watch(b, true);
+        if (AutoName(a.Line, a.Thick, a.Fill, a.Radius) == null) return false;
         SkinOn(b, a);
         return true;
     }
@@ -303,6 +316,7 @@ public static class UiSkin
             a.Line = b.BorderBrush;
             a.Thick = b.BorderThickness;
             a.Fill = b.Background;
+            a.Pad = b.Padding;
         }
         if (AutoName(a.Line, a.Thick, a.Fill, a.Radius) != null) SkinOn(b, a);
         else SkinOff(b, a);
@@ -318,6 +332,7 @@ public static class UiSkin
             {
                 PixelLook.Forget(b);
                 b.Clip = null;
+                AutoCount++;
                 // Контурът става част от картинката: дебелината му отива в отстъпа, за да не мърда съдържанието.
                 var t = a.Thick;
                 var pad = new Thickness(a.Pad.Left + t.Left, a.Pad.Top + t.Top, a.Pad.Right + t.Right, a.Pad.Bottom + t.Bottom);

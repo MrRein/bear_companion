@@ -390,6 +390,11 @@ def main(out=OUT):
     defs = {k: {**({"file": v["file"]} if "file" in v else {}), "slice": v["slice"], "pad": v["pad"],
                 **({"recolor": False} if v.get("recolor") is False else {})}
             for k, v in DEFS.items()}
+    # Кутиите от кода (boxes/…) се правят отделно – запазват се, каквито са.
+    old = os.path.join(out, "menu.json")
+    if os.path.exists(old):
+        with open(old, encoding="utf-8") as fh:
+            defs.update({k: v for k, v in json.load(fh).items() if k.startswith("boxes/")})
     # По един ред на спрайт – лесно се чете и поправя на ръка.
     lines = [f'  "{k}": {json.dumps(v)}' for k, v in defs.items()]
     with open(os.path.join(out, "menu.json"), "w", encoding="utf-8") as fh:

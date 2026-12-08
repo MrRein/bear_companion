@@ -98,6 +98,7 @@ def import_sheet(path, kit="default"):
         if x + w > sheet.width or y + h > sheet.height:
             print("  извън листа:", name)
             continue
+        os.makedirs(os.path.dirname(os.path.join(out, name + ".png")), exist_ok=True)
         sheet.crop((x, y, x + w, y + h)).save(os.path.join(out, name + ".png"))
         n += 1
     if kit != "default" and not os.path.exists(os.path.join(out, "menu.json")):
