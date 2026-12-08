@@ -30,6 +30,8 @@ public static class PixelLook
 
     private static void Apply(Border b)
     {
+        // Кутиите с цвят от менюто стават картинки (UiSkin) – стъпалата са нарисувани в тях.
+        if (UiSkin.AutoSkin(b)) return;
         if (!ReferenceEquals(b.BorderBrush, Ui.Ink) && !ReferenceEquals(b.BorderBrush, Ui.WoodDark)) return;
         if (Corners.TryGetValue(b, out _))
         {
@@ -43,7 +45,41 @@ public static class PixelLook
         double u = Unit(b);
         double Inner(double radius) => Steps(radius) switch { 2 => u * 2.5, 1 => u * 1.5, _ => 0 };
         b.CornerRadius = new CornerRadius(Inner(r.TopLeft), Inner(r.TopRight), Inner(r.BottomRight), Inner(r.BottomLeft));
+        Hook(b);
+        Clip(b);
+    }
+
+    private static readonly ConditionalWeakTable<Border, object> Hooked = new();
+
+    private static void Hook(Border b)
+    {
+        if (Hooked.TryGetValue(b, out _)) return;
+        Hooked.Add(b, new object());
         b.SizeChanged += (_, _) => Clip(b);
+    }
+
+    /// <summary>Рамката стана картинка: без изрязване.</summary>
+    internal static void Forget(Border b)
+    {
+        if (Corners.TryGetValue(b, out var box))
+        {
+            b.CornerRadius = box.Value;
+            Corners.Remove(b);
+        }
+        b.Clip = null;
+    }
+
+    /// <summary>Рамката пак е нарисувана от кода: стъпалата наново.</summary>
+    internal static void Refresh(Border b)
+    {
+        Corners.Remove(b);
+        if (!ReferenceEquals(b.BorderBrush, Ui.Ink) && !ReferenceEquals(b.BorderBrush, Ui.WoodDark)) return;
+        var r = b.CornerRadius;
+        Corners.Add(b, new StrongBox<CornerRadius>(r));
+        double u = Unit(b);
+        double Inner(double radius) => Steps(radius) switch { 2 => u * 2.5, 1 => u * 1.5, _ => 0 };
+        b.CornerRadius = new CornerRadius(Inner(r.TopLeft), Inner(r.TopRight), Inner(r.BottomRight), Inner(r.BottomLeft));
+        Hook(b);
         Clip(b);
     }
 

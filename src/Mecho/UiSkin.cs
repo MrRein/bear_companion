@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -151,14 +152,188 @@ public static class UiSkin
         if (name == null || Image(name) is not { } img) return;
         var def = Defs[name];
         double p = Ui.P;
-        b.BorderBrush = null;
-        b.BorderThickness = new Thickness(0);
-        b.CornerRadius = new CornerRadius(0);
-        var pad = BasePadding.TryGetValue(b, out var box) ? box.Value : new Thickness();
-        b.Padding = new Thickness(pad.Left + def.PL * p, pad.Top + def.PT * p, pad.Right + def.PR * p, pad.Bottom + def.PB * p);
-        double w = b.ActualWidth, h = b.ActualHeight;
-        if (w <= 0 || h <= 0) return;
-        b.Background = NineSlice(name, img, def, w, h, p);
+        // Собствените промени не се броят за „кодът смени рамката“ (виж Touched).
+        bool busy = _busy;
+        _busy = true;
+        try
+        {
+            b.BorderBrush = null;
+            b.BorderThickness = new Thickness(0);
+            b.CornerRadius = new CornerRadius(0);
+            var pad = BasePadding.TryGetValue(b, out var box) ? box.Value : new Thickness();
+            b.Padding = new Thickness(pad.Left + def.PL * p, pad.Top + def.PT * p, pad.Right + def.PR * p, pad.Bottom + def.PB * p);
+            double w = b.ActualWidth, h = b.ActualHeight;
+            if (w <= 0 || h <= 0) return;
+            b.Background = NineSlice(name, img, def, w, h, p);
+        }
+        finally
+        {
+            _busy = busy;
+        }
+    }
+
+    // ── Кутиите, нарисувани от кода (рамка с контура Ui.Ink и фон от цветовете на менюто) ──
+    // Всяка такава рамка сама става спрайт box_<фон>[_round|_square].png, който може да се
+    // прерисува/преоцвети като другите елементи. Фонът, контурът и дебелината се следят: щом
+    // кодът ги смени (посочване, избрано…), спрайтът се сменя с другия цвят или рамката се връща
+    // към нарисуваната от кода (ако новият цвят не е от менюто).
+
+    private sealed class Auto
+    {
+        public Brush? Line;
+        public Thickness Thick;
+        public Thickness Pad;
+        public CornerRadius Radius;
+        public Brush? Fill;
+        public bool On;
+    }
+
+    private static readonly ConditionalWeakTable<Border, Auto> Autos = new();
+    private static bool _busy;
+
+    private static readonly DependencyPropertyDescriptor BgDesc = DependencyPropertyDescriptor.FromProperty(Border.BackgroundProperty, typeof(Border));
+    private static readonly DependencyPropertyDescriptor LineDesc = DependencyPropertyDescriptor.FromProperty(Border.BorderBrushProperty, typeof(Border));
+    private static readonly DependencyPropertyDescriptor ThickDesc = DependencyPropertyDescriptor.FromProperty(Border.BorderThicknessProperty, typeof(Border));
+
+    private static string? FillName(Brush? fill)
+    {
+        if (fill == null) return null;
+        if (ReferenceEquals(fill, Ui.Cream)) return "cream";
+        if (ReferenceEquals(fill, Ui.Paper)) return "paper";
+        if (ReferenceEquals(fill, Ui.PaperDark)) return "paper_dark";
+        if (ReferenceEquals(fill, Ui.Tile)) return "tile";
+        if (ReferenceEquals(fill, Ui.TileArt)) return "tile_art";
+        if (ReferenceEquals(fill, Ui.Hover)) return "hover";
+        if (ReferenceEquals(fill, Ui.Honey)) return "honey";
+        if (ReferenceEquals(fill, Ui.Empty)) return "empty";
+        if (ReferenceEquals(fill, Ui.Wood)) return "wood";
+        if (ReferenceEquals(fill, Ui.WoodLight)) return "wood_light";
+        if (ReferenceEquals(fill, Ui.WoodDark)) return "wood_dark";
+        if (ReferenceEquals(fill, Ui.Muted)) return "muted";
+        return null;
+    }
+
+    private static bool Uniform(Thickness t) => t.Left > 0 && t.Left == t.Top && t.Left == t.Right && t.Left == t.Bottom;
+
+    /// <summary>Името на спрайта за рамката (или null – остава нарисувана от кода).</summary>
+    private static string? AutoName(Brush? line, Thickness thick, Brush? fill, CornerRadius r)
+    {
+        if (!ReferenceEquals(line, Ui.Ink) || !Uniform(thick)) return null;
+        if (FillName(fill) is not { } f || !Has("box_" + f)) return null;
+        double max = Math.Max(Math.Max(r.TopLeft, r.TopRight), Math.Max(r.BottomLeft, r.BottomRight));
+        return "box_" + f + (max >= 6 ? "_round" : max > 0 ? "" : "_square");
+    }
+
+    /// <summary>Вика се от PixelLook, щом рамката се появи. true – рамката е спрайт (без стъпалата на PixelLook).</summary>
+    internal static bool AutoSkin(Border b)
+    {
+        if (Autos.TryGetValue(b, out var known))
+        {
+            Watch(b, true);
+            return known.On;
+        }
+        if (Get(b) != null || b.TemplatedParent != null) return false;
+        if (AutoName(b.BorderBrush, b.BorderThickness, b.Background, b.CornerRadius) == null) return false;
+        var a = new Auto { Line = b.BorderBrush, Thick = b.BorderThickness, Pad = b.Padding, Radius = b.CornerRadius, Fill = b.Background };
+        Autos.Add(b, a);
+        b.Unloaded += (_, _) => Watch(b, false);
+        Watch(b, true);
+        SkinOn(b, a);
+        return true;
+    }
+
+    private static readonly ConditionalWeakTable<Border, StrongBox<bool>> Watching = new();
+
+    private static void Watch(Border b, bool on)
+    {
+        var box = Watching.GetValue(b, _ => new StrongBox<bool>(false));
+        if (box.Value == on) return;
+        box.Value = on;
+        EventHandler h = Handler(b);
+        if (on)
+        {
+            BgDesc.AddValueChanged(b, h);
+            LineDesc.AddValueChanged(b, h);
+            ThickDesc.AddValueChanged(b, h);
+        }
+        else
+        {
+            BgDesc.RemoveValueChanged(b, h);
+            LineDesc.RemoveValueChanged(b, h);
+            ThickDesc.RemoveValueChanged(b, h);
+        }
+    }
+
+    private static readonly ConditionalWeakTable<Border, EventHandler> Handlers = new();
+
+    private static EventHandler Handler(Border b) => Handlers.GetValue(b, _ => (_, _) => Touched(b));
+
+    /// <summary>Кодът е сменил фона, контура или дебелината на рамката.</summary>
+    private static void Touched(Border b)
+    {
+        if (_busy || !Autos.TryGetValue(b, out var a)) return;
+        if (a.On)
+        {
+            // Докато е спрайт, контурът е null, дебелината 0, а фонът – картинката.
+            if (b.BorderBrush != null) a.Line = b.BorderBrush;
+            if (b.BorderThickness != new Thickness(0)) a.Thick = b.BorderThickness;
+            if (b.Background is not ImageBrush) a.Fill = b.Background;
+        }
+        else
+        {
+            a.Line = b.BorderBrush;
+            a.Thick = b.BorderThickness;
+            a.Fill = b.Background;
+        }
+        if (AutoName(a.Line, a.Thick, a.Fill, a.Radius) != null) SkinOn(b, a);
+        else SkinOff(b, a);
+    }
+
+    private static void SkinOn(Border b, Auto a)
+    {
+        string name = AutoName(a.Line, a.Thick, a.Fill, a.Radius)!;
+        _busy = true;
+        try
+        {
+            if (!a.On)
+            {
+                PixelLook.Forget(b);
+                b.Clip = null;
+                // Контурът става част от картинката: дебелината му отива в отстъпа, за да не мърда съдържанието.
+                var t = a.Thick;
+                var pad = new Thickness(a.Pad.Left + t.Left, a.Pad.Top + t.Top, a.Pad.Right + t.Right, a.Pad.Bottom + t.Bottom);
+                if (BasePadding.TryGetValue(b, out var bp)) bp.Value = pad;
+                else b.Padding = pad;
+                a.On = true;
+            }
+            if (Get(b) == name) Render(b);
+            else Set(b, name);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static void SkinOff(Border b, Auto a)
+    {
+        if (!a.On) return;
+        _busy = true;
+        try
+        {
+            a.On = false;
+            Set(b, null);
+            b.Background = a.Fill;
+            b.BorderBrush = a.Line;
+            b.BorderThickness = a.Thick;
+            b.Padding = a.Pad;
+            b.CornerRadius = a.Radius;
+            PixelLook.Refresh(b);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private static readonly Dictionary<(string, int, int), BitmapSource> Composed = new();
