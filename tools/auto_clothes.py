@@ -4,7 +4,7 @@
     python tools/auto_clothes.py idle walk      само тези
     python tools/auto_clothes.py idle --redo    нова чернова на картата (изтрива поправките!)
 
-Шаблоните се правят от картата assets/clothes/paint/<anim>.png (виж по-долу);
+Шаблоните се правят от картата art_templates/clothes_paint/<anim>.png (виж по-долу);
 ако я няма, първо се прави чернова от автоматичния разрез.
 
 Чете assets/bear/<anim>.png и записва в assets/clothes/layers/ <anim>_shirt.png,
@@ -329,12 +329,12 @@ def cup_anchors(strip, name):
 
 # ───────────────────────── Картата за дрехите ─────────────────────────
 #
-# assets/clothes/paint/<anim>.png е „карта“ върху мечока, със същия размер като
+# art_templates/clothes_paint/<anim>.png е „карта“ върху мечока, със същия размер като
 # лентата. Всяка дреха е цвят; Тут я поправя в Aseprite (слой над мечока) и
 # картата е винаги с предимство пред автоматичния разрез. Ако я няма, скриптът
 # я прави сам от разреза (чернова) – после може да се поправи на ръка.
 
-PAINT = os.path.join(os.path.dirname(__file__), "..", "assets", "clothes", "paint")
+PAINT = os.path.join(os.path.dirname(__file__), "..", "art_templates", "clothes_paint")
 
 PART_COLORS = {SHIRT: (255, 0, 0), PANTS: (0, 0, 255), SHOES: (255, 255, 0), GLOVES: (0, 255, 0)}
 # Тъмните са „отпред“ (ръка пред тялото: шал, очила и шапка са под нея).

@@ -12,7 +12,7 @@ art_templates/clothes_sheet.png – мечокът без дрехи, кадри
 Aseprite, на нов слой оцветява къде седи всяка дреха (цветовете са в README →
 „Картата за дрехите“), изнася го цял като clothes_sheet.png и го качва в
 done_art/. При import всеки ред, в който има маркировка, става карта
-assets/clothes/paint/<anim>.png (+ точките), а после шаблоните се правят наново.
+art_templates/clothes_paint/<anim>.png (+ точките), а после шаблоните се правят наново.
 
 art_templates/clothes_sheet_draft.png е същото, но с черновата отгоре: може да
 се поправя само грешното вместо да се рисува всичко.

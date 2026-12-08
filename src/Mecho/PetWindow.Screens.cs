@@ -12,7 +12,7 @@ namespace Mecho;
 //   4. щом е целият вътре – продължава обикновено към нещото.
 // Важи за всяко ходене към нещо (WalkTo и до предмета на кътчето – FollowSceneAnchor).
 // Прекъснат ли е, докато го няма (заспа, вдигнаха го от менюто…) – пак влиза от ъгъла.
-// Старото (до 1.0.98) е в archive/PetWindow.Screens.v1.cs.txt.
+// Старото (до 1.0.98) е в историята на git (archive/PetWindow.Screens.v1.cs.txt).
 public sealed partial class PetWindow
 {
     private enum Hop { None, Leaving, Away, Entering }

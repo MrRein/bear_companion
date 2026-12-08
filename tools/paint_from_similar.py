@@ -23,14 +23,14 @@ BODY = FUR | OUTLINE | SHADOW
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 BEAR = os.path.join(ROOT, "assets", "bear")
-PAINT = os.path.join(ROOT, "assets", "clothes", "paint")
+PAINT = os.path.join(ROOT, "art_templates", "clothes_paint")
 SIZE = 32
 SHIFT = 2
 
 
 def tracked_refs():
     """Поправените карти: тези в git (без точките _head/_face/_neck/_cup)."""
-    out = subprocess.run(["git", "ls-files", "assets/clothes/paint"], cwd=ROOT, capture_output=True, text=True).stdout
+    out = subprocess.run(["git", "ls-files", "art_templates/clothes_paint"], cwd=ROOT, capture_output=True, text=True).stdout
     names = []
     for line in out.split():
         n = os.path.splitext(os.path.basename(line))[0]

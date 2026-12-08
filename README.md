@@ -308,7 +308,7 @@ files). Оттам се копират в `assets/bear/`, името им се �
 #### Картата за дрехите (поправка на шаблоните)
 
 Шаблоните в `assets/clothes/layers/` **не се пипат на ръка**: правят се от
-картата `assets/clothes/paint/<anim>.png`. Тя е със същия размер като лентата на
+картата `art_templates/clothes_paint/<anim>.png`. Тя е със същия размер като лентата на
 анимацията и е „оцветена по номера“ върху мечока:
 
 | цвят | какво е |
@@ -347,10 +347,10 @@ files). Оттам се копират в `assets/bear/`, името им се �
 Как се поправя бъг (шал върху ръката, ръкавица на грешно място, обувки):
 
 1. Отвори в Aseprite `assets/bear/<anim>.png`, добави слой отгоре и вмъкни в
-   него `assets/clothes/paint/<anim>.png` (File → Import → като слой).
+   него `art_templates/clothes_paint/<anim>.png` (File → Import → като слой).
 2. Пребоядисай грешните пиксели с цветовете от таблицата (молив, без
    изглаждане). Ръка пред тялото – тъмен цвят, за да е над шала.
-3. Скрий мечока и експортирай само слоя като `assets/clothes/paint/<anim>.png`,
+3. Скрий мечока и експортирай само слоя като `art_templates/clothes_paint/<anim>.png`,
    качи го в GitHub (или в `done_art/`, ще го преместя).
 4. `python tools/auto_clothes.py <anim>` прави шаблоните от картата, а
    `python tools/clothes_preview.py` рисува `tools/clothes_preview.png` – всички

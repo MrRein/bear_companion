@@ -233,7 +233,7 @@ public static class Kitchen
         new(Radio, "Радио", "📻", 40, "Музика.", FunShelf),
         new(BoardGame, "Настолна игра", "🎲", 50, "Игра на масичка.", FunShelf),
         new(Easel, "Статив", "🎨", 60, "За рисуване.", FunShelf),
-        // Батутът е архивиран (archive/trampoline) – не се продава.
+        // Батутът е архивиран (в историята на git) – не се продава.
         new(Computer, "Компютър", "🎮", 70, "Игрички.", FunShelf),
         new(YarnBasket, "Кошница с прежда", "🧶", 35, "За плетене.", FunShelf),
         new(Guitar, "Китара", "🎸", 45, "Свири си песнички.", FunShelf),

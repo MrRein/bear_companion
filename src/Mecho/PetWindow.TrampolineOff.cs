@@ -1,7 +1,7 @@
 namespace Mecho;
 
 /// <summary>
-/// Батутът е архивиран (archive/trampoline). Тези няколко реда пазят старите
+/// Батутът е архивиран (в историята на git: папка archive/trampoline). Тези няколко реда пазят старите
 /// проверки валидни – мечокът никога не е на батута.
 /// </summary>
 public sealed partial class PetWindow

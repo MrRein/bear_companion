@@ -5,7 +5,7 @@
 
 Записва tools/clothes_preview.png: блуза, панталон, обувки, ръкавици, шал и шапка
 в ярки цветове, по 8 кадъра на ред. Ако нещо стои грешно, поправи картата в
-assets/clothes/paint/<anim>.png и пусни tools/auto_clothes.py <anim>.
+art_templates/clothes_paint/<anim>.png и пусни tools/auto_clothes.py <anim>.
 """
 
 import os

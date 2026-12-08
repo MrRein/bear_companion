@@ -187,9 +187,14 @@ public static class UiSkin
             for (int row = 0; row < 3; row++)
                 for (int col = 0; col < 3; col++)
                 {
+                    int px0 = sx[col], py0 = sy[row];
                     int pw = sx[col + 1] - sx[col], ph = sy[row + 1] - sy[row];
                     if (pw <= 0 || ph <= 0 || tx[col + 1] <= tx[col] || ty[row + 1] <= ty[row]) continue;
-                    var part = PartPx(name, img, sx[col], sy[row], pw, ph);
+                    // Ръб без шарка (бутоните): само средата му – иначе светлият пиксел от ъгъла
+                    // (влязъл в ръба) се повтаря и по средата на бутона.
+                    if (row != 1 && col == 1 && PlainStrip(name, img, px0, py0, pw, ph, alongX: true) is { } hx) { px0 += hx.Skip; pw = hx.Len; }
+                    if (col != 1 && row == 1 && PlainStrip(name, img, px0, py0, pw, ph, alongX: false) is { } hy) { py0 += hy.Skip; ph = hy.Len; }
+                    var part = PartPx(name, img, px0, py0, pw, ph);
                     for (int Y = ty[row]; Y < ty[row + 1]; Y++)
                     {
                         // Ъгълът/ръбът отдолу/вдясно – броен от края; средата се повтаря от началото си.
@@ -218,6 +223,23 @@ public static class UiSkin
         RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.NearestNeighbor);
         brush.Freeze();
         return brush;
+    }
+
+    /// <summary>
+    /// Ръбът е еднакъв по дължината си (освен до 2 пиксела до ъглите)? Тогава – коя част да се
+    /// повтаря (средата). null – има шарка (дъски, листенца): повтаря се целият.
+    /// </summary>
+    private static (int Skip, int Len)? PlainStrip(string name, BitmapSource img, int x, int y, int w, int h, bool alongX)
+    {
+        int len = alongX ? w : h;
+        if (len < 6) return null;
+        var px = PartPx(name, img, x, y, w, h);
+        int Line(int i, int j) => alongX ? px[j * w + i] : px[i * w + j];   // i – по дължината, j – напречно
+        int across = alongX ? h : w;
+        for (int i = 3; i < len - 2; i++)
+            for (int j = 0; j < across; j++)
+                if (Line(i, j) != Line(2, j)) return null;
+        return (2, len - 4);
     }
 
     private static int[] PartPx(string name, BitmapSource img, int x, int y, int w, int h)
@@ -276,6 +298,10 @@ public static class UiSkin
             for (int xx = 0; xx < w; xx++)
             {
                 bool nearCut = (cutLeft && xx < 2) || (cutRight && xx >= w - 2) || (cutTop && yy < 2) || (cutBottom && yy >= h - 2);
+                // Външните 2 реда/колони на картинката (контурът и светлият/тъмният ръб) не се пипат:
+                // иначе контурът (рядък цвят) се „замазваше“ при всяко повторение на ръба.
+                int ax = x + xx, ay = y + yy;
+                if (ax < 2 || ay < 2 || ax >= iw - 2 || ay >= ih - 2) continue;
                 if (!nearCut || !Accent(px[yy * w + xx])) continue;
                 // Най-близкият обикновен цвят навътре (първо по реда, после по колоната).
                 int dx = xx < w / 2 ? 1 : -1, dy = yy < h / 2 ? 1 : -1;
