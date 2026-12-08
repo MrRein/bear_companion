@@ -109,8 +109,10 @@ public static class SelfTest
             if (gone.Length != 1 || gone[0] != "assets/ui/skin/tab.png") throw new Exception("без списък: " + string.Join(", ", gone));
             // Със стар files.txt: трие се каквото е било там, а го няма в новата; нищо извън папката.
             File.WriteAllLines(Path.Combine(app, "files.txt"), new[] { "Mecho.exe", "old.dll", "assets/ui/skin/tab.png", "../outside.txt", "files.txt" });
+            // Файл в assets, който го няма и в стария списък (от много стара версия/сложен на ръка) – също се маха.
+            Put(app, "assets/stray/old.png");
             gone = Updater.Obsolete(app, fresh).Select(x => x.Replace('\\', '/')).OrderBy(x => x).ToArray();
-            if (string.Join("|", gone) != "assets/ui/skin/tab.png|old.dll") throw new Exception("със списък: " + string.Join(", ", gone));
+            if (string.Join("|", gone) != "assets/stray/old.png|assets/ui/skin/tab.png|old.dll") throw new Exception("със списък: " + string.Join(", ", gone));
             Directory.Delete(root, true);
         }, 100);
         await Step("жив Мечо: хроника и мисли", () =>

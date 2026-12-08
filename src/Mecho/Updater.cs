@@ -221,9 +221,8 @@ public sealed class Updater
     }
 
     /// <summary>
-    /// Кои файлове от старата версия да се изтрият: бяха в стария files.txt, а ги няма в
-    /// новия. Без стар списък (по-стара версия) – само файловете в assets, които ги няма в
-    /// новата. Никога не излиза от папката на програмата.
+    /// Кои файлове от старата версия да се изтрият: бяха в стария files.txt или са в assets,
+    /// а ги няма в новата версия. Никога не излиза от папката на програмата.
     /// </summary>
     internal static string[] Obsolete(string appDir, string newDir)
     {
@@ -231,10 +230,13 @@ public sealed class Updater
             Manifest(newDir) ?? Directory.GetFiles(newDir, "*", SearchOption.AllDirectories)
                 .Select(f => Path.GetRelativePath(newDir, f).Replace('\\', '/')),
             StringComparer.OrdinalIgnoreCase);
-        var old = Manifest(appDir) ?? (Directory.Exists(Path.Combine(appDir, "assets"))
+        // Старият списък и – винаги – всичко в assets: каквото го няма в новата версия, се маха
+        // (и останалото от много стари версии или сложено на ръка в папката с картинките).
+        var inAssets = Directory.Exists(Path.Combine(appDir, "assets"))
             ? Directory.GetFiles(Path.Combine(appDir, "assets"), "*", SearchOption.AllDirectories)
-                .Select(f => Path.GetRelativePath(appDir, f).Replace('\\', '/')).ToArray()
-            : Array.Empty<string>());
+                .Select(f => Path.GetRelativePath(appDir, f).Replace('\\', '/'))
+            : Enumerable.Empty<string>();
+        var old = (Manifest(appDir) ?? Array.Empty<string>()).Concat(inAssets).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         string root = Path.GetFullPath(appDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         return old
             .Where(rel => !keep.Contains(rel))
