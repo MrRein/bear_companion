@@ -162,8 +162,8 @@ public static class UiSkin
         if (Autos.TryGetValue(b, out var a) && a.On)
         {
             Color line = ColorOf(a.Line), fill = ColorOf(a.Fill);
-            // Малките (квадратчето за отметка) и почти незаоблените – с прави ъгли.
-            bool square = MaxRadius(a.Radius) < 3 || Math.Min(b.ActualWidth, b.ActualHeight) < 8 * Ui.P;
+            // Малките (квадратчето за отметка) и незаоблените в кода – с прави ъгли.
+            bool square = MaxRadius(a.Radius) == 0 || Math.Min(b.ActualWidth, b.ActualHeight) < 8 * Ui.P;
             if (square) img = Squared(name, img);
             img = Tinted(name + (square ? "#sq" : ""), img, line, fill);
             key = $"{name}|{square}|{line}|{fill}";
