@@ -1350,12 +1350,13 @@ public sealed partial class PetWindow
             // гладен – иначе понякога иска вид храна („Иска супа“), а не точно ястие.
             _save.Fullness = 60;
             _save.FoodGroup = "";
-            if (SpawnWish(DateTime.Now, announce: false) == null) throw new Exception("не се появи желание");
+            var spawned = SpawnWish(DateTime.Now, announce: false) ?? throw new Exception("не се появи желание");
             // Без насрочени за днес (иначе след изпълнението може да изникне същото ястие наново).
             _save.WishTimes = "";
             var w = Wishes();
             if (w.Length == 0) throw new Exception("няма желания");
-            if (w.Any(f => !Kitchen.FitsNow(f, DateTime.Now))) throw new Exception("желание не за това хранене");
+            // Проверява се новото: по-старите от деня (от по-ранно хранене) още може да траят.
+            if (spawned is Food sf && !Kitchen.FitsNow(sf, DateTime.Now)) throw new Exception($"желание не за това хранене: {sf.Id} в {DateTime.Now:HH:mm}");
             bool fulfilled = false;
             var listener = new object();
             CoreEngine.Bus.Subscribe<Mecho.Core.WishFulfilled>(listener, x => fulfilled |= x.FoodId == w[0].Id);

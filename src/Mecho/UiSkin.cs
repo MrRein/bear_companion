@@ -125,6 +125,7 @@ public static class UiSkin
         _theme = theme;
         Images.Clear();
         TintCache.Clear();
+        SquareCache.Clear();
         Parts.Clear();
         Composed.Clear();
         PartPixels.Clear();
@@ -161,8 +162,11 @@ public static class UiSkin
         if (Autos.TryGetValue(b, out var a) && a.On)
         {
             Color line = ColorOf(a.Line), fill = ColorOf(a.Fill);
-            img = Tinted(name, img, line, fill);
-            key = $"{name}|{line}|{fill}";
+            // Малките (квадратчето за отметка) и почти незаоблените – с прави ъгли.
+            bool square = MaxRadius(a.Radius) < 3 || Math.Min(b.ActualWidth, b.ActualHeight) < 8 * Ui.P;
+            if (square) img = Squared(name, img);
+            img = Tinted(name + (square ? "#sq" : ""), img, line, fill);
+            key = $"{name}|{square}|{line}|{fill}";
         }
         var def = Defs[name];
         double p = Ui.P;
@@ -381,6 +385,31 @@ public static class UiSkin
         {
             _busy = false;
         }
+    }
+
+    private static readonly Dictionary<string, BitmapSource> SquareCache = new();
+
+    /// <summary>Шаблонът с прави ъгли: прозрачните ъглови пиксели взимат цвета на съседа си по ръба.</summary>
+    private static BitmapSource Squared(string name, BitmapSource src)
+    {
+        if (SquareCache.TryGetValue(name, out var done)) return done;
+        var conv = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight, stride = w * 4;
+        var px = new byte[h * stride];
+        conv.CopyPixels(px, stride, 0);
+        var orig = (byte[])px.Clone();
+        foreach (var (x, y, nx) in new[] { (0, 0, 1), (w - 1, 0, w - 2), (0, h - 1, 1), (w - 1, h - 1, w - 2) })
+        {
+            int i = y * stride + x * 4, j = y * stride + nx * 4;
+            if (orig[i + 3] == 0 && w > 1) Array.Copy(orig, j, px, i, 4);
+        }
+        // Вътрешното стъпало (1,1) е било в цвета на контура – взима цвета на пиксела под/над него.
+        if (w >= 5 && h >= 5)
+            foreach (var (x, y, ny) in new[] { (1, 1, 2), (w - 2, 1, 2), (1, h - 2, h - 3), (w - 2, h - 2, h - 3) })
+                Array.Copy(orig, ny * stride + x * 4, px, y * stride + x * 4, 4);
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
+        bmp.Freeze();
+        return SquareCache[name] = bmp;
     }
 
     private static readonly Dictionary<(string, Color, Color), BitmapSource> TintCache = new();
