@@ -240,13 +240,6 @@ public sealed partial class PetWindow
         };
 
     /// <summary>Цветът на нивото (светлият тон за плочката, тъмният за рамката) – взети от жълъдчето.</summary>
-    /// <summary>Материалът на медала: stone, bronze, silver, gold, emerald, diamond, amethyst, ruby.</summary>
-    public static string RankMaterial(string id)
-    {
-        string m = RankNormalize(id).Split('_')[0];
-        return m is "stone" or "bronze" or "silver" or "gold" or "emerald" or "diamond" or "amethyst" or "ruby" ? m : "gold";
-    }
-
     public static (System.Windows.Media.Color Light, System.Windows.Media.Color Dark) RankColors(string id) => RankNormalize(id).Split('_')[0] switch
     {
         "stone" => (Rgb(176, 156, 128), Rgb(79, 66, 50)),

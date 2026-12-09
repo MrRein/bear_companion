@@ -771,8 +771,6 @@ internal sealed class CompletedProjectsWindow : FloatWindow
                 Background = new SolidColorBrush(light), BorderBrush = new SolidColorBrush(dark), BorderThickness = new Thickness(2),
                 CornerRadius = new CornerRadius(8), Padding = new Thickness(5), Child = card,
             };
-            // Картинка за всеки ранг: assets/ui/menu/default/rank/frame_<медал>.png.
-            if (UiSkin.Has("rank/frame_" + PetWindow.RankMaterial(rank))) rankFrame.Skinned("rank/frame_" + PetWindow.RankMaterial(rank));
             Content = rankFrame;
         }
 

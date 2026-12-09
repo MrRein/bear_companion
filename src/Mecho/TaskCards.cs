@@ -305,18 +305,6 @@ internal static class TaskCards
         return icon;
     }
 
-    /// <summary>
-    /// Блок/ред на задача в цвета на етикета: сивата картинка (tagblock.png, tagrow.png) се оцветява.
-    /// Без етикет – в цвета на дървото и с кремав фон (…_plain).
-    /// </summary>
-    public static void TagSkin(Border b, string sprite, TaskTags.Info? tag, Brush fallback)
-    {
-        if (!UiSkin.Has(sprite)) return;
-        UiSkin.SetTint(b, tag?.Color ?? (fallback as SolidColorBrush)?.Color ?? Colors.SaddleBrown);
-        if (tag == null) UiSkin.SetState(b, "plain");
-        b.Skinned(sprite);
-    }
-
     /// <summary>Етикет: цветна лентичка с името.</summary>
     public static FrameworkElement TagPill(string key)
     {
@@ -332,13 +320,6 @@ internal static class TaskCards
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock { Text = info?.Name ?? key, Foreground = Ink, TextTrimming = TextTrimming.CharacterEllipsis },
         };
-        // Сива картинка (tag.png), оцветена в цвета на етикета.
-        if (info != null && UiSkin.Has("tag"))
-        {
-            pill.Padding = new Thickness(4 * U, 0, 4 * U, 0);
-            UiSkin.SetTint(pill, info.Color);
-            pill.Skinned("tag");
-        }
         return pill;
     }
 
@@ -398,10 +379,9 @@ internal static class TaskCards
         // Цветна черта отляво – етикетът.
         var stripe = new Border
         {
-            Width = 1.5 * P,
+            Width = 2 * P,   // два пиксела, без заобляне
             Margin = new Thickness(-4 * U, -3 * U, 6 * U, -3 * U),
             Background = t.Tag.Length > 0 ? TaskTags.BrushOf(t.Tag) : Brushes.Transparent,
-            CornerRadius = new CornerRadius(2),
         };
         grid.Children.Add(stripe);
 
