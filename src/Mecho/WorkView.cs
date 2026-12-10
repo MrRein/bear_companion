@@ -1657,7 +1657,7 @@ public sealed class WorkView : Border
                 CornerRadius = new CornerRadius(3),
                 Padding = new Thickness(6, 1, 6, 2),
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(8 * U, 0, 0, 0),
+                Margin = new Thickness(5 * U, 0, 0, 0),
                 Child = new TextBlock { Text = $"{openMinutes / 60}:{openMinutes % 60:00}", FontWeight = FontWeights.Bold, Foreground = Ink },
                 ToolTip = Tip($"Остават ~{TaskCards.Duration(openMinutes)} работа"),
             };
@@ -1669,14 +1669,14 @@ public sealed class WorkView : Border
         var board = SmallIcon(pinned ? "unpin" : "pin", () => { _pet.PinDay(today); Refresh(true); });
         board.ToolTip = Tip(pinned ? "Откачи таблото" : "Закачи задачите на деня в табло");
         SetOn(board, pinned);
-        board.Margin = new Thickness(8 * U, 0, 0, 0);
+        board.Margin = new Thickness(5 * U, 0, 0, 0);
         board.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(board, Dock.Right);
         addRow.Children.Add(board);
         if (tasks.Count(t => !t.Done) > 1)
         {
             var sort = SortChip(today);
-            sort.Margin = new Thickness(8 * U, 0, 0, 0);
+            sort.Margin = new Thickness(5 * U, 0, 0, 0);
             DockPanel.SetDock(sort, Dock.Right);
             addRow.Children.Add(sort);
         }
