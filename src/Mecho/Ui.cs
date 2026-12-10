@@ -277,14 +277,79 @@ public static class Ui
         return image;
     }
 
+    /// <summary>Страната на клетката на иконките (в пиксели на рисунката).</summary>
+    public const int IconCells = 14;
+
+    private static readonly Dictionary<string, BitmapSource?> CellCache = new();
+
     /// <summary>
-    /// Иконка 12×12, увеличена на цели физически пиксели. Всички иконки до текст са
+    /// Рисунката, поставена в клетка 14×14 без мащабиране: по-малките (12×12, 13×13)
+    /// получават прозрачна рамка, а по-големите (храните 16×16) се изрязват около
+    /// нарисуваното. Ако нарисуваното не се побира в 14×14 – null (тогава се свива).
+    /// </summary>
+    internal static BitmapSource? IconCell(string name)
+    {
+        if (CellCache.TryGetValue(name, out var cached)) return cached;
+        BitmapSource? cell = null;
+        if (LoadIcon(name) is { } src)
+        {
+            try
+            {
+                const int n = IconCells;
+                var bgra = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+                int w = bgra.PixelWidth, h = bgra.PixelHeight;
+                var px = new byte[w * h * 4];
+                bgra.CopyPixels(px, w * 4, 0);
+                // Къде е нарисуваното (непрозрачните пиксели).
+                int x0 = w, y0 = h, x1 = -1, y1 = -1;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                        if (px[(y * w + x) * 4 + 3] > 0)
+                        {
+                            x0 = Math.Min(x0, x); x1 = Math.Max(x1, x);
+                            y0 = Math.Min(y0, y); y1 = Math.Max(y1, y);
+                        }
+                if (x1 < 0 || x1 - x0 + 1 <= n && y1 - y0 + 1 <= n)
+                {
+                    // Отместването: платното – в средата; ако нарисуваното излиза – побутваме го вътре.
+                    int Off(int size, int lo, int hi)
+                    {
+                        int off = (n - size) / 2;
+                        if (hi < 0) return off;
+                        if (lo + off < 0) off = -lo;
+                        if (hi + off > n - 1) off = n - 1 - hi;
+                        return off;
+                    }
+                    int ox = Off(w, x0, x1), oy = Off(h, y0, y1);
+                    var dst = new byte[n * n * 4];
+                    for (int y = 0; y < h; y++)
+                        for (int x = 0; x < w; x++)
+                        {
+                            int dx = x + ox, dy = y + oy;
+                            if (dx < 0 || dy < 0 || dx >= n || dy >= n) continue;
+                            Array.Copy(px, (y * w + x) * 4, dst, (dy * n + dx) * 4, 4);
+                        }
+                    var bmp = BitmapSource.Create(n, n, 96, 96, PixelFormats.Bgra32, null, dst, n * 4);
+                    bmp.Freeze();
+                    cell = bmp;
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+        CellCache[name] = cell;
+        return cell;
+    }
+
+    /// <summary>
+    /// Иконка 14×14, увеличена на цели физически пиксели. Всички иконки до текст са
     /// еднакво големи (колкото е висок текстът); size 2 е за табовете.
     /// </summary>
     public static FrameworkElement Icon(string name, int size = 1)
     {
-        double dip = 12.0 * (_k + size - 1) / _dpi;
-        var source = LoadIcon(name);
+        double dip = (double)IconCells * (_k + size - 1) / _dpi;
+        var source = IconCell(name) ?? LoadIcon(name);
         if (source == null) return new Border { Width = dip, Height = dip };
         var image = new Image { Source = source, Width = dip, Height = dip, SnapsToDevicePixels = true, Stretch = Stretch.Fill };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
