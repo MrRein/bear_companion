@@ -1248,7 +1248,7 @@ public sealed class WorkView : Border
             BorderBrush = WoodDark,
             BorderThickness = Flat,
             CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(8, 5, 8, 6),
+            Padding = new Thickness(6, 5, 6, 6),
             Cursor = Cursors.Hand,
             Child = content,
             ToolTip = Tip("Нова задача: име, ден, време, етикет, сложност (N)"),

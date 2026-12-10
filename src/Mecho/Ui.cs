@@ -280,6 +280,10 @@ public static class Ui
     /// <summary>Страната на клетката на иконките (в пиксели на рисунката).</summary>
     public const int IconCells = 14;
 
+    /// <summary>Прозрачната рамка около 12×12 рисунка в клетката (един пиксел на иконката) – с нея се
+    /// намаляват отстъпите до текста, за да остане разстоянието колкото преди.</summary>
+    internal static double IconPad => (double)_k / _dpi;
+
     private static readonly Dictionary<string, BitmapSource?> CellCache = new();
 
     /// <summary>
@@ -434,7 +438,7 @@ public static class Ui
                 Flush();
                 var image = Icon(icon);
                 image.VerticalAlignment = VerticalAlignment.Center;
-                image.Margin = new Thickness(1, 0, 3, 0);
+                image.Margin = new Thickness(1 - IconPad, 0, 3 - IconPad, 0);
                 row.Children.Add(image);
             }
             else if (!IsEmoji(el)) plain.Append(el);
@@ -543,7 +547,7 @@ public static class Ui
             {
                 Flush();
                 var image = Icon(icon);
-                image.Margin = new Thickness(1, 0, 1, 0);
+                image.Margin = new Thickness(1 - IconPad, 0, 1 - IconPad, 0);
                 block.Inlines.Add(new System.Windows.Documents.InlineUIContainer(image)
                 {
                     BaselineAlignment = BaselineAlignment.Center,
@@ -638,7 +642,7 @@ public static class Ui
         row.Children.Add(RichText($"+{nuts}", null, true));   // навсякъде еднакво – в получер
         var i = Icon("nut");
         i.VerticalAlignment = VerticalAlignment.Center;
-        i.Margin = new Thickness(4, 0, 0, 0);
+        i.Margin = new Thickness(4 - IconPad, 0, -IconPad, 0);
         row.Children.Add(i);
         return row;
     }
@@ -650,7 +654,7 @@ public static class Ui
         {
             var i = Icon(icon);
             i.VerticalAlignment = VerticalAlignment.Center;
-            i.Margin = new Thickness(0, 0, text.Length > 0 ? 6 : 0, 0);
+            i.Margin = text.Length > 0 ? new Thickness(-IconPad, 0, 6 - IconPad, 0) : new Thickness(0);
             row.Children.Add(i);
         }
         if (text.Length > 0) row.Children.Add(RichText(text, size, bold));
