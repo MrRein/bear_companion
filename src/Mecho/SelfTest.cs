@@ -281,6 +281,81 @@ public sealed partial class PetWindow
         if (w.Content is FrameworkElement v) Shot(v, name);
     }
 
+    /// <summary>
+    /// Кое в прозореца не е спрайт: снимка nosprite_&lt;страница&gt;.png с оградени неща
+    /// (червено – рамка/заобляне от кода; синьо – от шаблон на контрола; оранжево – фигура:
+    /// линия, кръг, път) и списък nosprite.txt.
+    /// </summary>
+    private static void ShotNoSprites(Window w, string page)
+    {
+        try
+        {
+            if (w.Content is not FrameworkElement root) return;
+            root.UpdateLayout();
+            var marks = new List<(Rect R, Color C, string What)>();
+            bool Seen(FrameworkElement e) => e.IsVisible && e.ActualWidth >= 1 && e.ActualHeight >= 1;
+            static bool Ink(Brush? x) => x is SolidColorBrush { Color.A: > 0 } || x is GradientBrush || x is ImageBrush || x is DrawingBrush || x is VisualBrush;
+            string Label(DependencyObject d)
+            {
+                var t = FindAll<System.Windows.Controls.TextBlock>(d).Select(x => x.Text).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+                return t == null ? "" : "„" + (t.Length > 30 ? t[..30] + "…" : t) + "“";
+            }
+            Rect Where(FrameworkElement e) => e.TransformToAncestor(root).TransformBounds(new Rect(e.RenderSize));
+            foreach (var b in FindAll<System.Windows.Controls.Border>(root))
+            {
+                if (!Seen(b) || UiSkin.Get(b) != null || UiSkin.Why(b) == "спрайт") continue;
+                var t = b.BorderThickness;
+                bool line = Ink(b.BorderBrush) && t.Left + t.Top + t.Right + t.Bottom > 0;
+                bool round = Ink(b.Background) && Math.Max(Math.Max(b.CornerRadius.TopLeft, b.CornerRadius.TopRight), Math.Max(b.CornerRadius.BottomLeft, b.CornerRadius.BottomRight)) > 0;
+                bool fancy = b.Background is GradientBrush;
+                if (!line && !round && !fancy) continue;
+                var c = b.TemplatedParent != null ? Colors.DodgerBlue : Colors.Red;
+                marks.Add((Where(b), c, $"{(b.TemplatedParent != null ? "шаблон " + b.TemplatedParent.GetType().Name : "рамка")} {(int)b.ActualWidth}×{(int)b.ActualHeight}" +
+                    $"{(line ? " контур" : "")}{(round ? " заоблена" : "")}{(fancy ? " преливка" : "")} – {UiSkin.Why(b)} {Label(b)}"));
+            }
+            foreach (var sh in FindAll<System.Windows.Shapes.Shape>(root))
+            {
+                if (!Seen(sh) || !Ink(sh.Fill) && !Ink(sh.Stroke)) continue;
+                marks.Add((Where(sh), Colors.Orange, $"фигура {sh.GetType().Name} {(int)sh.ActualWidth}×{(int)sh.ActualHeight} {Label(VisualTreeHelper.GetParent(sh) ?? sh)}"));
+            }
+            var dpi = VisualTreeHelper.GetDpi(root);
+            var bmp = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY),
+                96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+            bmp.Render(root);
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawImage(bmp, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                int n = 0;
+                foreach (var (r, c, _) in marks)
+                {
+                    n++;
+                    dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(50, c.R, c.G, c.B)), new Pen(new SolidColorBrush(c), 2), r);
+                    var num = new FormattedText(n.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                        new Typeface("Arial"), 10, Brushes.White, dpi.PixelsPerDip);
+                    dc.DrawRectangle(new SolidColorBrush(c), null, new Rect(r.X, r.Y, num.Width + 4, num.Height));
+                    dc.DrawText(num, new Point(r.X + 2, r.Y));
+                }
+            }
+            var outBmp = new RenderTargetBitmap(bmp.PixelWidth, bmp.PixelHeight, 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+            outBmp.Render(dv);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(outBmp));
+            string dir = Path.Combine(SaveData.Folder, "shots");
+            Directory.CreateDirectory(dir);
+            using (var file = File.Create(Path.Combine(dir, "nosprite_" + page + ".png"))) png.Save(file);
+            var lines = new List<string> { $"── {page}: {marks.Count} ──" };
+            int i = 0;
+            foreach (var (_, _, what) in marks) lines.Add($"{++i,3}. {what}");
+            File.AppendAllLines(Path.Combine(dir, "nosprite.txt"), lines);
+        }
+        catch (Exception ex)
+        {
+            SelfTest.Log("снимка nosprite " + page + ": " + ex.Message);
+        }
+    }
+
     /// <summary>Снимка на част (например изскачащо меню).</summary>
     private static void Shot(FrameworkElement v, string name)
     {
@@ -2115,6 +2190,7 @@ public sealed partial class PetWindow
                     _menu.UpdateLayout();
                     Shot(_menu, $"menu_{page}{(small ? "_small" : "")}");
                     LayoutReport(_menu, $"menu_{page}{(small ? "_small" : "")}");
+                    if (!small) ShotNoSprites(_menu, page);
                 }
             }
             // Кутиите от кода трябва да са станали спрайтове boxes/*.png (UiSkin.AutoSkin).
