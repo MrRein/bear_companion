@@ -300,15 +300,18 @@ public sealed partial class PetWindow
                 var t = FindAll<System.Windows.Controls.TextBlock>(d).Select(x => x.Text).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
                 return t == null ? "" : "„" + (t.Length > 30 ? t[..30] + "…" : t) + "“";
             }
-            Rect Where(FrameworkElement e) => e.TransformToAncestor(root).TransformBounds(new Rect(e.RenderSize));
+            Rect Where(FrameworkElement e) => Rect.Intersect(e.TransformToAncestor(root).TransformBounds(new Rect(e.RenderSize)), new Rect(root.RenderSize));
             foreach (var b in FindAll<System.Windows.Controls.Border>(root))
             {
                 if (!Seen(b) || UiSkin.Get(b) != null || UiSkin.Why(b) == "спрайт") continue;
                 var t = b.BorderThickness;
-                bool line = Ink(b.BorderBrush) && t.Left + t.Top + t.Right + t.Bottom > 0;
-                bool round = Ink(b.Background) && Math.Max(Math.Max(b.CornerRadius.TopLeft, b.CornerRadius.TopRight), Math.Max(b.CornerRadius.BottomLeft, b.CornerRadius.BottomRight)) > 0;
-                bool fancy = b.Background is GradientBrush;
-                if (!line && !round && !fancy) continue;
+                bool rounded = Math.Max(Math.Max(b.CornerRadius.TopLeft, b.CornerRadius.TopRight), Math.Max(b.CornerRadius.BottomLeft, b.CornerRadius.BottomRight)) > 0;
+                // Права линия или прав контур без заобляне е и без това пикселен – не се брои.
+                bool line = Ink(b.BorderBrush) && b.BorderBrush is not ImageBrush && t.Left + t.Top + t.Right + t.Bottom > 0 && rounded;
+                bool round = Ink(b.Background) && rounded;
+                bool fancy = b.Background is GradientBrush || b.BorderBrush is GradientBrush;
+                if (b.TemplatedParent is System.Windows.Controls.Primitives.RepeatButton) continue;
+                if (!line && !round && !fancy && !(b.TemplatedParent is System.Windows.Controls.Control && Ink(b.BorderBrush))) continue;
                 var c = b.TemplatedParent != null ? Colors.DodgerBlue : Colors.Red;
                 marks.Add((Where(b), c, $"{(b.TemplatedParent != null ? "шаблон " + b.TemplatedParent.GetType().Name : "рамка")} {(int)b.ActualWidth}×{(int)b.ActualHeight}" +
                     $"{(line ? " контур" : "")}{(round ? " заоблена" : "")}{(fancy ? " преливка" : "")} – {UiSkin.Why(b)} {Label(b)}"));
@@ -316,8 +319,11 @@ public sealed partial class PetWindow
             foreach (var sh in FindAll<System.Windows.Shapes.Shape>(root))
             {
                 if (!Seen(sh) || !Ink(sh.Fill) && !Ink(sh.Stroke)) continue;
+                // Правите правоъгълници (линиите на часовете, сенките) са пикселни.
+                if (sh is System.Windows.Shapes.Rectangle { RadiusX: 0, RadiusY: 0 } rc && !(rc.Fill is GradientBrush)) continue;
                 marks.Add((Where(sh), Colors.Orange, $"фигура {sh.GetType().Name} {(int)sh.ActualWidth}×{(int)sh.ActualHeight} {Label(VisualTreeHelper.GetParent(sh) ?? sh)}"));
             }
+            marks.RemoveAll(m => m.R.IsEmpty || m.R.Width < 1 || m.R.Height < 1);
             var dpi = VisualTreeHelper.GetDpi(root);
             var bmp = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY),
                 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
