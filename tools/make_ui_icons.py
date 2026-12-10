@@ -1,4 +1,4 @@
-"""Рисува пикселните иконки за менюто в assets/ui/ (всички 12 x 12, за да са еднакви).
+"""Рисува пикселните иконки за менюто в assets/ui/ (рисунка 12 x 12 в клетка 14 x 14 с прозрачна рамка, за да са еднакви).
 
 Всяка иконка е 12 реда по 12 знака; всеки знак е цвят от PALETTE ('.' е прозрачно).
 Истинските рисунки просто заменят тези PNG файлове (пак 12 x 12).
@@ -1000,19 +1000,19 @@ kwwwuuuuwwwk
 
 def main(only=None):
     os.makedirs(OUT, exist_ok=True)
-    preview = Image.new("RGBA", (13 * len(ICONS), 12), (255, 244, 220, 255))
+    preview = Image.new("RGBA", (15 * len(ICONS), 14), (255, 244, 220, 255))
     for i, (name, art) in enumerate(ICONS.items()):
         if only and not name.startswith(only):
             continue
         rows = art.strip("\n").split("\n")
-        img = Image.new("RGBA", (12, 12), (0, 0, 0, 0))
+        img = Image.new("RGBA", (14, 14), (0, 0, 0, 0))
         for y, row in enumerate(rows[:12]):
             # Кирилско „к“ по погрешка се брои за контур.
             row = row.replace("к", "k").replace("К", "k")
             for x, ch in enumerate(row[:12]):
-                img.putpixel((x, y), PALETTE.get(ch, PALETTE["k"]))
+                img.putpixel((x + 1, y + 1), PALETTE.get(ch, PALETTE["k"]))
         img.save(os.path.join(OUT, f"{name}.png"))
-        preview.alpha_composite(img, (i * 13, 0))
+        preview.alpha_composite(img, (i * 15, 0))
     preview.resize((preview.width * 4, preview.height * 4), Image.NEAREST).save(
         os.path.join(os.path.dirname(__file__), "ui_icons_preview.png"))
 

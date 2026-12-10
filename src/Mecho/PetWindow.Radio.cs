@@ -101,7 +101,7 @@ public sealed partial class PetWindow
             var icon = Ui.LoadIcon("music");
             for (int i = 0; i < _notes.Length; i++)
             {
-                _notes[i] = new Image { Source = icon, Width = 12 * 1.5, Height = 12 * 1.5, IsHitTestVisible = false };
+                _notes[i] = new Image { Source = icon, Width = 14 * 1.5, Height = 14 * 1.5, IsHitTestVisible = false };
                 RenderOptions.SetBitmapScalingMode(_notes[i], BitmapScalingMode.NearestNeighbor);
                 _notesCanvas.Children.Add(_notes[i]);
             }
