@@ -45,6 +45,21 @@ def art(rows, colors):
     return im
 
 
+def donut(n=30, hole=8.5):
+    """Поничката за „Как прекара времето“: черен контур отвън и отвътре, бяло – частите."""
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    c, R = (n - 1) / 2, n / 2 - 0.5
+    inside = lambda x, y, r: (x - c) ** 2 + (y - c) ** 2 <= r * r
+    for y in range(n):
+        for x in range(n):
+            if not inside(x, y, R) or inside(x, y, hole):
+                continue
+            edge = any(not inside(x + dx, y + dy, R) or inside(x + dx, y + dy, hole)
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            im.putpixel((x, y), (13, 18, 28, 255) if edge else (255, 255, 255, 255))
+    return im
+
+
 def small(line, fill, n=8):
     im = Image.new("RGBA", (n, n), line + (255,))
     for y in range(1, n - 1):
@@ -64,6 +79,9 @@ EXTRAS = {
     # Опашката на балончето с репликата (сочи наляво, към мечока).
     # Червеното квадратче: „спри“ и знакът „!“ (има нещо за теб) – малки, затова 8 x 8.
     "red": (lambda: small(INK, (220, 90, 80)), [3, 3, 3, 3], [1, 1, 1, 1], "спри / „!“"),
+    # Поничката: сивото (бялото и всички сиви) се оцветява в цвета на частта по ъгъла
+    # (бяло – чистият цвят, по-тъмно сиво – по-тъмен); черното и цветните пиксели остават.
+    "donut": (donut, [0, 0, 0, 0], [0, 0, 0, 0], "кръгът „Как прекара времето“"),
     "bubble_tail": (lambda: art(["..k", ".kc", "kcc", ".kc", "..k"], {"k": INK, "c": CREAM}), [0, 0, 0, 0], [0, 0, 0, 0], "опашка на балончето"),
 }
 
