@@ -350,7 +350,7 @@ public sealed class SaveData
     [System.Text.Json.Serialization.JsonIgnore]
     public int Hazelnuts
     {
-        get => _store?.Get<Mecho.Core.WalletState>().Nuts ?? LegacyHazelnuts;
+        get => Slice<Mecho.Core.WalletState>()?.Nuts ?? LegacyHazelnuts;
         set
         {
             if (_bus == null) LegacyHazelnuts = value;
@@ -362,7 +362,7 @@ public sealed class SaveData
     [System.Text.Json.Serialization.JsonIgnore]
     public double Fullness
     {
-        get => _store?.Get<Mecho.Core.NeedsState>().Fullness ?? LegacyFullness;
+        get => Slice<Mecho.Core.NeedsState>()?.Fullness ?? LegacyFullness;
         set
         {
             if (_bus == null) LegacyFullness = value;
@@ -373,7 +373,7 @@ public sealed class SaveData
     [System.Text.Json.Serialization.JsonIgnore]
     public double Energy
     {
-        get => _store?.Get<Mecho.Core.NeedsState>().Energy ?? LegacyEnergy;
+        get => Slice<Mecho.Core.NeedsState>()?.Energy ?? LegacyEnergy;
         set
         {
             if (_bus == null) LegacyEnergy = value;
@@ -382,7 +382,7 @@ public sealed class SaveData
     }
 
     // ── Кухня (вълна 3: KitchenModule) – само за четене; пише се с команди (StartCook, EndCook, SetWishes…) ──
-    private Mecho.Core.CookingState CookNow => _store?.Get<Mecho.Core.CookingState>() ?? Mecho.Core.CookingState.None;
+    private Mecho.Core.CookingState CookNow => Slice<Mecho.Core.CookingState>() ?? Mecho.Core.CookingState.None;
 
     [System.Text.Json.Serialization.JsonIgnore] public string? CookFood => _store == null ? LegacyCookFood : CookNow.FoodId;
     [System.Text.Json.Serialization.JsonIgnore] public DateTime CookReadyAt => _store == null ? LegacyCookReadyAt : CookNow.ReadyAt;
@@ -392,13 +392,13 @@ public sealed class SaveData
 
     /// <summary>Какво му се иска днес (изпълненото се маха).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public IReadOnlyList<string> WishList => _store?.Get<Mecho.Core.WishesState>().Foods ?? (IReadOnlyList<string>?)LegacyWishList ?? Array.Empty<string>();
+    public IReadOnlyList<string> WishList => Slice<Mecho.Core.WishesState>()?.Foods ?? (IReadOnlyList<string>?)LegacyWishList ?? Array.Empty<string>();
 
     /// <summary>За кой ден е списъкът. "" – изчиства го (утре/тест: ще се направи нов).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string WishDay
     {
-        get => _store?.Get<Mecho.Core.WishesState>().Day ?? LegacyWishDay ?? "";
+        get => Slice<Mecho.Core.WishesState>()?.Day ?? LegacyWishDay ?? "";
         set
         {
             if (_bus == null) LegacyWishDay = value;
@@ -407,8 +407,14 @@ public sealed class SaveData
     }
 
     // ── Работа (вълна 4: WorkModule) – ядрото засича края; тук са тънки фасади ──
-    private Mecho.Core.PomodoroState Pom => _store?.Get<Mecho.Core.PomodoroState>() ?? Mecho.Core.PomodoroState.Default;
-    private Mecho.Core.WorkTimerState Tmr => _store?.Get<Mecho.Core.WorkTimerState>() ?? Mecho.Core.WorkTimerState.None;
+    /// <summary>
+    /// Слоят от ядрото, или null – ако няма ядро или модулът му е спрян (грешка, изход).
+    /// Тогава фасадите връщат стойността по подразбиране, вместо да гърмят.
+    /// </summary>
+    private T? Slice<T>() where T : class, Mecho.Core.IStateSlice => _store != null && _store.TryGet<T>(out var v) ? v : null;
+
+    private Mecho.Core.PomodoroState Pom => Slice<Mecho.Core.PomodoroState>() ?? Mecho.Core.PomodoroState.Default;
+    private Mecho.Core.WorkTimerState Tmr => Slice<Mecho.Core.WorkTimerState>() ?? Mecho.Core.WorkTimerState.None;
     private void SetPom(Func<Mecho.Core.PomodoroState, Mecho.Core.PomodoroState> change) => _bus?.Send(new Mecho.Core.SetPomodoro(change(Pom)));
     private void SetTmr(Func<Mecho.Core.WorkTimerState, Mecho.Core.WorkTimerState> change) => _bus?.Send(new Mecho.Core.SetWorkTimer(change(Tmr)));
 
@@ -465,12 +471,12 @@ public sealed class SaveData
     [System.Text.Json.Serialization.JsonIgnore]
     public double FocusMinutesBank
     {
-        get => _store?.Get<Mecho.Core.WorkBankState>().Minutes ?? LegacyFocusMinutesBank;
+        get => Slice<Mecho.Core.WorkBankState>()?.Minutes ?? LegacyFocusMinutesBank;
         set { if (_bus == null) LegacyFocusMinutesBank = value; else _bus.Send(new Mecho.Core.SetWorkBank(value)); }
     }
 
     // ── Задачи (вълна 4б: TasksModule) – само за четене; пише се с AddTask, SetTaskDone… ──
-    private Mecho.Core.TasksState TasksNow => _store?.Get<Mecho.Core.TasksState>() ?? Mecho.Core.TasksState.Empty;
+    private Mecho.Core.TasksState TasksNow => Slice<Mecho.Core.TasksState>() ?? Mecho.Core.TasksState.Empty;
 
     /// <summary>Днешните задачи (и несвършените).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -494,7 +500,7 @@ public sealed class SaveData
     // ── Видът (вълна 5: WardrobeModule) ──
     private LooksMap? _outfit, _skins;
 
-    internal Mecho.Core.LooksState? LooksNow => _store?.Get<Mecho.Core.LooksState>();
+    internal Mecho.Core.LooksState? LooksNow => Slice<Mecho.Core.LooksState>();
 
     internal Dictionary<string, string> LegacyMap(bool skins) => skins ? (LegacySkins ??= new()) : (LegacyOutfit ??= new());
 
@@ -555,8 +561,8 @@ public sealed class SaveData
     }
 
     // ── Подаръкът на деня и растението (вълна 6: GiftsModule, GardenModule) ──
-    private Mecho.Core.GiftState Gift => _store?.Get<Mecho.Core.GiftState>() ?? Mecho.Core.GiftState.None;
-    private Mecho.Core.PlantState Plant => _store?.Get<Mecho.Core.PlantState>() ?? Mecho.Core.PlantState.Seed;
+    private Mecho.Core.GiftState Gift => Slice<Mecho.Core.GiftState>() ?? Mecho.Core.GiftState.None;
+    private Mecho.Core.PlantState Plant => Slice<Mecho.Core.PlantState>() ?? Mecho.Core.PlantState.Seed;
     private void SetGiftState(Func<Mecho.Core.GiftState, Mecho.Core.GiftState> f) => _bus?.Send(new Mecho.Core.SetGift(f(Gift)));
     private void SetPlantState(Func<Mecho.Core.PlantState, Mecho.Core.PlantState> f) => _bus?.Send(new Mecho.Core.SetPlant(f(Plant)));
 
@@ -602,14 +608,14 @@ public sealed class SaveData
     [System.Text.Json.Serialization.JsonIgnore]
     public InventoryList OwnedClothes => _ownedClothes ??= new InventoryList(this, clothes: true);
 
-    internal Mecho.Core.InventoryState? InventoryNow => _store?.Get<Mecho.Core.InventoryState>();
+    internal Mecho.Core.InventoryState? InventoryNow => Slice<Mecho.Core.InventoryState>();
 
     internal Mecho.Core.SignalBus? BusNow => _bus;
 
     internal List<string> LegacyList(bool clothes) => clothes ? (LegacyOwnedClothes ??= new List<string>()) : (LegacyOwned ??= new List<string>());
 
     // ── Предмети на земята ──
-    private Mecho.Core.Placement Place(string kind) => _store?.Get<Mecho.Core.PlacementState>().Get(kind) ?? Mecho.Core.Placement.None;
+    private Mecho.Core.Placement Place(string kind) => Slice<Mecho.Core.PlacementState>()?.Get(kind) ?? Mecho.Core.Placement.None;
 
     private void SetPlace(string kind, Func<Mecho.Core.Placement, Mecho.Core.Placement> change) =>
         _bus?.Send(new Mecho.Core.SetPlacement(kind, change(Place(kind))));

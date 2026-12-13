@@ -232,6 +232,7 @@ public sealed partial class PetWindow : Window
         Closed += (_, _) =>
         {
             CompositionTarget.Rendering -= OnRendering;
+            _timer.Stop();   // иначе следващият кадър чете слоеве на вече спрените модули
             CoreEngine.Shutdown();
         };
     }
