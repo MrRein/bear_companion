@@ -88,7 +88,9 @@ def sheet_map(sheet, rects, defs, s=8):
 
 
 def import_sheet(path, kit="default"):
-    with open(os.path.join(TEMPLATES, "menu_sheet.json"), encoding="utf-8") as fh:
+    # Лист със своя карта (напр. frames_sheet.png → frames_sheet.json) – по нея; иначе menu_sheet.json.
+    own = os.path.splitext(path)[0] + ".json"
+    with open(own if os.path.exists(own) else os.path.join(TEMPLATES, "menu_sheet.json"), encoding="utf-8") as fh:
         rects = json.load(fh)
     sheet = Image.open(path).convert("RGBA")
     out = os.path.join(MENU, kit)

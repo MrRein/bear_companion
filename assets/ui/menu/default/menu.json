@@ -38,5 +38,12 @@
   "scroll_track": {"slice": [2, 2, 2, 2], "pad": [1, 1, 1, 1]},
   "scroll_thumb": {"slice": [1, 1, 1, 2], "pad": [0, 0, 0, 0]},
   "scroll_thumb_hover": {"slice": [1, 1, 1, 2], "pad": [0, 0, 0, 0]},
-  "scroll_thumb_down": {"slice": [1, 1, 1, 2], "pad": [0, 0, 0, 0]}
+  "scroll_thumb_down": {"slice": [1, 1, 1, 2], "pad": [0, 0, 0, 0]},
+  "wood": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "wood_dark": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "wood_clear": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "ink": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "ink_honey": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "honey": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "wood_left": {"slice": [4, 4, 4, 4], "pad": [2, 1, 1, 1]}
 }
