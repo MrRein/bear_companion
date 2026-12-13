@@ -1832,7 +1832,7 @@ public sealed class MenuWindow : Window
                 Padding = new Thickness(10 * U, 7 * U, 10 * U, 8 * U),
                 Child = new Border { Child = inner },
                 ToolTip = Tip(goal.Done ? "Мисията е изпълнена – новата почва утре" : "Мисия – за няколко дни"),
-            });
+            }.Skinned("goal"));   // рамката – assets/ui/menu/default/goal.png (рисувана на ръка)
         }
         RefreshProject();
     }
