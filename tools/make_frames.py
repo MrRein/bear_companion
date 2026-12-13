@@ -1,4 +1,5 @@
-"""Рамките за рисуване на ръка (вместо оцветения шаблон box.png) – 24 x 24, ъглите 4 пиксела.
+"""Рамките за рисуване на ръка (вместо оцветения шаблон box.png) – 24 x 24, ъглите 4 пиксела –
+и другите малки рисунки на менюто (книжката, опашката на балончето).
 
     python tools/make_frames.py            -> assets/ui/menu/default/<рамка>.png (само липсващите)
     python tools/make_frames.py --sheet    -> art_templates/frames_sheet.png (+ _map.png, .json)
@@ -31,6 +32,29 @@ FRAMES = {
 }
 N, SLICE = 24, 4
 
+LEATHER = (122, 74, 42)
+
+
+def art(rows, colors):
+    """Малка рисунка от редове със знаци (. – празно)."""
+    im = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                im.putpixel((x, y), colors[ch] + (255,))
+    return im
+
+
+# Другите рисунки (не рамки): име: (рисунка, slice [ляво, горе, дясно, долу], pad, за какво е)
+EXTRAS = {
+    # Корицата на книжката („Мечо“): кожа с черен ръб.
+    "book_cover": (lambda: frame(INK, LEATHER, 1), [SLICE] * 4, [1, 1, 1, 1], "корицата на книжката"),
+    # Гръбчето между страниците – повтаря се надолу.
+    "book_spine": (lambda: art(["dml"] * 4, {"d": (90, 55, 30), "m": (120, 78, 45), "l": (150, 100, 60)}), [0, 0, 0, 0], [0, 0, 0, 0], "гръбчето"),
+    # Опашката на балончето с репликата (сочи наляво, към мечока).
+    "bubble_tail": (lambda: art(["..k", ".kc", "kcc", ".kc", "..k"], {"k": INK, "c": CREAM}), [0, 0, 0, 0], [0, 0, 0, 0], "опашка на балончето"),
+}
+
 
 def frame(line, fill, left):
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
@@ -60,6 +84,13 @@ def files():
         if name not in defs:
             pad = [left, 1, 1, 1]
             add.append(f'  "{name}": {{"slice": [{SLICE}, {SLICE}, {SLICE}, {SLICE}], "pad": {json.dumps(pad)}}}')
+    for name, (make, cut, pad, _) in EXTRAS.items():
+        path = os.path.join(KIT, name + ".png")
+        if not os.path.exists(path):
+            make().save(path)
+            print("нова:", name)
+        if name not in defs:
+            add.append(f'  "{name}": {{"slice": {json.dumps(cut)}, "pad": {json.dumps(pad)}}}')
     if add:
         i = text.rstrip().rfind("}")
         body = text[:i].rstrip()
@@ -73,7 +104,14 @@ def sheet(gap=4, s=8):
     for name in FRAMES:
         rects[name] = [x, 0, N, N]
         x += N + gap
-    out = Image.new("RGBA", (x - gap, N), (0, 0, 0, 0))
+    width, x, y = x - gap, 0, N + gap
+    for name in EXTRAS:
+        w, h = Image.open(os.path.join(KIT, name + ".png")).size
+        rects[name] = [x, y, w, h]
+        x += max(w, N) + gap
+    width = max(width, x - gap)
+    height = max(r[1] + r[3] for r in rects.values())
+    out = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     for name, (rx, ry, _, _) in rects.items():
         out.paste(Image.open(os.path.join(KIT, name + ".png")).convert("RGBA"), (rx, ry))
     os.makedirs(TEMPLATES, exist_ok=True)
@@ -85,16 +123,23 @@ def sheet(gap=4, s=8):
     except OSError:
         font = ImageFont.load_default()
     label = 44
-    big = Image.new("RGBA", (out.width * s, out.height * s + label), (235, 235, 240, 255))
-    big.alpha_composite(out.resize((out.width * s, out.height * s), Image.NEAREST), (0, label))
+    rows = sorted({r[1] for r in rects.values()})
+    top = {ry: i * label + ry * s for i, ry in enumerate(rows, 1)}
+    big = Image.new("RGBA", (out.width * s, out.height * s + label * len(rows)), (235, 235, 240, 255))
     d = ImageDraw.Draw(big)
+    info = {**{k: (v[3], [SLICE] * 4) for k, v in FRAMES.items()}, **{k: (v[3], v[1]) for k, v in EXTRAS.items()}}
     for name, (rx, ry, w, h) in rects.items():
-        x0 = rx * s
-        for k in (SLICE, w - SLICE):
-            d.line([(x0 + k * s, label), (x0 + k * s, label + h * s)], fill=(60, 120, 230))
-            d.line([(x0, label + k * s), (x0 + w * s, label + k * s)], fill=(60, 120, 230))
-        d.text((x0 + 2, 4), name, fill=(220, 40, 120), font=font)
-        d.text((x0 + 2, 22), FRAMES[name][3], fill=(90, 90, 100), font=font)
+        x0, y0 = rx * s, top[ry]
+        big.alpha_composite(out.crop((rx, ry, rx + w, ry + h)).resize((w * s, h * s), Image.NEAREST), (x0, y0))
+        what, (L, T, R, B) = info[name]
+        for k in (L, w - R):
+            if 0 < k < w:
+                d.line([(x0 + k * s, y0), (x0 + k * s, y0 + h * s)], fill=(60, 120, 230))
+        for k in (T, h - B):
+            if 0 < k < h:
+                d.line([(x0, y0 + k * s), (x0 + w * s, y0 + k * s)], fill=(60, 120, 230))
+        d.text((x0 + 2, y0 - label + 4), name, fill=(220, 40, 120), font=font)
+        d.text((x0 + 2, y0 - label + 22), what, fill=(90, 90, 100), font=font)
     big.save(os.path.join(TEMPLATES, "frames_sheet_map.png"))
     print("Лист:", out.size, "→ art_templates/frames_sheet.png")
 

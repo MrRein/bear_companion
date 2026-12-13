@@ -44,5 +44,8 @@
   "wood_clear": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
   "ink": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
   "ink_honey": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
-  "honey": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]}
+  "honey": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "book_cover": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "book_spine": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]},
+  "bubble_tail": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]}
 }
