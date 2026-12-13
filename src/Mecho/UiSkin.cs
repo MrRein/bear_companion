@@ -253,6 +253,14 @@ public static class UiSkin
         return b.IsLoaded ? "пропусната (Loaded)" : "не е заредена";
     }
 
+    /// <summary>Шаблонът и цветовете на кутия от кода (за самопроверката), или null.</summary>
+    internal static (string Name, Color Line, Color Fill)? AutoLook(Border b)
+    {
+        if (!Autos.TryGetValue(b, out var a) || !a.On) return null;
+        var name = AutoName(a.Line, a.Thick, a.Fill, a.Radius);
+        return name == null ? null : (name, ColorOf(a.Line), ColorOf(a.Fill));
+    }
+
     private static string Named(Brush? x) => x == null ? "няма" : x is SolidColorBrush ? "цвят" : x.GetType().Name;
 
     /// <summary>Вика се от PixelLook, щом рамката се появи. true – рамката е спрайт (без стъпалата на PixelLook).</summary>

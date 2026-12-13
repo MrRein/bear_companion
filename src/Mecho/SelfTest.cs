@@ -2203,6 +2203,28 @@ public sealed partial class PetWindow
             SelfTest.Log($"  кутии-спрайтове: {UiSkin.AutoCount}");
             foreach (var g in FindAll<System.Windows.Controls.Border>(_menu!).Where(x => x.BorderBrush != null || UiSkin.Get(x) != null).GroupBy(UiSkin.Why).OrderByDescending(g => g.Count()))
                 SelfTest.Log($"    {g.Key}: {g.Count()}");
+            // Кои шаблони с кои цветове (контур / фон) – по всички страници (за рамките на ръка).
+            {
+                var named = typeof(Ui).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                    .Where(f => f.GetValue(null) is SolidColorBrush).GroupBy(f => ((SolidColorBrush)f.GetValue(null)!).Color).ToDictionary(g => g.Key, g => g.First().Name);
+                string N(Color c) => c.A == 0 ? "-" : (named.TryGetValue(c, out var n) ? n : "") + $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
+                var looks = new Dictionary<string, int>();
+                var pages = new[] { MenuWindow.PageBear, MenuWindow.PageFood, MenuWindow.PageShop, MenuWindow.PageNotes, MenuWindow.PageMore,
+                    MenuWindow.PageToday, MenuWindow.PageFocus, MenuWindow.PageWeek, MenuWindow.PageCalendar, MenuWindow.PageBacklog, MenuWindow.PageReview };
+                foreach (var page in pages)
+                {
+                    _menu!.SelfTestPage(page);
+                    _menu.UpdateLayout();
+                    foreach (var bd in FindAll<System.Windows.Controls.Border>(_menu))
+                        if (bd.IsVisible && UiSkin.AutoLook(bd) is { } lk)
+                        {
+                            string k = $"{lk.Name,-9} контур {N(lk.Line),-22} фон {N(lk.Fill)}";
+                            looks[k] = looks.GetValueOrDefault(k) + 1;
+                        }
+                }
+                SelfTest.Log("  кутии по вид:");
+                foreach (var kv in looks.OrderByDescending(kv => kv.Value)) SelfTest.Log($"    {kv.Value,4}  {kv.Key}");
+            }
             if (UiSkin.AutoCount == 0) throw new Exception("нито една кутия не стана спрайт (boxes/*.png)");
             // По-голям мащаб (като Windows на 125% и 150%).
             foreach (var zoom in new[] { 1.25, 1.5 })
