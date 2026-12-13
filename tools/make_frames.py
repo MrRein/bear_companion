@@ -28,7 +28,6 @@ FRAMES = {
     "ink": (INK, CREAM, 1, "избраното"),
     "ink_honey": (INK, HONEY, 1, "включеното / днес"),
     "honey": (HONEY, HONEY_SOFT, 1, "подчертаното"),
-    "wood_left": (WOOD_DARK, CREAM, 2, "с лента отляво"),
 }
 N, SLICE = 24, 4
 
