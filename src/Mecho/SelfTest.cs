@@ -1160,7 +1160,7 @@ public sealed partial class PetWindow
         {
             foreach (var e in new[] { "heart", "zzz", "idea", "exclaim", "question", "note", "sweat", "hungry", "cold", "sparkle", "happy", "sad" })
             {
-                if (Ui.LoadIcon("emote_" + e) == null) throw new Exception("няма рисунка за емоция " + e);
+                if (Ui.LoadIcon(System.IO.Path.Combine("no_bubble", "emote_" + e)) == null && Ui.LoadIcon("emote_" + e) == null) throw new Exception("няма рисунка за емоция " + e);
                 Emote(e);
                 if (CurrentEmote != e) throw new Exception("емоцията не се показа: " + e);
                 UpdateLayoutAndWindow();

@@ -49,10 +49,6 @@
       "file": "furniture/easel.png",
       "seat": 0
     },
-    "table_tea": {
-      "file": "furniture/table_tea.png",
-      "seat": 0
-    },
     "table_board": {
       "file": "furniture/table_board.png",
       "seat": 0
@@ -139,10 +135,6 @@
     },
     "bed": {
       "file": "furniture/bed.png",
-      "seat": 7
-    },
-    "bed_classic": {
-      "file": "furniture/bed_classic.png",
       "seat": 7
     },
     "bed_stars": {
@@ -279,14 +271,6 @@
     },
     "bee_b": {
       "file": "bee_b.png",
-      "seat": 0
-    },
-    "squirrel": {
-      "file": "squirrel.png",
-      "seat": 0
-    },
-    "squirrel_b": {
-      "file": "squirrel_b.png",
       "seat": 0
     },
     "cook_pot": {
@@ -669,46 +653,6 @@
       "file": "shop_guitar.png",
       "seat": 0
     },
-    "flower_0": {
-      "file": "flower_0.png",
-      "seat": 0
-    },
-    "flower_1": {
-      "file": "flower_1.png",
-      "seat": 0
-    },
-    "flower_2": {
-      "file": "flower_2.png",
-      "seat": 0
-    },
-    "flower_3": {
-      "file": "flower_3.png",
-      "seat": 0
-    },
-    "flower_4_pink": {
-      "file": "flower_4_pink.png",
-      "seat": 0
-    },
-    "flower_4_yellow": {
-      "file": "flower_4_yellow.png",
-      "seat": 0
-    },
-    "flower_4_red": {
-      "file": "flower_4_red.png",
-      "seat": 0
-    },
-    "flower_4_purple": {
-      "file": "flower_4_purple.png",
-      "seat": 0
-    },
-    "flower_4_white": {
-      "file": "flower_4_white.png",
-      "seat": 0
-    },
-    "flower_4_blue": {
-      "file": "flower_4_blue.png",
-      "seat": 0
-    },
     "mystery": {
       "file": "mystery.png",
       "seat": 0
@@ -719,14 +663,6 @@
     },
     "gift_open": {
       "file": "gift_open.png",
-      "seat": 0
-    },
-    "gift_pink": {
-      "file": "gift_pink.png",
-      "seat": 0
-    },
-    "gift_pink_open": {
-      "file": "gift_pink_open.png",
       "seat": 0
     },
     "gift_green": {
@@ -743,14 +679,6 @@
     },
     "gift_yellow_open": {
       "file": "gift_yellow_open.png",
-      "seat": 0
-    },
-    "gift_purple": {
-      "file": "gift_purple.png",
-      "seat": 0
-    },
-    "gift_purple_open": {
-      "file": "gift_purple_open.png",
       "seat": 0
     },
     "gift_red": {
@@ -791,10 +719,6 @@
     },
     "shop_couch": {
       "file": "shop_couch.png",
-      "seat": 0
-    },
-    "shop_bed_real": {
-      "file": "shop_bed_real.png",
       "seat": 0
     },
     "shop_wardrobe": {

@@ -36,7 +36,8 @@ public sealed partial class PetWindow
     /// <summary>Подаръкът е в лапите му (носи го или го държи).</summary>
     private bool CarriesGift => _giftRun is GiftRun.Returning or GiftRun.Holding;
 
-    private string GiftSuffix => _save.GiftColor.Length > 0 ? "_" + _save.GiftColor : "";
+    // Цвят от стар запис, който вече го няма (розов, лилав) – обикновеният подарък.
+    private string GiftSuffix => _save.GiftColor.Length > 0 && GiftColors.Contains(_save.GiftColor) ? "_" + _save.GiftColor : "";
 
     private string GiftArt(bool open = false) => "gift" + GiftSuffix + (open ? "_open" : "");
 
@@ -45,7 +46,7 @@ public sealed partial class PetWindow
 
     private string GiftHoldAnim => _lib.Has("hold") ? "hold" : "idle";
 
-    private static readonly string[] GiftColors = { "", "pink", "green", "yellow", "purple", "red" };
+    private static readonly string[] GiftColors = { "", "green", "yellow", "red" };
 
     /// <summary>Нов ден: решава дали днес ще има подарък и кога (след 20 мин до 3 ч).</summary>
     private void PlanGift()
