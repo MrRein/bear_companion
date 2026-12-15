@@ -186,7 +186,7 @@ public static class SelfTest
             var tee = Clothes.All.First(g => g.Id == "tee_red");
             int want = Loot.SettingInt("цена дрехи " + Rarities.Name(Loot.RarityOf("cloth:tee_red")!.Value), -1);
             if (tee.Price != want) throw new Exception($"цената на дрехата не е по рядкостта: {tee.Price} ≠ {want}");
-            if (Backdrops.All[0].Price != 0 || Furniture.SkinsFor(Kitchen.Couch)[0].Price != 0) throw new Exception("безплатното стана платено");
+            if (Backdrops.All[0].Price != 0 || Furniture.Catalog[Kitchen.Couch][0].Price != 0) throw new Exception("безплатното стана платено");
             // Безценното в офертата е рядко, обикновеното – често.
             var rng = new Random(7);
             var codes = Loot.Rows.Where(r => r.Code.StartsWith("cloth:")).Select(r => r.Code).ToList();
@@ -205,7 +205,9 @@ public static class SelfTest
             var codes = Loot.Rows.Select(r => r.Code).ToHashSet();
             var missing = PetWindow.AllLootCodes().Where(c => !codes.Contains(c)).ToList();
             if (missing.Count > 0) throw new Exception("липсват в loot_list (пусни tools/make_loot_list.py): " + string.Join(", ", missing));
-            var unknown = codes.Where(c => !PetWindow.AllLootCodes().Contains(c)).ToList();
+            // Скиновете без рисунка са извън играта, но редовете им остават в таблицата (за когато се нарисуват).
+            var offSkins = Furniture.Catalog.SelectMany(kv => kv.Value.Select(k => $"skin:{kv.Key}:{k.Id}")).ToHashSet();
+            var unknown = codes.Where(c => !PetWindow.AllLootCodes().Contains(c) && !offSkins.Contains(c)).ToList();
             if (unknown.Count > 0) throw new Exception("непознати кодове в loot_list: " + string.Join(", ", unknown));
             foreach (var src in Loot.Sources)
                 if (!Loot.Rows.Any(r => r.W(src) > 0)) throw new Exception("празна колона: " + src);
