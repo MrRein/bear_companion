@@ -1332,7 +1332,7 @@ public sealed partial class PetWindow
             SelfTest.Log($"   табелка: иконката е отместена с {Ui.LastIconOffset:0.##} спрямо цифрите ({_timerTag.ActualWidth:0}×{_timerTag.ActualHeight:0})");
             if (_timerRow.Children.Count < 2) throw new Exception("табелката е без иконка или без време");
             StopPomodoro();
-            if (!R.Has("walk.leave.work") || !R.Has("lamp.ask")) throw new Exception("няма реплики за разходка по време на работа / лампа");
+            if (!R.Has("walk.leave.work") || R.Has("lamp.ask") == Kitchen.IsOff(Kitchen.Lamp)) throw new Exception("няма реплики за разходка по време на работа / лампа");
             for (int l = 1; l < 6; l++)
                 if (Conversations.HungerAskChance(l) < Conversations.HungerAskChance(l + 1)) throw new Exception("по-гладен трябва да пита по-често");
         }, 300);
