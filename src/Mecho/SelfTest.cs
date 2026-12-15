@@ -600,6 +600,12 @@ public sealed partial class PetWindow
             _save.Owned.Add(Kitchen.Lamp);
             SetLamp(true);
             UpdateLamp();
+            if (Kitchen.IsOff(Kitchen.Lamp))
+            {
+                if (_lampWindow != null || R.Has("lamp.on")) throw new Exception("изключената лампа излезе (или говори за нея)");
+                _save.Owned.Remove(Kitchen.Lamp);
+                return;
+            }
             if (_lampWindow == null) throw new Exception("сложената лампа я няма");
             SetLamp(false);
             UpdateLamp();
@@ -773,7 +779,7 @@ public sealed partial class PetWindow
         }, 400);
         await step("затвори менюто", () => _menu!.Hide(), 300);
 
-        foreach (var scene in Scenes.All)
+        foreach (var scene in Scenes.All.Where(s => s.Unlock == null || !Kitchen.IsOff(s.Unlock)))   // без изключените (Kitchen.Off)
         {
             var sc = scene;
             await step($"кътче {sc.Id}", () => Relax(sc), 1200);
@@ -2447,10 +2453,11 @@ public sealed partial class PetWindow
         await step("цъкнат: реплики според заниманието и състоянието", () =>
         {
             double energy = _save.Energy, full = _save.Fullness;
-            var ids = Scenes.All.Select(s => (s.Id, Group: Scenes.Work.Contains(s) ? "work" : "relax")).Append(("sit", "relax")).Append(("focus", "work"));
+            var live = Scenes.All.Where(s => s.Unlock == null || !Kitchen.IsOff(s.Unlock)).ToArray();   // изключените мълчат
+            var ids = live.Select(s => (s.Id, Group: Scenes.Work.Contains(s) ? "work" : "relax")).Append(("sit", "relax")).Append(("focus", "work"));
             // „Тъкмо {какво}… Да спра ли?“: всяко занимание казва какво прави в първо лице
             // (не името от менюто – „Играй настолна игра“).
-            foreach (var sc in Scenes.All.Append(Scenes.Focus).Append(Scenes.Sit))
+            foreach (var sc in live.Append(Scenes.Focus).Append(Scenes.Sit))
             {
                 if (string.IsNullOrWhiteSpace(sc.Doing) || char.IsUpper(sc.Doing[0]) || sc.Doing == sc.Name)
                     throw new Exception($"„{sc.Id}“ няма какво прави в първо лице");
@@ -2974,7 +2981,7 @@ public sealed partial class PetWindow
             if (!IsVisible) Show();
             SetIdle();
             // Музиката и растението първо отиват до предмета (котва) – те имат свои стъпки.
-            foreach (var sc in Scenes.All.Where(x => x != Scenes.Trampoline && x != Scenes.Music && x != Scenes.Plant))
+            foreach (var sc in Scenes.All.Where(x => x != Scenes.Trampoline && x != Scenes.Music && x != Scenes.Plant && (x.Unlock == null || !Kitchen.IsOff(x.Unlock))))
             {
                 if (!CanDo(sc)) throw new Exception($"всичко е купено, а „{sc.Name}“ не може");
                 StartScene(sc, quiet: true);

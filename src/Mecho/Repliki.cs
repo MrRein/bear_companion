@@ -25,7 +25,7 @@ public static class R
     public static IReadOnlyCollection<string> Keys => All.Keys;
 
     /// <summary>Има ли такъв раздел (с поне една реплика).</summary>
-    public static bool Has(string key) => All.TryGetValue(key, out var l) && l.Length > 0;
+    public static bool Has(string key) => !Kitchen.LinesOff(key) && All.TryGetValue(key, out var l) && l.Length > 0;
 
     /// <summary>Чете файла наново (след редакция, без рестарт). Вече заредените списъци в кода остават.</summary>
     public static int Reload()
@@ -38,6 +38,7 @@ public static class R
     /// <summary>Списъкът реплики за ключа (празен, ако го няма).</summary>
     public static string[] Get(string key)
     {
+        if (Kitchen.LinesOff(key)) return Array.Empty<string>();   // изключен предмет (Kitchen.Off)
         if (All.TryGetValue(key, out var lines) && lines.Length > 0) return lines;
         Missing.Add(key);
         return Array.Empty<string>();

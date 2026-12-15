@@ -217,11 +217,24 @@ public static class Kitchen
 
     /// <summary>
     /// Изключени засега: няма ги в магазина, наградите, целите и менюто, а който ги има отпреди,
-    /// не може да ги слага. Кодът и картинките им си стоят – махни ги оттук, за да се върнат.
+    /// все едно ги няма (Owns е false) и репликите им (OffLines) не се казват.
+    /// Картинките им са в art_templates/off/ (не се свалят с играта).
+    /// За да се върне: махни го оттук и върни картинките му от art_templates/off/ в assets/.
     /// </summary>
-    public static readonly HashSet<string> Off = new() { Feeder };
+    public static readonly HashSet<string> Off = new() { Feeder, Lamp, YogaMat };
 
     public static bool IsOff(string id) => Off.Contains(id);
+
+    /// <summary>Разделите в repliki.txt на всеки предмет (по началото на ключа).</summary>
+    private static readonly Dictionary<string, string[]> OffLines = new()
+    {
+        [Feeder] = new[] { "feeder.", "item.feeder." },
+        [Lamp] = new[] { "lamp.", "item.lamp." },
+        [YogaMat] = new[] { "scene.yoga.", "poke.yoga", "desire.yoga", "memory.hobby.yoga", "item.yoga_mat." },
+    };
+
+    /// <summary>Репликата е за изключен предмет – не се казва.</summary>
+    public static bool LinesOff(string key) => Off.Any(id => OffLines.TryGetValue(id, out var p) && p.Any(key.StartsWith));
 
     /// <summary>Всичко за купуване, заедно с изключените.</summary>
     public static readonly Upgrade[] All =
@@ -263,7 +276,7 @@ public static class Kitchen
 
     public static Upgrade? Find(string id) => Upgrades.FirstOrDefault(u => u.Id == id);
 
-    public static bool Owns(SaveData save, string id) => save.Owned.Contains(id);
+    public static bool Owns(SaveData save, string id) => save.Owned.Contains(id) && !IsOff(id);
 
     public static bool HasTool(Food food, SaveData save) => Has(food.Tool, save) && Has(food.Prep, save);
 
