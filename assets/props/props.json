@@ -57,10 +57,6 @@
       "file": "furniture/mat.png",
       "seat": 2
     },
-    "plant": {
-      "file": "furniture/plant.png",
-      "seat": 0
-    },
     "radio": {
       "file": "furniture/radio.png",
       "seat": 0
