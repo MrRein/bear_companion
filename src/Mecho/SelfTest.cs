@@ -564,24 +564,30 @@ public sealed partial class PetWindow
         }, 400);
         await step("скин по подразбиране", () =>
         {
-            var t = new SaveData { CouchSkin = "velvet" };
-            if (Furniture.Current(t, Kitchen.Couch).Id != Furniture.Classic) throw new Exception("некупен скин е сложен");
-            t.Owned.Add("skin_couch_velvet");
-            if (Furniture.Current(t, Kitchen.Couch).Id != "velvet") throw new Exception("купеният скин не е сложен");
-            // Новите скинове (печица, уреди, лампа, китара): всеки има рисунка.
-            foreach (var (item, skins) in Furniture.ByItem)
+            // В играта са само скиновете с рисунка; без рисунка скинът го няма (не се продава, не се облича).
+            foreach (var (item, all) in Furniture.Catalog)
             {
                 if (Kitchen.Find(item) == null) throw new Exception("скин за непознат предмет: " + item);
-                foreach (var k in skins)
-                {
-                    bool art = item == Kitchen.Guitar ? _lib.Clothes("tool_" + k.Prop) != null : _lib.HasProp(k.Prop);
-                    if (!art) throw new Exception("няма рисунка за скина " + k.Prop);
-                }
+                foreach (var k in all)
+                    if (k.Id != Furniture.Classic && Furniture.SkinsFor(item).Contains(k) != Furniture.Ready(k))
+                        throw new Exception("скин без рисунка е в играта (или обратно): " + k.Prop);
             }
-            t.Skins[Kitchen.Pot] = "copper";
-            if (Furniture.CurrentArt(t, Kitchen.Pot, "_b") != "cook_pot_b") throw new Exception("некупен скин на уред");
-            t.Owned.Add("skin_pot_copper");
-            if (Furniture.CurrentArt(t, Kitchen.Pot, "_b") != "cook_pot_copper_b") throw new Exception("скинът на уреда не е сложен");
+            var t = new SaveData();
+            var paid = Furniture.ByItem.Values.SelectMany(x => x).FirstOrDefault(k => k.Price > 0);
+            var missing = Furniture.Catalog.Values.SelectMany(x => x).FirstOrDefault(k => !Furniture.Ready(k));
+            if (missing != null)
+            {
+                // Купен (от стар запис), но без рисунка: остава обикновеният.
+                t.Skins[missing.Item] = missing.Id;
+                t.Owned.Add($"skin_{missing.Item}_{missing.Id}");
+                if (Furniture.Current(t, missing.Item).Id != Furniture.Classic) throw new Exception("сложен е скин без рисунка: " + missing.Prop);
+                t.Skins.Remove(missing.Item);
+            }
+            if (paid == null) return;
+            t.Skins[paid.Item] = paid.Id;
+            if (Furniture.Current(t, paid.Item).Id != Furniture.Classic) throw new Exception("некупен скин е сложен");
+            t.Owned.Add($"skin_{paid.Item}_{paid.Id}");
+            if (Furniture.Current(t, paid.Item).Id != paid.Id) throw new Exception("купеният скин не е сложен");
         }, 100);
         await step("лампа: кога свети", () =>
         {
@@ -612,12 +618,15 @@ public sealed partial class PetWindow
                 UpdateFrame();
                 LeaveScene();
             }
-            _save.Skins[Kitchen.Guitar] = "ukulele";
-            _save.Owned.Add("skin_guitar_ukulele");
-            StartScene(Scenes.Guitar, 60);
-            if (!EffectiveOutfit.TryGetValue(Clothes.Tool.Id, out var uke) || uke != "guitar_ukulele") throw new Exception("скинът на китарата не се вижда");
-            UpdateFrame();
-            LeaveScene();
+            if (Furniture.SkinsFor(Kitchen.Guitar).FirstOrDefault(k => k.Id != Furniture.Classic) is { } gs)
+            {
+                _save.Skins[Kitchen.Guitar] = gs.Id;
+                _save.Owned.Add($"skin_guitar_{gs.Id}");
+                StartScene(Scenes.Guitar, 60);
+                if (!EffectiveOutfit.TryGetValue(Clothes.Tool.Id, out var uke) || uke != "guitar_" + gs.Id) throw new Exception("скинът на китарата не се вижда");
+                UpdateFrame();
+                LeaveScene();
+            }
             _save.Skins.Remove(Kitchen.Guitar);
             _save.Owned.Remove(Kitchen.YarnBasket);
             _save.Owned.Remove(Kitchen.Guitar);
@@ -1131,9 +1140,9 @@ public sealed partial class PetWindow
         }, 300);
         await step("скинове", () =>
         {
-            foreach (var skin in Furniture.CouchSkins) UseSkin(skin);
+            foreach (var skin in Furniture.SkinsFor(Kitchen.Couch)) UseSkin(skin);
             Relax(Scenes.Reading);
-            foreach (var skin in Furniture.BedSkins) UseSkin(skin);
+            foreach (var skin in Furniture.SkinsFor(Kitchen.Bed)) UseSkin(skin);
             foreach (var skin in Furniture.ByItem.Values.SelectMany(x => x)) UseSkin(skin);
             foreach (var p in Clothes.PajamaSets) { UsePajama(p); PajamaPreview(p); }
             foreach (var skin in Furniture.ByItem.Values.SelectMany(x => x)) if (Furniture.Owns(_save, skin)) SkinImage(skin);
@@ -1172,8 +1181,8 @@ public sealed partial class PetWindow
         }, 800);
         await step("рисунките по папки (food, kitchen, furniture, skins)", () =>
         {
-            foreach (var name in new[] { "food_pizza_margarita", "food_meatballs", "cook_oven", "cook_oven_retro_b",
-                                         "couch", "couch_velvet", "plant_cactus_3", "gift_red", "shop_couch" })
+            foreach (var name in new[] { "food_pizza_margarita", "food_meatballs", "cook_oven", "cook_oven_b",
+                                         "couch", "plant_sunflower_3", "gift_red", "shop_couch" })
                 if (!_lib.HasProp(name)) throw new Exception("не намира рисунката " + name);
             if (Ui.LoadIcon("food_pizza_margarita") == null) throw new Exception("няма иконка food_pizza_margarita");
         }, 200);

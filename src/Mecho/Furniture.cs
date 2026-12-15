@@ -8,6 +8,16 @@ namespace Mecho;
 /// но друга версия (камина вместо печица, мока кана вместо кафе машина…).
 /// Класическият е безплатен; другите се купуват в офертата на деня (само щом
 /// предметът е купен) и се сменят в гардероба („Мебели и уреди“).
+///
+/// В играта има само скиновете, чиято рисунка я има (виж Ready): каталогът долу е
+/// пълен, но скин без файл не се продава, не пада от сандъче и не се облича.
+/// Нов скин = рисунка със същото име в assets (skins/), и той се появява сам:
+///   мебел      – assets/props/furniture/skins/&lt;предмет&gt;_&lt;скин&gt;.png (couch_velvet.png)
+///   уред       – assets/props/kitchen/skins/cook_&lt;уред&gt;_&lt;скин&gt;.png
+///                (и същите кадри като обикновения: _b, _open; печицата – _b, _off; хранилката – _food)
+///   растение   – assets/props/furniture/skins/plant_&lt;скин&gt;_0…9.png (фазите)
+///   китара     – assets/clothes/tool_guitar_&lt;скин&gt;.png
+/// Старите рисунки на скиновете са в art_templates/skins_off/ (не влизат в играта).
 /// </summary>
 public sealed record Skin(string Item, string Id, string Name, int BasePrice)
 {
@@ -57,8 +67,8 @@ public static class Furniture
     private static Skin[] Of(string item, params (string Id, string Name, int Price)[] list) =>
         list.Select(x => new Skin(item, x.Id, x.Name, x.Price)).ToArray();
 
-    /// <summary>Всички предмети със скинове (първият е класическият, безплатен).</summary>
-    public static readonly Dictionary<string, Skin[]> ByItem = new()
+    /// <summary>Целият каталог (и скиновете без рисунка) – само за самопроверката.</summary>
+    internal static readonly Dictionary<string, Skin[]> Catalog = new()
     {
         [Kitchen.Couch] = CouchSkins,
         [Kitchen.Bed] = BedSkins,
@@ -85,6 +95,30 @@ public static class Furniture
         [Kitchen.IceCream] = Of(Kitchen.IceCream, (Classic, "Машинка за сладолед", 0), ("cart", "Количка за сладолед", 38), ("pink", "Розова машинка", 22)),
         [Kitchen.Grill] = Of(Kitchen.Grill, (Classic, "Скара", 0), ("kettle", "Кръгло барбекю", 30), ("camp", "Огнище", 38)),
     };
+
+    private static Dictionary<string, Skin[]>? _byItem;
+
+    /// <summary>
+    /// Предметите със скинове в играта: само скиновете с рисунка (класическият – винаги);
+    /// предмет без нито един друг скин го няма тук.
+    /// </summary>
+    public static Dictionary<string, Skin[]> ByItem => _byItem ??= Catalog
+        .Select(kv => (kv.Key, Skins: kv.Value.Where(Ready).ToArray()))
+        .Where(x => x.Skins.Length > 1)
+        .ToDictionary(x => x.Key, x => x.Skins);
+
+    /// <summary>Скинът има рисунка (класическият е самият предмет – винаги има).</summary>
+    public static bool Ready(Skin k) =>
+        k.Id == Classic
+        || (k.Item == Kitchen.Guitar
+            ? System.IO.File.Exists(System.IO.Path.Combine(SpriteLibrary.ClothesFolder, "tool_" + k.Prop + ".png"))
+            : k.Item == Kitchen.PlantPot
+                ? Enumerable.Range(0, 10).All(i => SpriteLibrary.PropFile($"plant_{k.Id}_{i}") != null)
+                : FramesOf(k.Item).All(f => SpriteLibrary.PropFile(k.Prop + f) != null));
+
+    /// <summary>Кадрите, които има класическият предмет ("" и напр. _b, _open, _off, _food) – скинът трябва да ги има всичките.</summary>
+    private static IEnumerable<string> FramesOf(string item) =>
+        new[] { "", "_b", "_open", "_off", "_food" }.Where(f => f == "" || SpriteLibrary.PropFile(Base(item) + f) != null);
 
     public static Skin[] SkinsFor(string item) => ByItem.TryGetValue(item, out var list) ? list : System.Array.Empty<Skin>();
 
