@@ -25,11 +25,11 @@ public sealed partial class PetWindow
     private static readonly string[] BirdKinds = { "sparrow", "robin", "tit", "bullfinch", "bluebird" };
     private const double BirdArt = 10;      // рисунката на птичката е 10×10
 
-    public bool FeederPlaced => Kitchen.Owns(_save, Kitchen.Feeder) && _save.FeederPlaced;
+    public bool FeederPlaced => !Kitchen.IsOff(Kitchen.Feeder) && Kitchen.Owns(_save, Kitchen.Feeder) && _save.FeederPlaced;
 
     public void SetFeeder(bool placed)
     {
-        if (!Kitchen.Owns(_save, Kitchen.Feeder)) return;
+        if (Kitchen.IsOff(Kitchen.Feeder) || !Kitchen.Owns(_save, Kitchen.Feeder)) return;
         if (placed && !_save.FeederPlaced) _save.FeederX = double.NaN;   // до мечока, не там, където е била
         _save.FeederPlaced = placed;
         Persist();

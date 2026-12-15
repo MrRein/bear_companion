@@ -207,6 +207,7 @@ public static class SelfTest
             if (missing.Count > 0) throw new Exception("липсват в loot_list (пусни tools/make_loot_list.py): " + string.Join(", ", missing));
             // Скиновете без рисунка са извън играта, но редовете им остават в таблицата (за когато се нарисуват).
             var offSkins = Furniture.Catalog.SelectMany(kv => kv.Value.Select(k => $"skin:{kv.Key}:{k.Id}")).ToHashSet();
+            offSkins.UnionWith(Kitchen.Off.Select(id => "up:" + id));
             var unknown = codes.Where(c => !PetWindow.AllLootCodes().Contains(c) && !offSkins.Contains(c)).ToList();
             if (unknown.Count > 0) throw new Exception("непознати кодове в loot_list: " + string.Join(", ", unknown));
             foreach (var src in Loot.Sources)
@@ -569,9 +570,9 @@ public sealed partial class PetWindow
             // В играта са само скиновете с рисунка; без рисунка скинът го няма (не се продава, не се облича).
             foreach (var (item, all) in Furniture.Catalog)
             {
-                if (Kitchen.Find(item) == null) throw new Exception("скин за непознат предмет: " + item);
+                if (!Kitchen.All.Any(u => u.Id == item)) throw new Exception("скин за непознат предмет: " + item);
                 foreach (var k in all)
-                    if (k.Id != Furniture.Classic && Furniture.SkinsFor(item).Contains(k) != Furniture.Ready(k))
+                    if (k.Id != Furniture.Classic && Furniture.SkinsFor(item).Contains(k) != (Furniture.Ready(k) && !Kitchen.IsOff(item)))
                         throw new Exception("скин без рисунка е в играта (или обратно): " + k.Prop);
             }
             var t = new SaveData();
@@ -1342,16 +1343,17 @@ public sealed partial class PetWindow
         {
             foreach (var id in new[] { Kitchen.Radio, Kitchen.Feeder })
                 if (!_save.Owned.Contains(id)) _save.Owned.Add(id);
+            bool feeder = !Kitchen.IsOff(Kitchen.Feeder);   // изключена засега – само проверка, че не излиза
             SetRadio(true);
             SetFeeder(true);
             UpdateRadio(Now);
             UpdateFeeder(Now, 0.03);
-            if (_radioWindow == null || _feederWindow == null) throw new Exception("радиото или хранилката не се появиха");
+            if (_radioWindow == null || (_feederWindow == null) == feeder) throw new Exception("радиото или хранилката не се появиха (или изключената хранилка излезе)");
             if (!RadioPlaying) throw new Exception("сложеното радио не свири");
             _save.FeederFood = 2;
             _nextBird = 0;
             UpdateFeeder(Now, 0.03);
-            if (_birdPhase != 1) throw new Exception("птичката не долетя");
+            if (feeder && _birdPhase != 1) throw new Exception("птичката не долетя");
             for (int i = 0; i < 60; i++) UpdateFeeder(Now, 0.1);
             SetRadio(false);
             SetFeeder(false);
@@ -3417,7 +3419,7 @@ public sealed partial class PetWindow
             UpdateLamp();
             UpdateRadio(Now);
             UpdateFeeder(Now, 0);
-            foreach (var kind in new[] { Kitchen.Lamp, Kitchen.Radio, Kitchen.Feeder, Kitchen.PlantPot })
+            foreach (var kind in new[] { Kitchen.Lamp, Kitchen.Radio, Kitchen.Feeder, Kitchen.PlantPot }.Where(k => !Kitchen.IsOff(k)))
             {
                 var acts = ItemActionsForTest().Where(a => a.Kind == kind).ToList();
                 if (acts.Count == 0) throw new Exception($"{kind} е сложен, а мечокът не го „вижда“");

@@ -46,12 +46,16 @@ th = read("UiThemes.cs")
 for m in re.finditer(r'new\("(\w+)", "([^"]+)", (\d+),', th):
     if int(m.group(3)) > 0: items.append((f"theme:{m.group(1)}", m.group(2), "Меню (цвят)", int(m.group(3)), "гардероб"))
 
-up_block = kitchen[kitchen.index("Upgrade[] Upgrades ="):]
+# Изключените засега (Kitchen.Off) не влизат в наградите.
+off = {consts.get(x.strip(), x.strip()) for x in re.search(r'HashSet<string> Off = new\(\) \{([^}]*)\}', kitchen).group(1).split(",") if x.strip()}
+up_block = kitchen[kitchen.index("Upgrade[] All ="):]
 up_block = up_block[:up_block.index("};")]
 shelf_names = {"KitchenShelf": "Кухня", "FunShelf": "Хоби", "FurnitureShelf": "Мебел", "HelpShelf": "Подобрение"}
 upgrades = {}
 for m in re.finditer(r'new\((\w+), "([^"]+)", "[^"]*", (\d+), "[^"]*"(?:, (\w+))?', up_block):
-    uid = consts.get(m.group(1), m.group(1)); shelf = shelf_names.get(m.group(4) or "KitchenShelf", "Кухня")
+    uid = consts.get(m.group(1), m.group(1))
+    if uid in off: continue
+    shelf = shelf_names.get(m.group(4) or "KitchenShelf", "Кухня")
     upgrades[uid] = m.group(2)
     items.append((f"up:{uid}", m.group(2), "Уред/мебел – " + shelf, int(m.group(3)), "още го нямаш"))
 

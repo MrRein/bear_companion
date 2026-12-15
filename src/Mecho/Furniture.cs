@@ -104,7 +104,7 @@ public static class Furniture
     /// </summary>
     public static Dictionary<string, Skin[]> ByItem => _byItem ??= Catalog
         .Select(kv => (kv.Key, Skins: kv.Value.Where(Ready).ToArray()))
-        .Where(x => x.Skins.Length > 1)
+        .Where(x => x.Skins.Length > 1 && !Kitchen.IsOff(x.Key))
         .ToDictionary(x => x.Key, x => x.Skins);
 
     /// <summary>Скинът има рисунка (класическият е самият предмет – винаги има).</summary>

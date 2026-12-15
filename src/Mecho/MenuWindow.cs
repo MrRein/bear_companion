@@ -2133,7 +2133,7 @@ public sealed class MenuWindow : Window
         _placeOptions.Children.Clear();
         void Add(string item, string label, bool on)
         {
-            if (!Kitchen.Owns(s, item)) return;
+            if (!Kitchen.Owns(s, item) || Kitchen.IsOff(item)) return;
             on |= _pet.Carrying(item);
             var chip = Chip((Kitchen.Find(item)?.Icon ?? "") + " " + label, () => { _pet.ToggleFromMenu(item); Refresh(false); });
             chip.Margin = new Thickness(0, 0, 6, 4);

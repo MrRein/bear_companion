@@ -215,7 +215,16 @@ public static class Kitchen
     /// <summary>Горещо е (понякога духа).</summary>
     public static bool IsHot(Food f) => f.Id is "tea" or "coffee" or "cocoa" or "linden_tea" or Medicine or "espresso" or "latte" or "cappuccino";
 
-    public static readonly Upgrade[] Upgrades =
+    /// <summary>
+    /// Изключени засега: няма ги в магазина, наградите, целите и менюто, а който ги има отпреди,
+    /// не може да ги слага. Кодът и картинките им си стоят – махни ги оттук, за да се върнат.
+    /// </summary>
+    public static readonly HashSet<string> Off = new() { Feeder };
+
+    public static bool IsOff(string id) => Off.Contains(id);
+
+    /// <summary>Всичко за купуване, заедно с изключените.</summary>
+    public static readonly Upgrade[] All =
     {
         new(Pot, "Тенджера", "🍲", 35, "За варене."),
         new(Kettle, "Чайник", "🫖", 40, "За топли напитки."),
@@ -248,6 +257,9 @@ public static class Kitchen
         // Хладилникът, слушалките и готварската книга са махнати от магазина засега
         // (който ги има отпреди, ефектът им остава).
     };
+
+    /// <summary>Каквото е в играта сега (без изключените).</summary>
+    public static readonly Upgrade[] Upgrades = All.Where(u => !IsOff(u.Id)).ToArray();
 
     public static Upgrade? Find(string id) => Upgrades.FirstOrDefault(u => u.Id == id);
 
