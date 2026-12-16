@@ -136,11 +136,13 @@ public static class Scenes
         R.Get("scene.painting.end"))
     { Doing = "рисувам корица за играта", Name = "Рисувай корица", Icon = "easel", Unlock = Kitchen.Easel, Item = Kitchen.Easel };
 
+    // Тренировка (ключовете са още „yoga“ – стари записи и реплики): на постелката ту се разтяга,
+    // ту седне и вдига гирички (doing_sit с гиричката в лапите – виж WithCup).
     public static readonly Scene Yoga = new("yoga", "mat", null, 0, "yoga",
         R.Get("scene.yoga.start"),
         R.Get("scene.yoga.during"),
         R.Get("scene.yoga.end"))
-    { Doing = "правя йога", Name = "Прави йога", Icon = "yoga", Unlock = Kitchen.YogaMat, Item = Kitchen.YogaMat };
+    { Doing = "тренирам", Name = "Тренирай", Icon = "training", Unlock = Kitchen.YogaMat, Item = Kitchen.YogaMat, Cycle = new[] { "yoga", "doing_sit" } };
 
     public static readonly Scene Plant = new("plant", null, null, 1, "doing",   // издърпва саксията и се грижи за растението (PetWindow.Garden.cs)
         R.Get("scene.plant.start"),

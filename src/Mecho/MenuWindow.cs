@@ -1510,7 +1510,7 @@ public sealed class MenuWindow : Window
         "reading" => "Чете книжка",
         "gaming" => "Играе на компютъра",
         "painting" => "Рисува корица",
-        "yoga" => "Прави йога",
+        "yoga" => "Тренирай",
         "plant" => "Грижи се за цветето",
         "music" => "Слуша музика",
         "knit" => "Плете",

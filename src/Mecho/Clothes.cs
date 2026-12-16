@@ -182,6 +182,7 @@ public static class Clothes
         new("shovel", "Лопатка", "tool", 0, default, default) { Hidden = true },
         new("scissors", "Ножица", "tool", 0, default, default) { Hidden = true },
         new("knitting", "Куки с прежда", "tool", 0, default, default) { Hidden = true },
+        new("dumbbell", "Гиричка", "tool", 0, default, default) { Hidden = true },
     });
 
     /// <summary>

@@ -3,8 +3,7 @@
 
 - Хранилка за птички: props/furniture/feeder*.png, props/shop_feeder.png, props/bird_*.png
 - Лампа: props/furniture/lamp.png, props/shop_lamp.png, ui/lamp.png
-- Постелка за йога: props/furniture/mat.png, props/shop_yoga_mat.png, ui/yoga.png
-  (анимацията bear/yoga.png остава – с нея мечокът се протяга сутрин и преди сън)
+- Старите рисунки на йогата (сега е тренировка с гирички): props/shop_yoga_mat.png, ui/yoga.png
 
 За да се върне предмет: махни го от Kitchen.Off и премести рисунките му обратно в assets/.
 Скиновете на мебели и уреди са отделно: art_templates/skins_off/.

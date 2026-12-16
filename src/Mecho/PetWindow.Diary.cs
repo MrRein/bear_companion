@@ -94,7 +94,7 @@ public sealed partial class PetWindow
         new("draw", "Рисува му се", "pencil", "рисуване заедно", p => Kitchen.Owns(p._save, Kitchen.Easel)),
         new("scene:reading", "Чете му се книжка", "book", "четене", p => p.SceneOk("reading")),
         new("scene:gaming", "Играе му се на компютъра", "game", "игра на компютъра", p => p.SceneOk("gaming")),
-        new("scene:yoga", "Прави му се йога", "yoga", "йога", p => p.SceneOk("yoga")),
+        new("scene:yoga", "Иска да потренира", "training", "тренировка", p => p.SceneOk("yoga")),
         new("scene:plant", "Иска да си погледне цветето", "plant", "грижа за цветето", p => p.SceneOk("plant")),
         new("scene:music", "Слуша му се музика", "music", "музика", p => p.SceneOk("music")),
         new("scene:knit", "Плете му се", "yarn", "плетене", p => p.SceneOk("knit")),

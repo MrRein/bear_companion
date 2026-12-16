@@ -221,7 +221,7 @@ public static class Kitchen
     /// Картинките им са в art_templates/off/ (не се свалят с играта).
     /// За да се върне: махни го оттук и върни картинките му от art_templates/off/ в assets/.
     /// </summary>
-    public static readonly HashSet<string> Off = new() { Feeder, Lamp, YogaMat };
+    public static readonly HashSet<string> Off = new() { Feeder, Lamp };
 
     public static bool IsOff(string id) => Off.Contains(id);
 
@@ -251,7 +251,7 @@ public static class Kitchen
 
         new(PlantPot, "Саксия с растение", "🌱", 35, "Растение, което расте с грижите му.", FunShelf),
 
-        new(YogaMat, "Постелка за йога", "🧘", 30, "За йога.", FunShelf),
+        new(YogaMat, "Постелка и гирички", "🏋", 30, "За тренировка: разтягане и гирички.", FunShelf),
         new(Radio, "Радио", "📻", 40, "Музика.", FunShelf),
         new(BoardGame, "Настолна игра", "🎲", 50, "Игра на масичка.", FunShelf),
         new(Easel, "Статив", "🎨", 60, "За рисуване.", FunShelf),
