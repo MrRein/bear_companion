@@ -166,6 +166,40 @@ public static class Ui
         return (Style)System.Windows.Markup.XamlReader.Parse(xaml);
     }
 
+    private static ControlTemplate? _input;
+    private static bool _inputTried;
+
+    /// <summary>
+    /// Полето за писане от рисунка: input.png, при посочване и докато пишеш – input_hover.png
+    /// (assets/ui/menu/default). Ако input.png я няма – null (полето си е както в WPF).
+    /// </summary>
+    public static ControlTemplate? InputTemplate()
+    {
+        if (_inputTried) return _input;
+        _inputTried = true;
+        if (!UiSkin.Has("input")) return null;
+        string xaml = @"
+<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
+                 xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
+                 xmlns:m='clr-namespace:Mecho;assembly=Mecho' TargetType='TextBox'>
+  <Border x:Name='bd' m:UiSkin.Sprite='input' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' SnapsToDevicePixels='True'>
+    <ScrollViewer x:Name='PART_ContentHost' Focusable='False' Margin='{TemplateBinding Padding}' VerticalAlignment='{TemplateBinding VerticalContentAlignment}'
+                  HorizontalScrollBarVisibility='Hidden' VerticalScrollBarVisibility='{TemplateBinding VerticalScrollBarVisibility}'/>
+  </Border>
+  <ControlTemplate.Triggers>
+    <Trigger Property='IsMouseOver' Value='True'>
+      <Setter TargetName='bd' Property='m:UiSkin.State' Value='hover'/>
+    </Trigger>
+    <Trigger Property='IsKeyboardFocusWithin' Value='True'>
+      <Setter TargetName='bd' Property='m:UiSkin.State' Value='hover'/>
+    </Trigger>
+  </ControlTemplate.Triggers>
+</ControlTemplate>";
+        try { _input = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(xaml); }
+        catch (Exception ex) { CrashLog.Write(ex); }
+        return _input;
+    }
+
     // Преди текстурите: те ги ползват (полетата се правят по реда в файла).
     private static readonly Brush BevelLight = Frozen(new SolidColorBrush(Color.FromArgb(115, 255, 255, 255)));
     private static readonly Brush BevelDark = Frozen(new SolidColorBrush(Color.FromArgb(56, 13, 18, 28)));

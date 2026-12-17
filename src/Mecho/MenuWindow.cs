@@ -1215,8 +1215,8 @@ public sealed class MenuWindow : Window
         _cards.ColumnDefinitions.Add(new ColumnDefinition());
         _cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _nowCard = BookPage("Дневник", BuildNowCard());
-        _todayCard = BookPage("Проекти на Мечока", BuildDiaryCard());
+        _nowCard = BookPage("Дневник", BuildNowCard(), "book_page_left");
+        _todayCard = BookPage("Проекти на Мечока", BuildDiaryCard(), "book_page_right");
         // Гръбчето: book_spine.png, повторено надолу (ако я няма – преливка).
         _spine = UiSkin.Line("book_spine") is { } spine
             ? new Border { Width = (UiSkin.Picture("book_spine")?.PixelWidth ?? 3) * P, Background = spine }
@@ -1339,7 +1339,7 @@ public sealed class MenuWindow : Window
     private Border _spine = null!;
 
     /// <summary>Страница от книжката: заглавие в средата с черта под него, после съдържанието.</summary>
-    private static Border BookPage(string title, UIElement body)
+    private static Border BookPage(string title, UIElement body, string sprite)
     {
         var stack = new StackPanel();
         var head = new TextBlock { Text = title, FontWeight = FontWeights.Bold, FontSize = Ui.Title, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
@@ -1351,12 +1351,13 @@ public sealed class MenuWindow : Window
             Margin = new Thickness(20 * U, 3 * U, 20 * U, 8 * U),
         });
         stack.Children.Add(body);
+        // Страницата: book_page_left.png / book_page_right.png (рисувани), иначе – крем.
         return new Border
         {
             Background = Cream,
             Padding = new Thickness(12 * U, 8 * U, 12 * U, 12 * U),
             Child = stack,
-        };
+        }.Skinned(sprite);
     }
 
     /// <summary>Страниците са равен цвят (без сянка към гръбчето).</summary>
@@ -4763,17 +4764,22 @@ public sealed class MenuWindow : Window
         TextWrapping = TextWrapping.Wrap,
     };
 
-    internal static TextBox NewTextInput() => new()
+    internal static TextBox NewTextInput()
     {
-        FontFamily = GameFont,
-        FontSize = Body,
-        Padding = new Thickness(8, 6, 8, 6),
-        BorderBrush = Ink,
-        BorderThickness = Flat,
-        Background = Cream,
-        Foreground = Ink,
-        VerticalContentAlignment = VerticalAlignment.Center,
-    };
+        var box = new TextBox
+        {
+            FontFamily = GameFont,
+            FontSize = Body,
+            Padding = new Thickness(8, 6, 8, 6),
+            BorderBrush = Ink,
+            BorderThickness = Flat,
+            Background = Cream,
+            Foreground = Ink,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        if (InputTemplate() is { } look) box.Template = look;   // input.png / input_hover.png
+        return box;
+    }
 
     /// <summary>Поле с бледа подсказка, докато е празно.</summary>
     internal static UIElement WithHint(TextBox box, string hint)

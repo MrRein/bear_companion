@@ -1010,12 +1010,11 @@ public sealed partial class PetWindow
         await step("спри мечо-дорото", () => { StopPomodoro(); DevClearFood(); }, 1000);
         await step("пие чай", () => { DevClearFood(); StartDrinking(Kitchen.Foods.First(f => f.Id == "tea")); }, 6000);
         await step("пие сок", () => StartDrinking(Kitchen.Foods.First(f => f.Id == "juice_orange")), 6000);
-        await step("пиене: всички кадри с чаша", () =>
+        await step("пиене: всички кадри", () =>
         {
-            foreach (var cup in new[] { "tea", "coffee", "juice_orange", "juice_berry" })
-                foreach (var anim in new[] { "sit_drinking", "sit_drinking_sip", "sit_drinking_blow" })
-                    for (int i = 0; i < 42; i++)
-                        _dresser.Frame(_lib, anim, i, new Dictionary<string, string>(_save.Outfit) { ["cup"] = cup });
+            foreach (var anim in new[] { "sit_drinking", "sit_drinking_sip", "sit_drinking_blow" })
+                for (int i = 0; i < 42; i++)
+                    _dresser.Frame(_lib, anim, i, _save.Outfit);
             LeaveScene();
         }, 300);
         string? oldShirt = null;

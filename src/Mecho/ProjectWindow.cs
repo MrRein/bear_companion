@@ -190,6 +190,44 @@ internal sealed class ProjectWindow : FloatWindow
     /// Рамка „от пиксели“: ръбовете са плътни ленти, а ъглите – изрязани (стъпало от един
     /// пиксел), като в пиксел игрите; вътре – запълване и съдържание.
     /// </summary>
+    /// <summary>
+    /// Рамка от рисунка (assets/ui/menu/default/&lt;sprite&gt;.png, реже се на 9), ако я има;
+    /// иначе – нарисуваната от кода PixelFrame.
+    /// </summary>
+    private static Grid Framed(string sprite, double w, double h, Brush fill, Brush border, double t, UIElement? child)
+    {
+        if (!UiSkin.Has(sprite)) return PixelFrame(w, h, fill, border, t, child);
+        var g = new Grid { Width = w, Height = h, Background = Brushes.Transparent };
+        g.Children.Add(new Border().Skinned(sprite));
+        if (child != null)
+        {
+            var host = new Grid { Margin = new Thickness(t * 1.5) };
+            host.Children.Add(child);
+            g.Children.Add(host);
+        }
+        return g;
+    }
+
+    /// <summary>Иконка, изместена така, че нарисуваното в нея да е точно в средата (въпросителната).</summary>
+    private static FrameworkElement CenteredIcon(string name, int size)
+    {
+        var icon = Icon(name, size);
+        if (Ui.LoadIcon(name) is not { } src || icon.Width is not > 0) return icon;
+        var conv = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight;
+        var px = new byte[w * h * 4];
+        conv.CopyPixels(px, w * 4, 0);
+        int l = w, r = -1, top = h, bottom = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (px[(y * w + x) * 4 + 3] > 0) { l = Math.Min(l, x); r = Math.Max(r, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y); }
+        if (r < 0) return icon;
+        double unit = icon.Width / w;
+        double dx = ((w - 1 - r) - l) / 2.0 * unit, dy = ((h - 1 - bottom) - top) / 2.0 * unit;
+        icon.RenderTransform = new TranslateTransform(dx, dy);
+        return icon;
+    }
+
     private static Grid PixelFrame(double w, double h, Brush fill, Brush border, double t, UIElement? child)
     {
         var g = new Grid { Width = w, Height = h, Background = Brushes.Transparent };
@@ -335,7 +373,7 @@ internal sealed class ProjectWindow : FloatWindow
         double reached = pet.ProjectDone ? Xc(n - 1) : (cur == 0 ? startX : Xc(cur - 1)) + ((cur == 0 ? Xc(0) - startX : colW)) * frac;
 
         // ── Линията: празна; изминатото – зелено, с готино крайче ──
-        var line = PixelFrame(endX - startX, lineH, Empty, Ink, px, null);
+        var line = Framed("project_track", endX - startX, lineH, Empty, Ink, px, null);
         Canvas.SetLeft(line, startX);
         Canvas.SetTop(line, lineY - lineH / 2);
         canvas.Children.Add(line);
@@ -344,11 +382,16 @@ internal sealed class ProjectWindow : FloatWindow
         {
             double gh = lineH - 2 * px;
             var green = new Grid { Width = greenW, Height = gh, ClipToBounds = true };
-            green.Children.Add(new Rectangle { Fill = Good });
-            green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), Height = px, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, px, 0, 0) });
-            green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), Height = px, VerticalAlignment = VerticalAlignment.Bottom });
+            bool drawn = UiSkin.Has("project_track_fill");
+            if (drawn) green.Children.Add(new Border().Skinned("project_track_fill"));   // изминатото – рисунката
+            else
+            {
+                green.Children.Add(new Rectangle { Fill = Good });
+                green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), Height = px, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, px, 0, 0) });
+                green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), Height = px, VerticalAlignment = VerticalAlignment.Bottom });
+            }
             // Крайчето: по-светла ивица, а ъглите – на стъпала (като заоблено, но от пиксели).
-            if (!pet.ProjectDone)
+            if (!pet.ProjectDone && !drawn)
             {
                 green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)), Width = px, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, px * 2, px, px * 2) });
                 green.Children.Add(new Rectangle { Fill = Empty, Width = px, Height = px, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top });
@@ -389,7 +432,7 @@ internal sealed class ProjectWindow : FloatWindow
 
             // ── Звеното: минатото (отворено или не) – зелено с отметка ──
             double sq = isCur || claim ? 44 * U : 40 * U;
-            var link = PixelFrame(sq, sq, done ? Good : Cream, Ink, isCur || claim ? px * 1.5 : px,
+            var link = Framed(done ? "project_node_done" : "project_node", sq, sq, done ? Good : Cream, Ink, isCur || claim ? px * 1.5 : px,
                 done ? new Viewbox { Child = Icon("check"), Margin = new Thickness(5 * U) } : null);
             link.ToolTip = Tip(name);
             Canvas.SetLeft(link, cx - sq / 2);
@@ -402,7 +445,7 @@ internal sealed class ProjectWindow : FloatWindow
             FrameworkElement art;
             if (!revealed)
             {
-                art = Icon("question", 3);
+                art = CenteredIcon("question", 3);
                 art.Opacity = 0.45;
             }
             else
@@ -413,7 +456,7 @@ internal sealed class ProjectWindow : FloatWindow
             art.HorizontalAlignment = HorizontalAlignment.Center;
             art.VerticalAlignment = VerticalAlignment.Center;
             inside.Children.Add(art);
-            var box = PixelFrame(size, size,
+            var box = Framed(taken ? "project_box_done" : claim || isCur ? "project_box_now" : "project_box", size, size,
                 taken ? Soft(Good, 0.3) : claim ? Soft(Honey, 0.55) : isCur ? Cream : Soft(WoodLight, 0.3),
                 taken ? Good : claim ? Ink : isCur ? Honey : WoodLight,
                 claim || isCur || final ? px * 1.5 : px, inside);

@@ -202,16 +202,6 @@ public static class Kitchen
     public static bool IsDrink(Food f) => f.Id is "tea" or "coffee" or "lemonade" or "cocoa" or "linden_tea" or "espresso" or "latte"
         or "cappuccino" or "iced_coffee" or "smoothie" or Medicine || f.Id.StartsWith("juice");
 
-    /// <summary>Коя чаша държи (рисунките в assets/clothes: tea, coffee, juice_orange, juice_berry).</summary>
-    public static string CupFor(Food f) => f.Id switch
-    {
-        "espresso" or "latte" or "cappuccino" or "iced_coffee" => "coffee",
-        "cocoa" or "linden_tea" or Medicine => "tea",
-        "lemonade" => "juice_orange",
-        "smoothie" => "juice_berry",
-        _ => f.Id,
-    };
-
     /// <summary>Горещо е (понякога духа).</summary>
     public static bool IsHot(Food f) => f.Id is "tea" or "coffee" or "cocoa" or "linden_tea" or Medicine or "espresso" or "latte" or "cappuccino";
 

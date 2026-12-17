@@ -184,11 +184,7 @@ public static class Clothes
         new("pj_forest_pants", "Пижама", "pants", 0, C(70, 120, 65), C(70, 120, 65)) { Hidden = true },
         new("nightcap", "Сънчо шапчица", "hat", 0, default, default) { Hidden = true },
 
-        // Напитките в лапата (виж PetWindow.Drinking.cs).
-        new("tea", "Чай", "cup", 0, default, default) { Hidden = true },
-        new("coffee", "Кафе", "cup", 0, default, default) { Hidden = true },
-        new("juice_orange", "Портокалов сок", "cup", 0, default, default) { Hidden = true },
-        new("juice_berry", "Боровинков сок", "cup", 0, default, default) { Hidden = true },
+        // Предметите в лапата (виж PetWindow.Drinking.cs).
         new("paintbrush_red", "Червена четка", "tool", 0, default, default) { Hidden = true },
         new("paintbrush_blue", "Синя четка", "tool", 0, default, default) { Hidden = true },
         new("wateringcan", "Лейка", "tool", 0, default, default) { Hidden = true },

@@ -38,5 +38,16 @@
   "book_spine": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]},
   "bubble_tail": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]},
   "red": {"slice": [3, 3, 3, 3], "pad": [1, 1, 1, 1]},
-  "donut": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]}
+  "donut": {"slice": [0, 0, 0, 0], "pad": [0, 0, 0, 0]},
+  "input": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "input_hover": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "book_page_left": {"slice": [4, 4, 4, 4], "pad": [0, 0, 0, 0]},
+  "book_page_right": {"slice": [4, 4, 4, 4], "pad": [0, 0, 0, 0]},
+  "project_box": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_box_now": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_box_done": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_node": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_node_done": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_track": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
+  "project_track_fill": {"slice": [3, 3, 3, 3], "pad": [0, 0, 0, 0]}
 }

@@ -9,5 +9,16 @@
   "book_spine": [28, 28, 3, 4],
   "red": [56, 28, 8, 8],
   "donut": [84, 28, 30, 30],
-  "bubble_tail": [118, 28, 3, 5]
+  "bubble_tail": [118, 28, 3, 5],
+  "input": [146, 28, 24, 24],
+  "input_hover": [174, 28, 24, 24],
+  "book_page_left": [202, 28, 24, 24],
+  "book_page_right": [230, 28, 24, 24],
+  "project_box": [258, 28, 24, 24],
+  "project_box_now": [286, 28, 24, 24],
+  "project_box_done": [314, 28, 24, 24],
+  "project_node": [342, 28, 24, 24],
+  "project_node_done": [370, 28, 24, 24],
+  "project_track": [398, 28, 24, 24],
+  "project_track_fill": [426, 28, 12, 12]
 }
