@@ -378,7 +378,7 @@ public sealed class MenuWindow : Window
         new(PageNotes, "notes", "Бележки", NotesTab, true),
         new(PageToday, "sun", "Днес", WorkPage, true, Work: true),
         new(PageWeek, "board", "Седмица", WorkPage, true, Work: true),
-        new(PageFocus, "honey", "Фокус", PomodoroTab, true, Work: true),
+        new(PageFocus, "focus_mechodoro", "Фокус", PomodoroTab, true, Work: true),
         new(PageCalendar, "calendar", "Календар", WorkPage, true, Work: true),
         new(PageBacklog, "backlog", "Чакащи", WorkPage, true, Work: true),
         new(PageReview, "book", "Преглед", WorkPage, true, Work: true),
@@ -1671,7 +1671,7 @@ public sealed class MenuWindow : Window
                 _timerClock.FontSize = Ui.Title;
                 DockPanel.SetDock(clockBox, Dock.Right);
                 panel.Children.Add(clockBox);
-                var ic = Icon(timerKind == "timer" ? (rest ? "relax" : _pet.WorkTimer ? "hourglass" : "clock") : rest ? "tea" : "honey", 2);
+                var ic = Icon(timerKind == "timer" ? (rest ? "relax" : _pet.WorkTimer ? "hourglass" : "clock") : rest ? "tea" : "mechodoro", 2);
                 ic.Margin = new Thickness(0, 0, 8 * U, 0);
                 ic.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(ic, Dock.Left);
@@ -4231,7 +4231,7 @@ public sealed class MenuWindow : Window
     {
         var p = new StackPanel();
         // Мечо-доро: заглавие като на „Таймер“ по-долу.
-        var pomRibbon = Ribbon("Мечо-доро", "honey");
+        var pomRibbon = Ribbon("Мечо-доро", "mechodoro");
         pomRibbon.Margin = new Thickness(0, 0, 0, 8);
         p.Children.Add(pomRibbon);
         // Вид мечо-доро: 25/5, 52/17, 90/20 (сменя се, докато не тече).

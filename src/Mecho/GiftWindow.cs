@@ -22,6 +22,7 @@ public sealed class GiftWindow : Window
     private readonly StackPanel _panel = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly BitmapSource _open;
+    private readonly double _scale;
     private Point _from, _to;
     private double _t;
     private bool _opened, _openWhenLanded;
@@ -37,6 +38,7 @@ public sealed class GiftWindow : Window
     {
         _pet = pet;
         _open = open;
+        _scale = scale;
         Title = "Подарък";
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -122,7 +124,11 @@ public sealed class GiftWindow : Window
     {
         _opened = true;
         _openedAt = DateTime.Now;
+        // Отвореният може да е по-голям (капакът стърчи): дъното остава на мястото си, в средата.
+        double boxW = _box.Width, boxH = _box.Height;
         _box.Source = _open;
+        _box.Width = _open.PixelWidth * _scale;
+        _box.Height = _open.PixelHeight * _scale;
         _box.ToolTip = null;
         Top = _to.Y;
 
@@ -141,7 +147,7 @@ public sealed class GiftWindow : Window
         _panel.Children.Insert(0, card);
         UpdateLayout();
         // Остава центриран, докато расте нагоре.
-        Left = _to.X + _box.Width / 2 - ActualWidth / 2;
-        Top = _to.Y + _box.Height - ActualHeight;
+        Left = _to.X + boxW / 2 - ActualWidth / 2;
+        Top = _to.Y + boxH - ActualHeight;
     }
 }

@@ -260,7 +260,7 @@ public sealed partial class PetWindow
         bool on = _anim == "juggle" && Now < _juggleUntil;
         if (_juggleNuts.Count == 0)
         {
-            var nut = _lib.GetProp("nut", 5, 5, 0);
+            var nut = _lib.GetProp("nut_small", 5, 5, 0);   // мъничките за жонглиране (nut.png е големият лешник)
             for (int i = 0; i < 3; i++)
             {
                 var img = new Image { Source = nut.Image, IsHitTestVisible = false };

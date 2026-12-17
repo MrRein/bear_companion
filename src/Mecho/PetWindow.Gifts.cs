@@ -231,7 +231,7 @@ public sealed partial class PetWindow
         else if (kind != "nuts" && code != null && GrantLoot(code, "от един подарък") is { } got)
         {
             // Купон, мебел, облик, пижама…
-            var art = LootArt(code) ?? Ui.LoadIcon(LootIcon(code)) ?? _lib.GetProp("nut", 5, 6, 0).Image;
+            var art = LootArt(code) ?? Ui.LoadIcon(LootIcon(code)) ?? _lib.GetProp("nut", 14, 14, 0).Image;
             window.Reveal(art, Math.Clamp(80 / Math.Max(art.PixelWidth, art.PixelHeight), 2, 8), LootName(code), RarityTag(code) + char.ToUpper(got[0]) + got[1..] + ".", Loot.RarityOf(code));
             string thing = LootName(code);
             Later(1.2, () => Say(R.Text("gift.got.thing", _save.OwnerName, ("нещо", thing.ToLowerInvariant())), 4));
@@ -240,7 +240,8 @@ public sealed partial class PetWindow
         {
             int nuts = LootNuts("Подарък лешници", 3, 10);   // 3–10, най-често ниско
             GainNuts(nuts, "подарък");
-            window.Reveal(_lib.GetProp("nut", 5, 6, 0).Image, 8, $"{nuts} лешника!", wardrobe ? "Лешници за магазина." : "С гардероб тук може да има и дрехи.");
+            var nutArt = _lib.GetProp("nut", 14, 14, 0).Image;
+            window.Reveal(nutArt, Math.Clamp(80 / Math.Max(nutArt.PixelWidth, nutArt.PixelHeight), 2, 8), $"{nuts} лешника!", wardrobe ? "Лешници за магазина." : "С гардероб тук може да има и дрехи.");
             Later(1.2, () => Say(R.Text("gift.got.nuts", _save.OwnerName, ("число", nuts.ToString())), 4));
         }
         React("dance", 2.5);
