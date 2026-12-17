@@ -145,8 +145,7 @@ public sealed partial class PetWindow
             switch (kind)
             {
                 case "cloth" when Clothes.All.FirstOrDefault(g => g.Id == id) is { } g: return GarmentPreview(g);
-                case "pajama" when Clothes.PajamaSets.FirstOrDefault(p => p.Id == id) is { } p
-                                   && Clothes.All.FirstOrDefault(g => g.Id == p.Top) is { } top: return GarmentPreview(top);
+                case "pajama" when Clothes.PajamaSets.FirstOrDefault(p => p.Id == id) is { } p: return GarmentPreview(Clothes.PajamaIcon(p));
                 case "bg": return BackdropImage(Backdrops.Find(id));
                 case "theme" when UiThemes.All.FirstOrDefault(t => t.Id == id) is { } t: return UiThemes.Preview(t);
                 case "up": return _lib.HasProp("shop_" + id) ? PropImage("shop_" + id) : null;

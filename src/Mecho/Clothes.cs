@@ -48,10 +48,19 @@ public sealed record Garment(string Id, string Name, string SlotId, int BasePric
     /// <summary>Пухкава плетка (пуловери, плетени ръкавички): мек контур и плетка по плата.</summary>
     public bool Fluffy { get; init; }
 
+    /// <summary>Риза (с яка и копчета): в „Блузи“, но със своя иконка shirt.png.</summary>
+    public bool Collar { get; init; }
+
+    /// <summary>
+    /// Обща сива иконка (assets/clothes/icons/&lt;Icon&gt;.png), оцветена като дрехата – за
+    /// шапки и шалове с един и същ модел в различни цветове (hat, scarf).
+    /// </summary>
+    public string? Icon { get; init; }
+
     /// <summary>Картинката в гардероба: assets/clothes/icons/&lt;вид&gt;.png.</summary>
-    public string Kind => SlotId switch
+    public string Kind => Icon ?? SlotId switch
     {
-        "shirt" => Fluffy ? "sweater" : LongSleeves ? "blouse" : "tee",
+        "shirt" => Collar ? "shirt" : Fluffy ? "sweater" : LongSleeves ? "blouse" : "tee",
         _ => SlotId,
     };
 
@@ -89,7 +98,7 @@ public static class Clothes
     /// <summary>Всички дрехи: вградените тук и новите от assets/clothes/clothes.json.</summary>
     public static readonly Garment[] All = WithCatalog(new Garment[]
     {
-        new("beanie", "Шапка с помпон", "hat", 21, default, default),
+        new("beanie", "Шапка с помпон", "hat", 21, C(220, 60, 60), C(255, 255, 255)) { Icon = "hat" },
         new("beret", "Барета на художник", "hat", 38, default, default),
         new("cap", "Каскет", "hat", 30, default, default),
         new("party", "Парти шапка", "hat", 30, default, default),
@@ -108,7 +117,11 @@ public static class Clothes
         new("hoodie", "Зелен суитшърт", "shirt", 45, C(110, 170, 90), C(110, 170, 90)) { LongSleeves = true },
         new("designer", "Лилава блуза на дизайнер", "shirt", 75, C(150, 100, 200), C(255, 209, 102), Pattern.Stripes) { LongSleeves = true },
         new("sweatshirt_gray", "Сив суитшърт", "shirt", 52, C(150, 150, 160), C(150, 150, 160)) { LongSleeves = true },
-        new("plaid_shirt", "Риза каре", "shirt", 52, C(70, 110, 180), C(230, 230, 240), Pattern.Checks) { LongSleeves = true },
+
+        // Ризи (дълъг ръкав, иконка с яка).
+        new("plaid_shirt", "Риза каре", "shirt", 52, C(70, 110, 180), C(230, 230, 240), Pattern.Checks) { LongSleeves = true, Collar = true },
+        new("shirt_white", "Бяла риза", "shirt", 38, C(245, 245, 245), C(245, 245, 245)) { LongSleeves = true, Collar = true },
+        new("shirt_denim", "Дънкова риза", "shirt", 45, C(90, 130, 190), C(90, 130, 190)) { LongSleeves = true, Collar = true },
 
         // Пуловери (пухкави, дълъг ръкав).
         new("dots", "Жълт пуловер на точки", "shirt", 60, C(250, 200, 80), C(240, 120, 60), Pattern.Dots) { LongSleeves = true, Fluffy = true },
@@ -148,8 +161,8 @@ public static class Clothes
         new("heart", "Очила сърчица", "glasses", 45, default, default),
         new("artist", "Очила на художник", "glasses", 60, default, default),
         new("gold", "Жълти очила", "glasses", 45, default, default),
-        new("scarf_red", "Червен шал", "neck", 30, default, default),
-        new("scarf_stripes", "Шал на райета", "neck", 38, default, default),
+        new("scarf_red", "Червен шал", "neck", 30, C(214, 74, 70), C(214, 74, 70)) { Icon = "scarf" },
+        new("scarf_stripes", "Шал на райета", "neck", 38, C(90, 140, 210), C(250, 250, 250), Pattern.Stripes) { Icon = "scarf" },
         new("bowtie", "Папийонка", "neck", 30, default, default),
         new("nut_necklace", "Колие с лешник", "neck", 68, default, default),
 
@@ -169,7 +182,7 @@ public static class Clothes
         new("pj_cloud_pants", "Пижама", "pants", 0, C(245, 240, 230), C(245, 240, 230)) { Hidden = true },
         new("pj_forest_top", "Пижама", "shirt", 0, C(100, 160, 90), C(60, 100, 55), Pattern.Checks) { Hidden = true, LongSleeves = true },
         new("pj_forest_pants", "Пижама", "pants", 0, C(70, 120, 65), C(70, 120, 65)) { Hidden = true },
-        new("nightcap", "Нощна шапка", "hat", 0, default, default) { Hidden = true },
+        new("nightcap", "Сънчо шапчица", "hat", 0, default, default) { Hidden = true },
 
         // Напитките в лапата (виж PetWindow.Drinking.cs).
         new("tea", "Чай", "cup", 0, default, default) { Hidden = true },
@@ -256,11 +269,20 @@ public static class Clothes
     /// <summary>Избраната пижама, ако е купена (иначе синята).</summary>
     public static PajamaSet CurrentPajama(SaveData save) => PajamaById(save.Pajama) is var p && Owns(save, p) ? p : PajamaSets[0];
 
-    /// <summary>Пижамата като дрехи (слот → дреха), които сменят облеклото вечер.</summary>
-    public static Dictionary<string, string> PajamaOutfit(PajamaSet p) => new()
+    /// <summary>Пижамата като дрехи (слот → дреха), които сменят облеклото вечер; със или без сънчо шапчицата.</summary>
+    public static Dictionary<string, string> PajamaOutfit(PajamaSet p, bool nightcap = true)
     {
-        ["shirt"] = p.Top, ["pants"] = p.Pants, ["hat"] = "nightcap", ["shoes"] = "slippers",
-    };
+        var outfit = new Dictionary<string, string> { ["shirt"] = p.Top, ["pants"] = p.Pants, ["shoes"] = "slippers" };
+        if (nightcap) outfit["hat"] = Nightcap;
+        return outfit;
+    }
+
+    /// <summary>Сънчо шапчицата: отделен предмет в раздела „Пижами“ (слага се или се маха за нощта).</summary>
+    public const string Nightcap = "nightcap";
+
+    /// <summary>Иконката на пижамата: сивата icons/pajama.png, оцветена като горнището.</summary>
+    public static Garment PajamaIcon(PajamaSet p) =>
+        (Find(p.Top) ?? All[0]) with { Id = p.Key, Name = p.Name, Icon = "pajama" };
 
     public static Garment? Find(string? id) => id == null ? null : All.FirstOrDefault(g => g.Id == id) ?? GuitarTool(id);
 
@@ -482,8 +504,11 @@ public sealed class Dresser
     private static BitmapSource? MakePreview(SpriteLibrary lib, Garment g)
     {
         var slot = g.Slot;
-        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.Id);
-        // Своя картинка за гардероба: assets/clothes/icons/<вид>.png, оцветена като дрехата.
+        // Своя цветна иконка: assets/clothes/icons/<слот>_<id>.png (hat_beret.png…).
+        if (lib.Clothes("icons/" + (slot.Sprite ?? slot.Id) + "_" + g.Id) is { } ownIcon) return ownIcon;
+        // Рисунките (шапка, очила, шал) без обща иконка – самата рисунка, която облича.
+        if (slot.Sprite != null && g.Icon == null) return lib.Clothes(slot.Sprite + "_" + g.Id);
+        // Обща сива иконка: assets/clothes/icons/<вид>.png, оцветена като дрехата.
         if (lib.Clothes("icons/" + g.Kind) is { } icon)
         {
             int iw = icon.PixelWidth, ih = icon.PixelHeight;
@@ -494,6 +519,7 @@ public sealed class Dresser
             iconCrop.Freeze();
             return iconCrop;
         }
+        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.Id);
         var own = Pick(lib.Layer("idle", slot.Layer + "_" + g.Id), 0);
         var mask = own ?? Pick(lib.Layer("idle", slot.Layer), 0);
         if (mask == null) return null;

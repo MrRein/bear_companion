@@ -25,11 +25,14 @@ public sealed record LooksState(ImmutableSortedDictionary<string, string> Outfit
     public static LooksState Default { get; } = new(ImmutableSortedDictionary<string, string>.Empty, ImmutableSortedDictionary<string, string>.Empty,
         "classic", true, "classic", "meadow");
 
+    /// <summary>Сънчо шапчицата с пижамата (отделен избор; старите записи – с шапчица).</summary>
+    public bool Nightcap { get; init; } = true;
+
     public string? Worn(string slot) => Outfit.TryGetValue(slot, out var id) ? id : null;
 
     public string? SkinOf(string item) => Skins.TryGetValue(item, out var id) ? id : null;
 
-    public bool Equals(LooksState? o) => o is not null && Pajama == o.Pajama && PajamasAtNight == o.PajamasAtNight && UiTheme == o.UiTheme
+    public bool Equals(LooksState? o) => o is not null && Pajama == o.Pajama && PajamasAtNight == o.PajamasAtNight && Nightcap == o.Nightcap && UiTheme == o.UiTheme
         && Background == o.Background && Outfit.SequenceEqual(o.Outfit) && Skins.SequenceEqual(o.Skins);
 
     public override int GetHashCode() => HashCode.Combine(Pajama, UiTheme, Background, Outfit.Count, Skins.Count);
@@ -45,7 +48,7 @@ public sealed record SetOutfit(IReadOnlyDictionary<string, string> Outfit) : IGa
 public sealed record UseSkin(string Item, string? SkinId) : IGameCommand;
 public sealed record SetSkins(IReadOnlyDictionary<string, string> Skins) : IGameCommand;
 /// <summary>Останалото по вида (null – без промяна).</summary>
-public sealed record SetLook(string? Pajama = null, bool? PajamasAtNight = null, string? UiTheme = null, string? Background = null) : IGameCommand;
+public sealed record SetLook(string? Pajama = null, bool? PajamasAtNight = null, string? UiTheme = null, string? Background = null, bool? Nightcap = null) : IGameCommand;
 
 // ── Сигнали ──
 public sealed record OutfitChanged(string? Slot) : ISignal;     // null – много слотове наведнъж
@@ -120,6 +123,7 @@ public sealed class WardrobeModule : GameModule
             {
                 Pajama = string.IsNullOrWhiteSpace(c.Pajama) ? s.Pajama : c.Pajama,
                 PajamasAtNight = c.PajamasAtNight ?? s.PajamasAtNight,
+                Nightcap = c.Nightcap ?? s.Nightcap,
                 UiTheme = string.IsNullOrWhiteSpace(c.UiTheme) ? s.UiTheme : c.UiTheme,
                 Background = string.IsNullOrWhiteSpace(c.Background) ? s.Background : c.Background,
             });

@@ -544,6 +544,16 @@ public sealed class SaveData
         set { if (_bus == null) LegacyPajamasAtNight = value; else _bus.Send(new Mecho.Core.SetLook(PajamasAtNight: value)); }
     }
 
+    /// <summary>Сънчо шапчицата с пижамата (отделен предмет в раздела „Пижами“).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Nightcap
+    {
+        get => _store == null ? _legacyNightcap : Looks.Nightcap;
+        set { if (_bus == null) _legacyNightcap = value; else _bus.Send(new Mecho.Core.SetLook(Nightcap: value)); }
+    }
+
+    private bool _legacyNightcap = true;
+
     /// <summary>Скинът на менюто (виж UiThemes).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string UiTheme

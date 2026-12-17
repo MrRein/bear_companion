@@ -113,7 +113,8 @@ public sealed partial class PetWindow
             night.Remove(Clothes.Glasses.Id);
             night.Remove(Clothes.Neck.Id);
             night.Remove(Clothes.Gloves.Id);
-            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save))) night[slot] = id;
+            night.Remove(Clothes.Hat.Id);   // в леглото – само сънчо шапчицата (ако е сложена)
+            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save), _save.Nightcap)) night[slot] = id;
             return WithCup(night);
         }
     }
@@ -155,6 +156,15 @@ public sealed partial class PetWindow
     }
 
     private readonly Dictionary<string, System.Windows.Media.Imaging.BitmapSource> _pajamaPreviews = new();
+
+    /// <summary>Сънчо шапчицата с пижамата: слага се или се маха.</summary>
+    public void SetNightcap(bool on)
+    {
+        if (_save.Nightcap == on) return;
+        _save.Nightcap = on;
+        Persist();
+        NotifyCare();
+    }
 
     public void SetPajamas(bool on)
     {

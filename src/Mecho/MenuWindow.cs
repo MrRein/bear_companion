@@ -3029,7 +3029,21 @@ public sealed class MenuWindow : Window
         }
         else if (owned) action = Button("Избери", () => _pet.UsePajama(p), primary: true);
         else action = BuyButton(p.Price, () => _pet.BuyPajama(p), out why, "cloth");
-        return MakeTile(_pet.PajamaPreview(p), p.Name, Description(shop ? "Пижама за вечерта." : ""), action, dim: false, why, owned && (used || !shop), 2, rarity: Loot.RarityOf("pajama:" + p.Id));
+        var art = _pet.GarmentPreview(Clothes.PajamaIcon(p));
+        int scale = Math.Clamp(80 / Math.Max(art.PixelWidth, art.PixelHeight), 3, 8);
+        return MakeTile(art, p.Name, Description(shop ? "Пижама за вечерта." : ""), action, dim: false, why, owned && (used || !shop), scale, rarity: Loot.RarityOf("pajama:" + p.Id));
+    }
+
+    /// <summary>Сънчо шапчицата в раздела „Пижами“: слага се или се маха (облича се с пижамата вечер).</summary>
+    private Border NightcapTile()
+    {
+        bool on = _pet.Save.Nightcap;
+        var action = on ? Button("Свали", () => { _pet.SetNightcap(false); BuildWardrobe(); })
+                        : Button("Сложи", () => { _pet.SetNightcap(true); BuildWardrobe(); }, primary: true);
+        var art = _pet.GarmentPreview(Clothes.Find(Clothes.Nightcap)!);
+        int scale = Math.Clamp(80 / Math.Max(art.PixelWidth, art.PixelHeight), 3, 8);
+        var details = new TextBlock { Text = on ? "С пижамата" : "", Foreground = Muted, TextAlignment = TextAlignment.Center };
+        return MakeTile(art, "Сънчо шапчица", details, action, dim: false, null, owned: on, artScale: scale);
     }
 
     /// <summary>Скин за мебел или уред: в магазина се купува, в гардероба се слага.</summary>
@@ -3278,7 +3292,7 @@ public sealed class MenuWindow : Window
         var clothes = Clothes.Shelves
             .Where(slot => Clothes.All.Any(g => g.SlotId == slot.Id && !g.Hidden && Clothes.Owns(s, g)))
             .Select(slot => (Id: slot.Id, Name: slot.Name, Icon: slot.Icon)).ToList();
-        if (Clothes.PajamaSets.Count(p => Clothes.Owns(s, p)) > 1) clothes.Add(("pajamas", "Пижами", "pajama"));
+        clothes.Add(("pajamas", "Пижами", "pajama"));   // синята е безплатна, а сънчо шапчицата се слага/маха оттук
         var home = SkinItems(s).Select(id => (Id: id, Name: ((Kitchen.Find(id)?.Icon ?? "") + " " + (Kitchen.Find(id)?.Name ?? id)).Trim(), Icon: "")).ToList();
         var other = new List<(string Id, string Name, string Icon)>();
         if (Backdrops.All.Count(b => Backdrops.Owns(s, b)) > 1) other.Add(("wallpapers", "Тапети", "picture"));
@@ -3380,6 +3394,7 @@ public sealed class MenuWindow : Window
         if (id == "pajamas")
         {
             foreach (var p in Clothes.PajamaSets.Where(p => Clothes.Owns(s, p))) grid.Children.Add(PajamaTile(p, shop: false));
+            grid.Children.Add(NightcapTile());
             return "Нови пижами има в офертата на деня.";
         }
         if (Furniture.ByItem.ContainsKey(id))

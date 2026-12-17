@@ -1100,10 +1100,13 @@ public sealed partial class PetWindow
             if (Clothes.Find("tee_navy") == null) throw new Exception("clothes.json не се зареди");
             if (_lib.Layer("eat", "front") == null) throw new Exception("няма слой front за eat");
             if (_lib.Layer("idle", "sleeves") == null) throw new Exception("няма слой sleeves (ръкави)");
-            foreach (var kind in new[] { "tee", "blouse", "sweater", "gloves", "shoes", "pants" })
+            foreach (var kind in new[] { "tee", "blouse", "sweater", "shirt", "gloves", "shoes", "pants", "hat", "scarf", "pajama" })
                 if (_lib.Clothes("icons/" + kind) == null) throw new Exception("няма картинка за гардероба: " + kind);
-            foreach (var g in Clothes.All.Where(g => g.Slot.Sprite == null && !g.Hidden))
+            foreach (var g in Clothes.All.Where(g => !g.Hidden))
                 if (_dresser.Preview(_lib, g) == null) throw new Exception("няма картинка за " + g.Id);
+            foreach (var p in Clothes.PajamaSets)
+                if (_dresser.Preview(_lib, Clothes.PajamaIcon(p)) == null) throw new Exception("няма иконка за пижама " + p.Id);
+            if (Clothes.Find("plaid_shirt")?.Kind != "shirt" || Clothes.Find("beanie")?.Kind != "hat") throw new Exception("ризата/шапката не са с общата иконка");
             foreach (var shirt in new[] { "tee_white", "sweater_red" })
             {
                 _save.Outfit["shirt"] = shirt;
@@ -2940,8 +2943,14 @@ public sealed partial class PetWindow
         {
             CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
             var outfit = EffectiveOutfit;
-            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save)))
+            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save), _save.Nightcap))
                 if (!outfit.TryGetValue(slot, out var worn) || worn != id) throw new Exception("в пижамен ден не е по пижама");
+            bool cap = _save.Nightcap;
+            SetNightcap(false);
+            if (EffectiveOutfit.ContainsKey(Clothes.Hat.Id)) throw new Exception("без сънчо шапчицата пак е с шапка");
+            SetNightcap(true);
+            if (!EffectiveOutfit.TryGetValue(Clothes.Hat.Id, out var nc) || nc != Clothes.Nightcap) throw new Exception("сънчо шапчицата не се слага");
+            SetNightcap(cap);
             if (!ActiveEventNames().Contains("Пижамен ден")) throw new Exception("менюто не казва, че е пижамен ден");
             CoreEngine.Bus.Send(new Mecho.Core.EndGameEvent(Mecho.Core.GameEvents.PajamaDay, "тест"));
             if (PajamaDay) throw new Exception("пижамният ден не свърши");
