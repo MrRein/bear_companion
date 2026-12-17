@@ -244,7 +244,7 @@ public static class PixelBar
         level = Math.Clamp(level, 1, 10);
         string key = $"bar|{filled}|{cells}|{level}|{warn}";
         if (Cache.TryGetValue(key, out var hit)) return hit;
-        if (BarArt() is { } art) return Cache[key] = FromArt(art, filled, cells, Levels[level - 1], warn);
+        if (BarArt() is { } art) return Cache[key] = FromArt(art, filled, cells);
         // Рамката: 1 (контур) + 1 (дърво) + звената (по 5: 4 вътре + обща черта) + 1 черта + 1 дърво + 1 контур.
         int iw = 3 + cells * 5 + 1 + 1, ih = 12;          // вътрешната част (без червената рамка)
         int w = iw + 2, h = ih + 2;                        // +1 отвсякъде за червената рамка
@@ -313,17 +313,16 @@ public static class PixelBar
     }
 
     // ── Лентата от картинка: assets/ui/menu/default/bar.png ──
-    // Две звена едно до друго: отляво празното, отдясно пълното (еднакво широки). Първата колона
-    // на звеното е чертата вляво от него; последната черта на лентата е първата колона на празното.
-    // В пълното звено сивите пиксели се оцветяват по нивото: светлите (≥ 220) – светлия тон,
-    // средните (≥ 150) – основния, по-тъмните – тъмния; другите цветове (контурът) остават.
+    // Лист с готови ленти една под друга (разделени с прозрачни редове): най-горе – пълната,
+    // най-долу – празната. Колкото ленти има в листа, толкова стъпки (11 – от 10 до 0 звена).
+    // Цветовете са от самата рисунка (зелено → червено), нищо не се оцветява.
 
-    private static (Color?[,] Px, int W, int H)? _barArt;
+    private static BitmapSource[]? _barFrames;
     private static bool _barTried;
 
-    private static (Color?[,] Px, int W, int H)? BarArt()
+    private static BitmapSource[]? BarArt()
     {
-        if (_barTried) return _barArt;
+        if (_barTried) return _barFrames;
         _barTried = true;
         try
         {
@@ -332,57 +331,35 @@ public static class PixelBar
             var dec = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             var f = new FormatConvertedBitmap(dec.Frames[0], PixelFormats.Bgra32, null, 0);
             int w = f.PixelWidth, h = f.PixelHeight;
-            if (w < 4 || w % 2 != 0) return null;
             var b = new byte[w * h * 4];
             f.CopyPixels(b, w * 4, 0);
-            var px = new Color?[w, h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    int o = (y * w + x) * 4;
-                    if (b[o + 3] > 0) px[x, y] = Color.FromArgb(b[o + 3], b[o + 2], b[o + 1], b[o]);
-                }
-            _barArt = (px, w, h);
+            bool Empty(int y) { for (int x = 0; x < w; x++) if (b[(y * w + x) * 4 + 3] > 0) return false; return true; }
+            var frames = new List<BitmapSource>();
+            for (int y = 0; y < h;)
+            {
+                if (Empty(y)) { y++; continue; }
+                int y0 = y;
+                while (y < h && !Empty(y)) y++;
+                var crop = new CroppedBitmap(f, new System.Windows.Int32Rect(0, y0, w, y - y0));
+                crop.Freeze();
+                frames.Add(crop);
+            }
+            if (frames.Count >= 2) _barFrames = frames.ToArray();
         }
         catch (Exception)
         {
-            _barArt = null;
+            _barFrames = null;
         }
-        return _barArt;
+        return _barFrames;
     }
 
-    private static BitmapSource FromArt((Color?[,] Px, int W, int H) art, int filled, int cells, (Color Base, Color Light, Color Dark) lv, bool warn)
+    /// <summary>Лентата от листа: filled от cells звена → най-близката стъпка в листа.</summary>
+    private static BitmapSource FromArt(BitmapSource[] frames, int filled, int cells)
     {
-        int cw = art.W / 2;
-        int iw = cells * cw + 1, ih = art.H;
-        int w = iw + 2, h = ih + 2;                        // +1 отвсякъде за червената рамка (мястото е винаги)
-        var px = new Color?[w, h];
-        Color? Tint(Color? c)
-        {
-            if (c is not { } k || k.R != k.G || k.G != k.B || k.R < 40) return c;
-            return k.R >= 220 ? lv.Light : k.R >= 150 ? lv.Base : lv.Dark;
-        }
-        for (int i = 0; i < cells; i++)
-        {
-            bool full = i < filled;
-            for (int x = 0; x < cw; x++)
-                for (int y = 0; y < ih; y++)
-                {
-                    var c = art.Px[x + (full ? cw : 0), y];
-                    px[1 + i * cw + x, 1 + y] = full && x > 0 ? Tint(c) : c;
-                }
-        }
-        for (int y = 0; y < ih; y++) px[1 + cells * cw, 1 + y] = art.Px[0, y];
-        if (warn)
-        {
-            var edge = new List<(int, int)>();
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                    if (px[x, y] == null && ((x > 0 && px[x - 1, y] != null) || (x < w - 1 && px[x + 1, y] != null) || (y > 0 && px[x, y - 1] != null) || (y < h - 1 && px[x, y + 1] != null)))
-                        edge.Add((x, y));
-            foreach (var (x, y) in edge) px[x, y] = Warn;
-        }
-        return Bitmap(px, w, h);
+        int steps = frames.Length - 1;
+        int i = (int)Math.Round((double)filled / cells * steps);
+        if (filled > 0 && i == 0) i = 1;   // нещичко има – поне едно звено
+        return frames[steps - Math.Clamp(i, 0, steps)];
     }
 
     private static BitmapSource Bitmap(Color?[,] px, int w, int h)

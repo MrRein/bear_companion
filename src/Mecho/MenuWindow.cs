@@ -942,10 +942,10 @@ public sealed class MenuWindow : Window
         stats.Children.Add(_mood);
         // Времето навън: пикселна иконка (слънце, облак, дъжд…) и градусите; думите – при посочване.
         _weather = new TextBlock { FontSize = Ui.Body, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-        _weatherRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, -4 * U, 0, 8 * U), Background = Brushes.Transparent };
+        // Времето е горе вдясно (над „← Мечо“), лентите – до портрета.
+        _weatherRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Background = Brushes.Transparent };
         _weatherRow.Children.Add(_weatherIcon);
         _weatherRow.Children.Add(_weather);
-        stats.Children.Add(_weatherRow);
         _fullRow = (FrameworkElement)Bar("food", "Ситост", out _fullBar, out _fullText);
         _energyRow = (FrameworkElement)Bar("energy", "Енергия", out _energyBar, out _energyText);
         foreach (var row in new[] { _fullRow, _energyRow })
@@ -958,10 +958,13 @@ public sealed class MenuWindow : Window
 
         _heroBack = Chip("", () => ShowPage(PageBear));
         _heroBack.Child = new TextBlock { Text = "← Мечо", FontWeight = FontWeights.Bold };
-        _heroBack.VerticalAlignment = VerticalAlignment.Top;
         _heroBack.ToolTip = Tip("Обратно към Мечо");
-        Grid.SetColumn(_heroBack, 2);
-        top.Children.Add(_heroBack);
+        _heroBack.Margin = new Thickness(0, 6 * U, 0, 0);
+        var corner = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8 * U, 0, 0, 0) };
+        corner.Children.Add(_weatherRow);
+        corner.Children.Add(_heroBack);
+        Grid.SetColumn(corner, 2);
+        top.Children.Add(corner);
 
         return new Border
         {
@@ -2293,7 +2296,7 @@ public sealed class MenuWindow : Window
         ic.ToolTip = Tip(label);
         grid.Children.Add(ic);
 
-        // Лентата – пикселна картинка (PixelBar.Bar, дизайнът на Тут): дървена рамка, едноцветни звена.
+        // Лентата – пикселна картинка (PixelBar.Bar: листът bar.png с готовите ленти).
         var track = BarImage(PixelBar.Bar(0, Segments, 1, warn: false));
         track.VerticalAlignment = VerticalAlignment.Center;
         segments = track;
