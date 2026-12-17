@@ -2606,6 +2606,7 @@ public sealed class WorkView : Border
     /// <summary>Кръг (поничка) от части – цвят и колко.</summary>
     private static FrameworkElement Donut(List<(Color Color, double Value)> parts)
     {
+        if (UiSkin.Picture("donut") is { } art) return DonutArt(art, parts);
         double size = 120 * U, thick = 22 * U, r = (size - thick) / 2;
         var canvas = new Canvas { Width = size, Height = size };
         double total = parts.Sum(x => x.Value);
@@ -2641,6 +2642,51 @@ public sealed class WorkView : Border
         }
         return canvas;
     }
+    /// <summary>
+    /// Кръговата диаграма от рисунката donut.png: бялото – в цвета на частта под този ъгъл
+    /// (по часовниковата стрелка от 12 часа), сивото – същият цвят, по-тъмен колкото сивото;
+    /// другите цветове остават, прозрачното – нищо. Без време – цветът на празното.
+    /// </summary>
+    private static FrameworkElement DonutArt(System.Windows.Media.Imaging.BitmapSource art, List<(Color Color, double Value)> parts)
+    {
+        var conv = new System.Windows.Media.Imaging.FormatConvertedBitmap(art, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight, stride = w * 4;
+        var px = new byte[h * stride];
+        conv.CopyPixels(px, stride, 0);
+        double total = parts.Sum(x => Math.Max(0, x.Value));
+        var empty = ((SolidColorBrush)Empty).Color;
+        Color At(double x, double y)
+        {
+            if (total <= 0) return empty;
+            double deg = (Math.Atan2(x - w / 2.0, -(y - h / 2.0)) * 180 / Math.PI + 360) % 360;   // 0 – горе, по часовника
+            double acc = 0;
+            foreach (var (c, v) in parts)
+            {
+                acc += Math.Max(0, v) / total * 360;
+                if (deg < acc) return c;
+            }
+            return parts[^1].Color;
+        }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int o = y * stride + x * 4;
+                byte bl = px[o], g = px[o + 1], r = px[o + 2];
+                if (px[o + 3] == 0 || r != g || g != bl || r < 100) continue;   // контурът и цветните – както са
+                var c = At(x + 0.5, y + 0.5);
+                double k = r / 255.0;
+                px[o + 2] = (byte)Math.Round(c.R * k);
+                px[o + 1] = (byte)Math.Round(c.G * k);
+                px[o] = (byte)Math.Round(c.B * k);
+            }
+        var bmp = System.Windows.Media.Imaging.BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
+        bmp.Freeze();
+        double scale = Math.Max(1, Math.Round(120 * U / (w * P))) * P;
+        var img = new Image { Source = bmp, Width = w * scale, Height = h * scale, Stretch = Stretch.Fill, SnapsToDevicePixels = true };
+        RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+        return img;
+    }
+
     private bool _reviewDirty, _reviewFocusGoal;
 
     private void CommitReview()

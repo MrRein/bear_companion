@@ -1217,14 +1217,17 @@ public sealed class MenuWindow : Window
         _cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _nowCard = BookPage("Дневник", BuildNowCard());
         _todayCard = BookPage("Проекти на Мечока", BuildDiaryCard());
-        _spine = new Border { Width = 4, Background = new LinearGradientBrush(Color.FromRgb(90, 55, 30), Color.FromRgb(150, 100, 60), 0) };
+        // Гръбчето: book_spine.png, повторено надолу (ако я няма – преливка).
+        _spine = UiSkin.Line("book_spine") is { } spine
+            ? new Border { Width = (UiSkin.Picture("book_spine")?.PixelWidth ?? 3) * P, Background = spine }
+            : new Border { Width = 4, Background = new LinearGradientBrush(Color.FromRgb(90, 55, 30), Color.FromRgb(150, 100, 60), 0) };
         Grid.SetColumn(_spine, 1);
         _cards.Children.Add(_nowCard);
         _cards.Children.Add(_spine);
         _cards.Children.Add(_todayCard);
         p.Children.Add(new Border
         {
-            // Корицата: тъмна кожа с ръб; страниците отгоре.
+            // Корицата: book_cover.png (рисувана); страниците отгоре.
             Background = new SolidColorBrush(Color.FromRgb(122, 74, 42)),
             BorderBrush = Ink,
             BorderThickness = Flat,
@@ -1232,7 +1235,7 @@ public sealed class MenuWindow : Window
             Padding = new Thickness(5 * U, 5 * U, 5 * U, 7 * U),
             Margin = new Thickness(0, 0, 8 * U, 10 * U),
             Child = _cards,
-        });
+        }.Skinned("book_cover"));
 
         // Всичко, което може да прави – еднакви плочки в мрежа.
         p.Children.Add(new TextBlock { Text = "Заедно", Foreground = Muted, FontWeight = FontWeights.Bold, Margin = new Thickness(2 * U, 4 * U, 0, 4 * U) });
@@ -1445,7 +1448,7 @@ public sealed class MenuWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             ToolTip = Tip("Спри"),
             Child = new Border { Width = 8 * U + 2, Height = 8 * U + 2, Background = Cream, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        };
+        }.Skinned("red");
         b.MouseEnter += (_, _) => b.Opacity = 0.85;
         b.MouseLeave += (_, _) => b.Opacity = 1;
         b.MouseLeftButtonUp += (_, e) => { e.Handled = true; click(); };
@@ -1478,7 +1481,18 @@ public sealed class MenuWindow : Window
             Effect = HardShadow(),
             Child = inner,
         };
-        var tail = new System.Windows.Shapes.Path
+        // Опашчицата: bubble_tail.png – дясната ѝ колона ляга върху контура на балончето.
+        FrameworkElement tail;
+        if (UiSkin.Picture("bubble_tail") is { } tailArt)
+        {
+            var img = new Image { Source = tailArt, Width = tailArt.PixelWidth * P, Height = tailArt.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+            img.HorizontalAlignment = HorizontalAlignment.Left;
+            img.VerticalAlignment = VerticalAlignment.Top;
+            img.Margin = new Thickness(7 * U - (tailArt.PixelWidth - 1) * P, 8 * U, 0, 0);
+            tail = img;
+        }
+        else tail = new System.Windows.Shapes.Path
         {
             Data = Geometry.Parse("M8,0 L0,5 L8,10 Z"),
             Fill = Cream,
@@ -1497,8 +1511,8 @@ public sealed class MenuWindow : Window
     /// <summary>Твоят отговор на въпроса му – медено балонче вдясно.</summary>
     private static FrameworkElement AnswerBubble(string text) => new Border
     {
-        Background = HoneySoft,
-        BorderBrush = WoodDark,
+        Background = Cream,      // медната рамка (honey)
+        BorderBrush = Honey,
         BorderThickness = new Thickness(Math.Max(2, P)),
         CornerRadius = new CornerRadius(9),
         Padding = new Thickness(10 * U, 4 * U, 10 * U, 5 * U),
@@ -1779,9 +1793,7 @@ public sealed class MenuWindow : Window
                 var bubble = ChatBubble(said[^1].Text + (said[^1].Answer is { Length: > 0 } a0 ? "\n→ " + a0 : ""), Ago(said[^1].At), maxLines: 2);
                 bubble.Cursor = System.Windows.Input.Cursors.Hand;
                 bubble.ToolTip = Tip(said.Count > 1 ? $"Цъкни – още {said.Count - 1}" : "Цъкни");
-                var (box, tail) = ((Border)((Grid)bubble).Children[0], (System.Windows.Shapes.Path)((Grid)bubble).Children[1]);
-                bubble.MouseEnter += (_, _) => { box.Background = HoneySoft; tail.Fill = HoneySoft; };
-                bubble.MouseLeave += (_, _) => { box.Background = Cream; tail.Fill = Cream; };
+                var box = (Border)((Grid)bubble).Children[0];   // рисувано балонче (ink): посочването – само ръчичката
                 bubble.MouseLeftButtonUp += (_, _) => ShowSaidPopup(box);
                 row.Children.Add(bubble);
                 _saidBox.Children.Add(row);
@@ -3436,7 +3448,7 @@ public sealed class MenuWindow : Window
     /// Знакът „има нещо за теб“ на бутон – еднакъв навсякъде: червено квадратче с „!“ в горния
     /// десен ъгъл (бутонът е и меден). why – какво чака (при посочване).
     /// </summary>
-    internal static Border AlertBadge(string? why = null) => new()
+    internal static Border AlertBadge(string? why = null) => new Border
     {
         Background = Bad,
         BorderBrush = Ink,
@@ -3448,7 +3460,7 @@ public sealed class MenuWindow : Window
         IsHitTestVisible = why != null,
         ToolTip = why != null ? Tip(why) : null,
         Child = new TextBlock { Text = "!", Foreground = Cream, FontWeight = FontWeights.Bold },
-    };
+    }.Skinned("red");
 
     /// <summary>Бутон със знака „!“ в ъгъла (ако need): връща контейнера за слагане в изгледа.</summary>
     internal static FrameworkElement WithAlert(FrameworkElement button, bool need, string? why = null)

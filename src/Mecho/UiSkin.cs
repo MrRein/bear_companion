@@ -154,7 +154,7 @@ public static class UiSkin
         string? sprite = Get(b);
         if (sprite == null) return;
         string? state = GetState(b);
-        string? name = Resolve(state == null ? sprite : sprite + "_" + state);
+        string? name = Resolve(state == null ? sprite : sprite + "_" + state);   // може да стане рисувана рамка (FrameFor)
         if (name == null || Image(name) is not { } img) return;
         Used.Add(name);
         // Сивите шаблони: черното – цветът на контура, бялото – на фона.
@@ -162,11 +162,22 @@ public static class UiSkin
         if (Autos.TryGetValue(b, out var a) && a.On)
         {
             Color line = ColorOf(a.Line), fill = ColorOf(a.Fill);
-            // Малките (квадратчето за отметка) и незаоблените в кода – с прави ъгли.
-            bool square = MaxRadius(a.Radius) == 0 || Math.Min(b.ActualWidth, b.ActualHeight) < 8 * Ui.P;
-            if (square) img = Squared(name, img);
-            img = Tinted(name + (square ? "#sq" : ""), img, line, fill);
-            key = $"{name}|{square}|{line}|{fill}";
+            bool tiny = Math.Min(b.ActualWidth, b.ActualHeight) < 8 * Ui.P;
+            // Рисуваните рамки (wood, ink, honey…) – по контура и фона; иначе – оцветеният шаблон.
+            if (!tiny && name is "box" or "box_left" && FrameFor(line, fill) is { } frame && Image(frame) is { } framed)
+            {
+                name = key = frame;
+                img = framed;
+                Used.Add(frame);
+            }
+            else
+            {
+                // Малките (квадратчето за отметка) и незаоблените в кода – с прави ъгли.
+                bool square = MaxRadius(a.Radius) == 0 || tiny;
+                if (square) img = Squared(name, img);
+                img = Tinted(name + (square ? "#sq" : ""), img, line, fill);
+                key = $"{name}|{square}|{line}|{fill}";
+            }
         }
         var def = Defs[name];
         double p = Ui.P;
@@ -191,6 +202,30 @@ public static class UiSkin
     }
 
     private static Color ColorOf(Brush? brush) => brush is SolidColorBrush c ? c.Color : Colors.Transparent;
+
+    /// <summary>Картинка от менюто (опашката на балончето, кръговата диаграма…), в цветовете на скина.</summary>
+    public static BitmapSource? Picture(string name) => Image(name);
+
+    /// <summary>
+    /// Коя рисувана рамка отговаря на кутия от кода (по цветовете на сложения скин):
+    ///   дърво + светла хартия → wood, + тъмна хартия → wood_dark, + прозрачно → wood_clear;
+    ///   мастило + хартия → ink, + мед → ink_honey; мед + крем → honey.
+    /// Посочването (Hover) – медната рамка. Другите цветове остават с оцветения шаблон.
+    /// </summary>
+    internal static string? FrameFor(Color line, Color fill)
+    {
+        var t = _theme;
+        static bool Is(Color a, params Color[] any) => any.Any(c => c.R == a.R && c.G == a.G && c.B == a.B);
+        bool clear = fill.A == 0, light = !clear && Is(fill, t.Paper, t.Cream, t.Tile);
+        if (line.A == 0) return null;
+        if (Is(line, t.WoodDark, t.Wood, t.WoodLight))
+            return clear ? "wood_clear" : light ? "wood" : Is(fill, t.PaperDark, t.TileArt) ? "wood_dark" : Is(fill, t.Hover) ? "honey" : null;
+        if (Is(line, t.Ink))
+            return clear ? null : Is(fill, t.Honey, t.Hover) ? "ink_honey" : light || Is(fill, t.PaperDark, t.TileArt) ? "ink" : null;
+        if (Is(line, t.Honey))
+            return light || Is(fill, t.Hover) ? "honey" : null;
+        return null;
+    }
 
     // ── Кутиите, нарисувани от кода ──
     // Всяка рамка с плътен контур и фон става сив шаблон (box.png, box_left.png, stripe.png, fill.png),
