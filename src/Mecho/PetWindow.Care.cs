@@ -929,7 +929,7 @@ public sealed partial class PetWindow
     private void UpdateTimerTag()
     {
         var parts = new System.Collections.Generic.List<string>();
-        if (_save.PomodoroPhase != PomodoroPhase.Off) parts.Add($"{(InFocus ? "🍯" : "☕")} {Clock(PomodoroLeft)}");
+        if (_save.PomodoroPhase != PomodoroPhase.Off) parts.Add($"{(InFocus ? "⏲" : "☕")} {Clock(PomodoroLeft)}");   // ⏲ – оранжевият часовник на фокуса
         if (TimerRunning) parts.Add($"⏰ {Clock(TimerLeft)}");
         UpdateTimerBadge(parts);
         // Работим по задача: името ѝ (кратко) до часовника.

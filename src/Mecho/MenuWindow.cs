@@ -970,7 +970,7 @@ public sealed class MenuWindow : Window
             Padding = new Thickness(0, 0, 0, 10 * U),
             // Плътна черта: тук се отрязва страницата, когато се превърта.
             BorderBrush = WoodDark,
-            BorderThickness = new Thickness(0, 0, 0, P),
+            BorderThickness = new Thickness(0, 0, 0, 2 * P),
         };
     }
 
@@ -1671,7 +1671,7 @@ public sealed class MenuWindow : Window
                 _timerClock.FontSize = Ui.Title;
                 DockPanel.SetDock(clockBox, Dock.Right);
                 panel.Children.Add(clockBox);
-                var ic = Icon(timerKind == "timer" ? (rest ? "relax" : _pet.WorkTimer ? "hourglass" : "clock") : rest ? "tea" : "mechodoro", 2);
+                var ic = Icon(timerKind == "timer" ? (rest ? "relax" : "clock") : rest ? "tea" : "focus_mechodoro", 2);
                 ic.Margin = new Thickness(0, 0, 8 * U, 0);
                 ic.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(ic, Dock.Left);

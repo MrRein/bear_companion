@@ -365,7 +365,7 @@ public static class Ui
     /// <summary>Кое емоджи (или знак) с коя пикселна иконка се показва.</summary>
     private static readonly Dictionary<string, string> EmojiIcons = new()
     {
-        ["🌰"] = "nut", ["⏰"] = "clock", ["🍯"] = "honey", ["☕"] = "tea", ["⚡"] = "energy",
+        ["🌰"] = "nut", ["⏰"] = "clock", ["⏲"] = "focus_mechodoro", ["🍯"] = "honey", ["☕"] = "tea", ["⚡"] = "energy",
         ["■"] = "stop", ["▶"] = "play", ["▲"] = "arrow_up", ["▼"] = "arrow_down",
         // Стрелките в изреченията („Десен бутон → „Обнови““).
         ["📍"] = "unpin", ["➕"] = "plus", ["→"] = "arrow_right", ["↑"] = "arrow_up", ["↓"] = "arrow_down", ["✓"] = "check", ["✔"] = "check", ["✕"] = "close", ["✗"] = "close",

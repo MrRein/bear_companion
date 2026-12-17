@@ -193,12 +193,12 @@ public sealed partial class PetWindow
 
     /// <summary>
     /// Наградата за проекти – жълъдче, което пада от финалното сандъче и сменя предишното.
-    /// 8 материала × 4 стъпки (I, II, III, ★): всеки завършен проект – една стъпка; Рубин е
-    /// по-бавен и Рубин ★ е на 36-ия проект (assets/ui/title_&lt;материал&gt;_&lt;1–4&gt;.png).
+    /// 9 материала × 4 стъпки (I, II, III, ★): всеки завършен проект – една стъпка; първо е дървото,
+    /// Рубин е по-бавен и Рубин ★ е на 40-ия проект (assets/ui/title_&lt;материал&gt;_&lt;1–4&gt;.png).
     /// </summary>
     public static readonly (string Mat, string Name)[] RankMaterials =
     {
-        ("stone", "Каменно"), ("bronze", "Бронзово"), ("silver", "Сребърно"), ("gold", "Златно"),
+        ("wood", "Дървено"), ("stone", "Каменно"), ("bronze", "Бронзово"), ("silver", "Сребърно"), ("gold", "Златно"),
         ("emerald", "Емералдово"), ("diamond", "Диамантено"), ("amethyst", "Аметистово"), ("ruby", "Рубинено"),
     };
 
@@ -236,12 +236,13 @@ public sealed partial class PetWindow
         RankTiers.Any(t => t.Id == id) ? id : id switch
         {
             "stone" => "stone_1", "bronze" => "bronze_1", "silver" => "silver_1", "gold" => "gold_1",
-            "emerald" => "emerald_1", "diamond" => "diamond_1", "mythril" => "amethyst_1", _ => "stone_1",
+            "emerald" => "emerald_1", "diamond" => "diamond_1", "mythril" => "amethyst_1", _ => "wood_1",
         };
 
     /// <summary>Цветът на нивото (светлият тон за плочката, тъмният за рамката) – взети от жълъдчето.</summary>
     public static (System.Windows.Media.Color Light, System.Windows.Media.Color Dark) RankColors(string id) => RankNormalize(id).Split('_')[0] switch
     {
+        "wood" => (Rgb(239, 163, 100), Rgb(144, 67, 86)),
         "stone" => (Rgb(176, 156, 128), Rgb(79, 66, 50)),
         "bronze" => (Rgb(240, 150, 100), Rgb(96, 36, 23)),
         "silver" => (Rgb(160, 192, 214), Rgb(50, 69, 76)),

@@ -162,11 +162,11 @@ public static class SelfTest
             if (pet.ProjectTier(5) != 'X' || pet.ProjectTier(0) != 'N') throw new Exception("сандъчетата на зинчето: " + s.ProjectTiers);
             if (!pet.ProjectRewardPlan(0).Contains("up:" + Kitchen.Desk) || !pet.ProjectRewardPlan(1).Contains("up:" + Kitchen.Easel)
                 || !pet.ProjectRewardPlan(5).Contains("up:" + Kitchen.Wardrobe)) throw new Exception("наградите на зинчето");
-            if (!pet.ProjectRewardPlan(5).Contains("rank:stone_1")) throw new Exception("във финалното сандъче няма награда за проект (каменно жълъдче I)");
-            if (PetWindow.RankFor(1) != "stone_1" || PetWindow.RankFor(4) != "stone_4" || PetWindow.RankFor(5) != "bronze_1" || PetWindow.RankFor(28) != "amethyst_4"
-                || PetWindow.RankFor(30) != "ruby_1" || PetWindow.RankFor(35) != "ruby_3" || PetWindow.RankFor(36) != "ruby_4" || PetWindow.RankFor(80) != "ruby_4")
+            if (!pet.ProjectRewardPlan(5).Contains("rank:wood_1")) throw new Exception("във финалното сандъче няма награда за проект (дървено жълъдче I)");
+            if (PetWindow.RankFor(1) != "wood_1" || PetWindow.RankFor(4) != "wood_4" || PetWindow.RankFor(5) != "stone_1" || PetWindow.RankFor(9) != "bronze_1" || PetWindow.RankFor(32) != "amethyst_4"
+                || PetWindow.RankFor(34) != "ruby_1" || PetWindow.RankFor(39) != "ruby_3" || PetWindow.RankFor(40) != "ruby_4" || PetWindow.RankFor(80) != "ruby_4")
                 throw new Exception("наградите за проекти по брой");
-            if (PetWindow.RankTiers.Length != 32 || PetWindow.RankName("gold_2") != "Златно жълъдче II" || PetWindow.RankNormalize("mythril") != "amethyst_1")
+            if (PetWindow.RankTiers.Length != 36 || PetWindow.RankName("gold_2") != "Златно жълъдче II" || PetWindow.RankNormalize("mythril") != "amethyst_1")
                 throw new Exception("жълъдчетата: имена/стари значки");
             foreach (var (tid, _) in PetWindow.RankTiers)
                 if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "assets", "ui", PetWindow.RankIcon(tid) + ".png"))) throw new Exception("липсва картинка " + tid);
