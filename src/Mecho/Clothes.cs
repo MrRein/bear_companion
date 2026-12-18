@@ -99,9 +99,9 @@ public static class Clothes
     public static readonly Garment[] All = WithCatalog(new Garment[]
     {
         new("beanie", "Шапка с помпон", "hat", 21, C(232, 59, 59), C(255, 255, 255)) { Icon = "hat" },
-        new("beret", "Барета на художник", "hat", 38, default, default),
-        new("cap", "Каскет", "hat", 30, default, default),
-        new("party", "Парти шапка", "hat", 30, default, default),
+        // Сивите рисунки (hat_<id>.png и иконката) се оцветяват с цветовете на дрехата.
+        new("formal", "Официална шапка", "hat", 45, C(62, 53, 70), C(62, 53, 70)),
+        new("wizard", "Магьосническа шапка", "hat", 60, C(144, 94, 169), C(144, 94, 169)),
         new("chef", "Готварска шапка", "hat", 52, default, default),
         new("crown", "Корона на дизайнера", "hat", 158, default, default),
 
@@ -162,7 +162,6 @@ public static class Clothes
         new("artist", "Очила на художник", "glasses", 60, default, default),
         new("gold", "Жълти очила", "glasses", 45, default, default),
         new("scarf_red", "Червен шал", "neck", 30, C(179, 56, 49), C(179, 56, 49)) { Icon = "scarf" },
-        new("scarf_stripes", "Шал на райета", "neck", 38, C(77, 155, 230), C(255, 255, 255), Pattern.Stripes) { Icon = "scarf" },
         new("bowtie", "Папийонка", "neck", 30, default, default),
         new("nut_necklace", "Колие с лешник", "neck", 68, default, default),
 
@@ -182,7 +181,7 @@ public static class Clothes
         new("pj_cloud_pants", "Пижама", "pants", 0, C(255, 244, 230), C(255, 244, 230)) { Hidden = true },
         new("pj_forest_top", "Пижама", "shirt", 0, C(35, 144, 99), C(84, 126, 100), Pattern.Checks) { Hidden = true, LongSleeves = true },
         new("pj_forest_pants", "Пижама", "pants", 0, C(35, 144, 99), C(35, 144, 99)) { Hidden = true },
-        new("nightcap", "Сънчо шапчица", "hat", 0, default, default) { Hidden = true },
+        new("nightcap", "Сънчо шапчица", "hat", 0, C(77, 101, 180), C(77, 101, 180)) { Hidden = true },   // на мечето – в цвета на пижамата
 
         // Предметите в лапата (виж PetWindow.Drinking.cs).
         new("paintbrush_red", "Червена четка", "tool", 0, default, default) { Hidden = true },
@@ -500,10 +499,11 @@ public sealed class Dresser
     private static BitmapSource? MakePreview(SpriteLibrary lib, Garment g)
     {
         var slot = g.Slot;
-        // Своя цветна иконка: assets/clothes/icons/<слот>_<id>.png (hat_beret.png…).
-        if (lib.Clothes("icons/" + (slot.Sprite ?? slot.Id) + "_" + g.Id) is { } ownIcon) return ownIcon;
+        // Своя цветна иконка: assets/clothes/icons/<слот>_<id>.png (hat_crown.png…).
+        // Сива – оцветява се с цветовете на дрехата.
+        if (lib.Clothes("icons/" + (slot.Sprite ?? slot.Id) + "_" + g.Id) is { } ownIcon) return TintIfGray(ownIcon, g);
         // Рисунките (шапка, очила, шал) без обща иконка – самата рисунка, която облича.
-        if (slot.Sprite != null && g.Icon == null) return lib.Clothes(slot.Sprite + "_" + g.Id);
+        if (slot.Sprite != null && g.Icon == null) return lib.Clothes(slot.Sprite + "_" + g.Id) is { } worn ? TintIfGray(worn, g) : null;
         // Обща сива иконка: assets/clothes/icons/<вид>.png, оцветена като дрехата.
         if (lib.Clothes("icons/" + g.Kind) is { } icon)
         {
@@ -515,7 +515,7 @@ public sealed class Dresser
             iconCrop.Freeze();
             return iconCrop;
         }
-        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.Id);
+        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.Id) is { } art ? TintIfGray(art, g) : null;
         var own = Pick(lib.Layer("idle", slot.Layer + "_" + g.Id), 0);
         var mask = own ?? Pick(lib.Layer("idle", slot.Layer), 0);
         if (mask == null) return null;
@@ -642,6 +642,15 @@ public sealed class Dresser
                 // Рисунка на точка: шапка (долният ѝ ред на точката), очила (средата),
                 // шал (горният ред). Без точка в тази анимация (сън) не се слага.
                 var art = lib.Clothes(slot.Sprite + "_" + id);
+                // Сива рисунка (шапка с помпон, шал, официална…) – в цветовете на дрехата;
+                // сънчо шапчицата – в цвета на горнището на пижамата.
+                if (art != null && g != null)
+                {
+                    var tint = g;
+                    if (id == Clothes.Nightcap && outfit.TryGetValue(Clothes.Shirt.Id, out var topId) && Clothes.Find(topId) is { } pjTop)
+                        tint = g with { Main = pjTop.Main, Alt = pjTop.Alt, Pattern = pjTop.Pattern };
+                    art = TintIfGray(art, tint);
+                }
                 var point = Pick(lib.Layer(anim, slot.Layer), index);
                 if (art == null || point == null) continue;
                 var anchor = FirstPixel(Pixels(point), point.PixelWidth, point.PixelHeight);
@@ -714,6 +723,51 @@ public sealed class Dresser
 
     private static BitmapSource? Pick(BitmapSource[]? strip, int index) =>
         strip == null || strip.Length == 0 ? null : strip[index % strip.Length];
+
+    private static readonly Dictionary<(BitmapSource, Color, Color, Pattern, bool), BitmapSource> Tinted = new();
+
+    /// <summary>Сива рисунка (всички пиксели R = G = B) – оцветена като дрехата; цветната остава.</summary>
+    internal static BitmapSource TintIfGray(BitmapSource art, Garment g)
+    {
+        var key = (art, g.Main, g.Alt, g.Pattern, g.Fluffy);
+        lock (Tinted)
+            if (Tinted.TryGetValue(key, out var hit)) return hit;
+        var src = Pixels(art);
+        bool gray = true;
+        foreach (uint p in src)
+        {
+            if (p >> 24 == 0) continue;
+            byte r = (byte)(p >> 16), gg = (byte)(p >> 8), b = (byte)p;
+            if (r != gg || gg != b) { gray = false; break; }
+        }
+        var result = art;
+        if (gray && g.Main.A != 0)
+        {
+            int w = art.PixelWidth, h = art.PixelHeight;
+            var px = new uint[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    uint m = src[y * w + x];
+                    if (m >> 24 == 0) continue;
+                    int rx = x + 64, ry = y + 64;
+                    bool alt = g.Pattern switch
+                    {
+                        Pattern.Stripes => ry / 2 % 2 == 1,
+                        Pattern.Dots => ry % 3 == 1 && rx % 3 == 1,
+                        Pattern.Checks => (rx / 2 + ry / 2) % 2 == 1,
+                        _ => false,
+                    };
+                    var c = Shade(g, alt ? g.Alt : g.Main, (int)((m >> 16) & 0xFF), rx, ry);
+                    px[y * w + x] = (m & 0xFF000000u) | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
+                }
+            var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+            bmp.Freeze();
+            result = bmp;
+        }
+        lock (Tinted) Tinted[key] = result;
+        return result;
+    }
 
     /// <summary>Сивият шаблон става дреха: под 80 контур, до 135 сянка, после цветът, над 200 отблясък.</summary>
     /// <summary>

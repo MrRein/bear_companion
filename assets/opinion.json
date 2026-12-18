@@ -10,7 +10,7 @@
   },
   "clothes": {
     "warm": ["hoodie", "sweatshirt_gray", "sweater_red", "cardigan", "sweater_cream", "sweater_honey", "sweater_winter",
-             "sweater_lavender", "sweater_mint", "dots", "plaid_shirt", "winter", "mittens", "scarf_red", "scarf_stripes", "beanie", "boots"],
+             "sweater_lavender", "sweater_mint", "dots", "plaid_shirt", "winter", "mittens", "scarf_red", "beanie", "boots"],
     "light": ["tee_red", "tee_white", "tee_stripes", "tee_pink", "tee_green_dots", "sun"]
   }
 }
