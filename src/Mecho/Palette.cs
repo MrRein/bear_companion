@@ -83,6 +83,47 @@ public static class Palette
         return Color.FromArgb(target.A, best.R, best.G, best.B);
     }
 
+    private static readonly Dictionary<uint, (Color[] Dark, Color[] Light)> Ladders = new();
+    private static readonly Color Ink = Color.FromRgb(46, 34, 47);
+
+    /// <summary>
+    /// Стъпалата на цвета за сивите шаблони: 4 по-тъмни (сенки, последното – контурът) и
+    /// 2 по-светли (отблясък, силен отблясък) – всяко от палитрата и всяко ясно различно от
+    /// предишното (по-тъмно/по-светло), за да не се сливат нюансите на рисунката.
+    /// </summary>
+    public static (Color[] Dark, Color[] Light) Ladder(Color baseColor)
+    {
+        var b = Snap(baseColor);
+        uint key = (uint)(b.R << 16 | b.G << 8 | b.B);
+        lock (Ladders)
+            if (Ladders.TryGetValue(key, out var hit)) return hit;
+        Color Mix(Color a, Color c, double t) => Color.FromRgb((byte)(a.R + (c.R - a.R) * t), (byte)(a.G + (c.G - a.G) * t), (byte)(a.B + (c.B - a.B) * t));
+        Color[] Steps(double[] ts, Color toward, bool darker)
+        {
+            var res = new Color[ts.Length];
+            var prev = b;
+            for (int i = 0; i < ts.Length; i++)
+            {
+                var target = Mix(b, toward, ts[i]);
+                var (pl, _, _) = Lab(prev);
+                var (l, a, bb) = Lab(target);
+                Color best = prev;
+                double bd = double.MaxValue;
+                foreach (var p in Colors)
+                {
+                    if (darker ? p.L > pl - 4 : p.L < pl + 4) continue;
+                    double d = (p.L - l) * (p.L - l) + (p.A - a) * (p.A - a) + (p.B - bb) * (p.B - bb);
+                    if (d < bd) { bd = d; best = p.C; }
+                }
+                res[i] = prev = best;
+            }
+            return res;
+        }
+        var ladder = (Steps(new[] { 0.2, 0.38, 0.56, 0.78 }, Ink, true), Steps(new[] { 0.3, 0.55 }, Color.FromRgb(255, 255, 255), false));
+        lock (Ladders) Ladders[key] = ladder;
+        return ladder;
+    }
+
     private static (double L, double A, double B) Lab(Color c)
     {
         static double Lin(byte v) { double x = v / 255.0; return x <= 0.04045 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }

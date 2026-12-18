@@ -745,6 +745,7 @@ public sealed class Dresser
         {
             int w = art.PixelWidth, h = art.PixelHeight;
             var px = new uint[w * h];
+            var levels = GrayLevels(src);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
@@ -758,7 +759,7 @@ public sealed class Dresser
                         Pattern.Checks => (rx / 2 + ry / 2) % 2 == 1,
                         _ => false,
                     };
-                    var c = Shade(g, alt ? g.Alt : g.Main, (int)((m >> 16) & 0xFF), rx, ry);
+                    var c = Shade(g, alt ? g.Alt : g.Main, levels[(int)((m >> 16) & 0xFF)], rx, ry);
                     px[y * w + x] = (m & 0xFF000000u) | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
                 }
             var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
@@ -778,6 +779,7 @@ public sealed class Dresser
     private static void Paint(uint[] px, int w, uint[] mask, int mw, int mh, Garment g, int refX = 0, int refY = 0)
     {
         int top = refY;
+        var levels = GrayLevels(mask);
 
         for (int y = 0; y < mh; y++)
         {
@@ -794,41 +796,54 @@ public sealed class Dresser
                     Pattern.Checks => (rx / 2 + ry / 2) % 2 == 1,
                     _ => false,
                 };
-                var c = Shade(g, alt ? g.Alt : g.Main, gray, rx, ry);
+                var c = Shade(g, alt ? g.Alt : g.Main, levels[gray], rx, ry);
                 px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
             }
         }
     }
 
     /// <summary>Цветът на пиксел от шаблона: контур, сянка, плат, отблясък; пухкавото – с плетка.</summary>
-    private static Color Shade(Garment g, Color c, int gray, int rx, int ry)
+    /// <summary>
+    /// Нивата сиво на шаблона: платът е най-честото светло сиво (от 140 нагоре); всяко по-тъмно
+    /// сиво е следващата сянка (-1, -2, -3), а под 80 е контурът (-4, най-тъмното); по-светлите
+    /// са отблясъци (+1, +2). Така всеки нюанс от рисунката остава отделен цвят от палитрата.
+    /// </summary>
+    private static Dictionary<int, int> GrayLevels(uint[] mask)
     {
-        // Всичко – от палитрата: сянката и отблясъкът са най-близките до смесения цвят.
-        c = Palette.Snap(c);
-        var tone = ShadeRaw(g, c, gray, rx, ry);
-        return tone == c ? c : Palette.Shade(c, tone);
+        var count = new Dictionary<int, int>();
+        foreach (uint m in mask)
+        {
+            if (m >> 24 == 0) continue;
+            int gray = (int)((m >> 16) & 0xFF);
+            count[gray] = count.GetValueOrDefault(gray) + 1;
+        }
+        var levels = new Dictionary<int, int>();
+        if (count.Count == 0) return levels;
+        var light = count.Where(kv => kv.Key >= 140).ToList();
+        int baseGray = light.Count > 0 ? light.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key : count.Keys.Max();
+        int n = 0;
+        foreach (int gray in count.Keys.Where(k => k < baseGray).OrderByDescending(k => k))
+            levels[gray] = gray < 80 ? -4 : -Math.Min(3, ++n);
+        n = 0;
+        foreach (int gray in count.Keys.Where(k => k > baseGray).OrderBy(k => k))
+            levels[gray] = Math.Min(2, ++n);
+        levels[baseGray] = 0;
+        return levels;
     }
 
-    private static Color ShadeRaw(Garment g, Color c, int gray, int rx, int ry)
+    /// <summary>Цветът на пиксел от сивия шаблон по нивото му (GrayLevels); пухкавото – с плетка.</summary>
+    private static Color Shade(Garment g, Color c, int level, int rx, int ry)
     {
-        var dark = Color.FromRgb(46, 34, 47);
+        c = Palette.Snap(c);
+        var (dark, light) = Palette.Ladder(c);
         if (g.Fluffy)
         {
-            // Пухкаво: по-мек контур, а платът е на бримки (светли и сенчести точици).
-            if (gray < 80) return Mix(c, dark, (rx + ry) % 2 == 0 ? 0.45 : 0.3);
-            if (gray < 135) return Mix(c, dark, 0.2);
-            if (gray > 200) return Mix(c, Colors.White, 0.35);
-            int knit = (rx + 2 * ry) % 4;
-            return knit == 0 ? Mix(c, Colors.White, 0.18) : knit == 2 ? Mix(c, dark, 0.1) : c;
+            // Пухкаво: по-мек контур (на точици), а платът е на бримки.
+            if (level == -4) level = (rx + ry) % 2 == 0 ? -4 : -3;
+            else if (level == 0) { int knit = (rx + 2 * ry) % 4; level = knit == 0 ? 1 : knit == 2 ? -1 : 0; }
         }
-        if (gray < 80) return Mix(c, dark, 0.6);          // контур
-        if (gray < 135) return Mix(c, dark, 0.25);        // сянка
-        if (gray > 200) return Mix(c, Colors.White, 0.3); // отблясък
-        return c;
+        return level switch { < 0 => dark[Math.Min(dark.Length, -level) - 1], > 0 => light[Math.Min(light.Length, level) - 1], _ => c };
     }
-
-    private static Color Mix(Color a, Color b, double t) => Color.FromRgb(
-        (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
     /// <summary>Първият непрозрачен пиксел на точков слой (шапка, чаша, храна).</summary>
     public static (int X, int Y)? FirstPoint(BitmapSource layer) =>
