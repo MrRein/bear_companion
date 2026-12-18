@@ -362,6 +362,34 @@ public static class PixelBar
         return frames[steps - Math.Clamp(i, 0, steps)];
     }
 
+    /// <summary>
+    /// Малката лента на проекта от листа progress_bar.png (рисувана на ръка): първият кадър – пълна,
+    /// последният – празна. Разтяга се до width пиксела (крайщата по 2 пиксела остават), а
+    /// пълното е отляво – колкото frac. Null, ако листа го няма.
+    /// </summary>
+    public static BitmapSource? Progress(int width, double frac)
+    {
+        if (UiSkin.Sheet("progress_bar") is not { Frames.Count: >= 2 } sheet) return null;
+        var (src, stride, frames) = sheet;
+        System.Windows.Int32Rect full = frames[0], empty = frames[^1];
+        int fw = Math.Min(full.Width, empty.Width), h = Math.Min(full.Height, empty.Height);
+        const int edge = 2;
+        int w = Math.Max(width, 2 * edge + 1), inner = w - 2 * edge;
+        int filled = (int)Math.Round(Math.Clamp(frac, 0, 1) * inner);
+        if (frac > 0 && filled == 0) filled = 1;
+        var px = new byte[w * h * 4];
+        for (int x = 0; x < w; x++)
+        {
+            int col = x < edge ? x : x >= w - edge ? fw - (w - x) : edge;
+            var f = x >= edge && x < w - edge && x - edge >= filled ? empty : full;
+            for (int y = 0; y < h; y++)
+                Array.Copy(src, (f.Y + y) * stride + (f.X + col) * 4, px, (y * w + x) * 4, 4);
+        }
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        bmp.Freeze();
+        return bmp;
+    }
+
     private static BitmapSource Bitmap(Color?[,] px, int w, int h)
     {
         var bytes = new byte[w * h * 4];

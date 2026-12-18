@@ -2606,6 +2606,7 @@ public sealed class WorkView : Border
     /// <summary>Кръг (поничка) от части – цвят и колко.</summary>
     private static FrameworkElement Donut(List<(Color Color, double Value)> parts)
     {
+        if (UiSkin.Sheet("donut") is { Frames.Count: >= 3 } sheet) return DonutSteps(sheet, parts);
         if (UiSkin.Picture("donut") is { } art) return DonutArt(art, parts);
         double size = 120 * U, thick = 22 * U, r = (size - thick) / 2;
         var canvas = new Canvas { Width = size, Height = size };
@@ -2642,6 +2643,66 @@ public sealed class WorkView : Border
         }
         return canvas;
     }
+    /// <summary>
+    /// Кръговата диаграма от листа donut.png с прогресията (нарисувана на ръка): първият кадър –
+    /// празната поничка, следващите – как се пълни стъпка по стъпка. От тях се знае кой пиксел на
+    /// коя стъпка се пълни; пикселът взима цвета на частта, в която пада стъпката му (частите – по
+    /// реда, колкото е времето им), а светлината – от последния (пълния) кадър. Без време – празната.
+    /// </summary>
+    private static FrameworkElement DonutSteps((byte[] Px, int Stride, List<Int32Rect> Frames) sheet, List<(Color Color, double Value)> parts)
+    {
+        var (src, stride, frames) = sheet;
+        var f0 = frames[0];
+        int w = f0.Width, h = f0.Height, steps = frames.Count - 1;
+        int At(Int32Rect f, int x, int y) => (f.Y + Math.Min(y, f.Height - 1)) * stride + (f.X + Math.Min(x, f.Width - 1)) * 4;
+        bool Same(int a, int b) => src[a] == src[b] && src[a + 1] == src[b + 1] && src[a + 2] == src[b + 2] && src[a + 3] == src[b + 3];
+        double total = parts.Sum(x => Math.Max(0, x.Value));
+        Color Part(double frac)
+        {
+            double acc = 0;
+            foreach (var (c, v) in parts)
+            {
+                acc += Math.Max(0, v) / total;
+                if (frac < acc) return c;
+            }
+            return parts[^1].Color;
+        }
+        // Колко е светъл най-светлият пълен пиксел – спрямо него се сенчат другите.
+        var last = frames[^1];
+        double Lum(int o) => 0.3 * src[o + 2] + 0.59 * src[o + 1] + 0.11 * src[o];
+        double max = 1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (!Same(At(f0, x, y), At(last, x, y))) max = Math.Max(max, Lum(At(last, x, y)));
+        var px = new byte[w * h * 4];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int o0 = At(f0, x, y), o = (y * w + x) * 4;
+                int step = 0;
+                for (int i = 1; i <= steps && step == 0; i++)
+                    if (!Same(o0, At(frames[i], x, y))) step = i;
+                if (step == 0 || total <= 0)
+                {
+                    Array.Copy(src, o0, px, o, 4);
+                    continue;
+                }
+                int ol = At(last, x, y);
+                var c = Part((step - 0.5) / steps);
+                double k = Math.Clamp(Lum(ol) / max, 0, 1);
+                px[o + 2] = (byte)Math.Round(c.R * k);
+                px[o + 1] = (byte)Math.Round(c.G * k);
+                px[o] = (byte)Math.Round(c.B * k);
+                px[o + 3] = src[ol + 3];
+            }
+        var bmp = System.Windows.Media.Imaging.BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        bmp.Freeze();
+        double scale = Math.Max(1, Math.Round(120 * U / (w * P))) * P;
+        var img = new Image { Source = bmp, Width = w * scale, Height = h * scale, Stretch = Stretch.Fill, SnapsToDevicePixels = true };
+        RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+        return img;
+    }
+
     /// <summary>
     /// Кръговата диаграма от рисунката donut.png: бялото – в цвета на частта под този ъгъл
     /// (по часовниковата стрелка от 12 часа), сивото – същият цвят, по-тъмен колкото сивото;

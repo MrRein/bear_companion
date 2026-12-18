@@ -2008,12 +2008,28 @@ public sealed class MenuWindow : Window
         if (!done)
         {
             double frac = _pet.ProjectProgress;
+            if (PixelBar.Progress(24, frac) is { } sample)
+            {
+                // Рисуваната лента (progress_bar.png), разтегната по ширината на картата.
+                var img = new Image { Height = sample.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2 * U, 0, 0) };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+                var holder = new Border { Child = img };
+                holder.SizeChanged += (_, e) =>
+                {
+                    int cols = Math.Max(5, (int)(e.NewSize.Width / P));
+                    if (PixelBar.Progress(cols, frac) is { } bmp) { img.Source = bmp; img.Width = cols * P; }
+                };
+                inner.Children.Add(holder);
+            }
+            else
+            {
             var bar = new Grid { Height = 12 * U, Margin = new Thickness(0, 2 * U, 0, 0) };
             bar.Children.Add(new Border { CornerRadius = new CornerRadius(6 * U), Background = Empty, BorderBrush = Ink, BorderThickness = new Thickness(Math.Max(1, P / 2)) });
             var fill = new Border { CornerRadius = new CornerRadius(5 * U), Background = Good, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(Math.Max(1, P / 2)) };
             bar.SizeChanged += (_, e) => fill.Width = Math.Max(0, (e.NewSize.Width - 2 * Math.Max(1, P / 2)) * frac);
             bar.Children.Add(fill);
             inner.Children.Add(bar);
+            }
         }
         // Под лентата – етапът (удебелен).
         var stageRow = Line("pencil", done ? _pet.CurrentProject.DoneText : $"Етап „{pr.Info.Name}“", true);

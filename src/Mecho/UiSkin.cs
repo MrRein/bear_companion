@@ -207,6 +207,37 @@ public static class UiSkin
     public static BitmapSource? Picture(string name) => Image(name);
 
     /// <summary>
+    /// Лист с няколко кадъра (поничката, малката лента): пикселите (Bgra32) и кадрите поред –
+    /// по редове, отляво надясно. Кадрите се делят с прозрачни редове и колони.
+    /// </summary>
+    public static (byte[] Px, int Stride, List<Int32Rect> Frames)? Sheet(string name)
+    {
+        if (Image(name) is not { } img) return null;
+        var conv = new FormatConvertedBitmap(img, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight, stride = w * 4;
+        var px = new byte[h * stride];
+        conv.CopyPixels(px, stride, 0);
+        bool On(int x, int y) => px[y * stride + x * 4 + 3] > 0;
+        static List<(int A, int B)> Runs(IEnumerable<int> v)
+        {
+            var runs = new List<(int, int)>();
+            int start = -2, prev = -2;
+            foreach (int i in v)
+            {
+                if (i != prev + 1) { if (start >= 0) runs.Add((start, prev)); start = i; }
+                prev = i;
+            }
+            if (start >= 0) runs.Add((start, prev));
+            return runs;
+        }
+        var frames = new List<Int32Rect>();
+        foreach (var (y0, y1) in Runs(Enumerable.Range(0, h).Where(y => Enumerable.Range(0, w).Any(x => On(x, y)))))
+            foreach (var (x0, x1) in Runs(Enumerable.Range(0, w).Where(x => Enumerable.Range(y0, y1 - y0 + 1).Any(y => On(x, y)))))
+                frames.Add(new Int32Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1));
+        return (px, stride, frames);
+    }
+
+    /// <summary>
     /// Коя рисувана рамка отговаря на кутия от кода (по цветовете на сложения скин):
     ///   дърво + светла хартия → wood, + тъмна хартия → wood_dark, + прозрачно → wood_clear;
     ///   мастило + хартия → ink, + мед → ink_honey; мед + крем → honey.

@@ -377,12 +377,15 @@ internal sealed class ProjectWindow : FloatWindow
         Canvas.SetLeft(line, startX);
         Canvas.SetTop(line, lineY - lineH / 2);
         canvas.Children.Add(line);
-        double greenW = Math.Max(0, reached - startX - px);
+        // Рисуваното зелено (project_track_fill) е с контура си: ляга върху цялата линия от левия ѝ край
+        // (иначе прозрачните му ъгли оставаха като две дупки с цвета на празното).
+        bool drawn = UiSkin.Has("project_track_fill");
+        double inset = drawn ? 0 : px;
+        double greenW = Math.Max(0, reached - startX - inset);
         if (greenW > 0)
         {
-            double gh = lineH - 2 * px;
+            double gh = lineH - 2 * inset;
             var green = new Grid { Width = greenW, Height = gh, ClipToBounds = true };
-            bool drawn = UiSkin.Has("project_track_fill");
             if (drawn) green.Children.Add(new Border().Skinned("project_track_fill"));   // изминатото – рисунката
             else
             {
@@ -398,8 +401,8 @@ internal sealed class ProjectWindow : FloatWindow
                 green.Children.Add(new Rectangle { Fill = Empty, Width = px, Height = px, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom });
                 green.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), Width = px, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, px, 0, px) });
             }
-            Canvas.SetLeft(green, startX + px);
-            Canvas.SetTop(green, lineY - lineH / 2 + px);
+            Canvas.SetLeft(green, startX + inset);
+            Canvas.SetTop(green, lineY - lineH / 2 + inset);
             canvas.Children.Add(green);
             // Анимира се само при отваряне и когато лентата наистина е пораснала (не при всяко прерисуване –
             // напр. след име или отговор).
@@ -496,11 +499,10 @@ internal sealed class ProjectWindow : FloatWindow
         {
             double bw = 52 * U, bh = 46 * U;
             var bubble = PixelFrame(bw, bh, Brushes.White, Ink, px, null);
-            var bear = Icon("small_bear", 3);
+            // Мечето – малко по-малко и точно в средата на балончето (по нарисуваното в иконката).
+            var bear = CenteredIcon("small_bear", 2);
             bear.HorizontalAlignment = HorizontalAlignment.Center;
             bear.VerticalAlignment = VerticalAlignment.Center;
-            // Мечето в иконката е малко вляво и надолу – изместено, за да е точно в средата.
-            bear.RenderTransform = new TranslateTransform(bw * 0.02, -bh * 0.035);
             bubble.Children.Add(bear);
             var tail = new Polygon
             {
@@ -555,7 +557,7 @@ internal sealed class ProjectWindow : FloatWindow
         {
             bool ok = k < doneSteps;
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5 * U) };
-            var mark = PixelFrame(18 * U, 18 * U, ok ? Good : Cream, Ink, Math.Max(1, P / 2), ok ? new Viewbox { Child = Icon("check"), Margin = new Thickness(2 * U) } : null);
+            var mark = Framed(ok ? "project_node_done" : "project_node", 18 * U, 18 * U, ok ? Good : Cream, Ink, Math.Max(1, P / 2), ok ? new Viewbox { Child = Icon("check"), Margin = new Thickness(2 * U) } : null);
             mark.VerticalAlignment = VerticalAlignment.Center;
             mark.Margin = new Thickness(0, 0, 8 * U, 0);
             row.Children.Add(mark);
