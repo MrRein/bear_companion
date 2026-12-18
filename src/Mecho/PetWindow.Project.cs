@@ -240,10 +240,10 @@ public sealed partial class PetWindow
     /// <summary>Цветът на нивото (светлият тон за плочката, тъмният за рамката) – взети от жълъдчето.</summary>
     public static (System.Windows.Media.Color Light, System.Windows.Media.Color Dark) RankColors(string id) => RankNormalize(id).Split('_')[0] switch
     {
-        "wood" => (Rgb(239, 163, 100), Rgb(144, 67, 86)),
-        "stone" => (Rgb(176, 156, 128), Rgb(79, 66, 50)),
-        "bronze" => (Rgb(240, 150, 100), Rgb(96, 36, 23)),
-        _ => (Rgb(236, 176, 40), Rgb(90, 52, 4)),
+        "wood" => (Rgb(230, 144, 78), Rgb(135, 68, 90)),
+        "stone" => (Rgb(171, 148, 122), Rgb(76, 62, 36)),
+        "bronze" => (Rgb(205, 104, 61), Rgb(110, 39, 39)),
+        _ => (Rgb(249, 194, 43), Rgb(76, 62, 36)),
     };
 
     private static System.Windows.Media.Color Rgb(byte r, byte g, byte b) => System.Windows.Media.Color.FromRgb(r, g, b);

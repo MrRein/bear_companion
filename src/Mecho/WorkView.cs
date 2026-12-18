@@ -2405,13 +2405,13 @@ public sealed class WorkView : Border
             .OrderByDescending(x => x.Minutes).ToList();
         p.Children.Add(Label("Как прекара времето"));
         var donutRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8 * U) };
-        donutRow.Children.Add(Donut(byTime.Select(x => (x.Tag.Length > 0 && TaskTags.Find(x.Tag) is { } info ? info.Color : Color.FromRgb(170, 160, 150), (double)x.Minutes)).ToList()));
+        donutRow.Children.Add(Donut(byTime.Select(x => (x.Tag.Length > 0 && TaskTags.Find(x.Tag) is { } info ? info.Color : Color.FromRgb(171, 148, 122), (double)x.Minutes)).ToList()));
         var legend = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14 * U, 0, 0, 0) };
         if (byTime.Count == 0) legend.Children.Add(MenuWindow.MutedText("Още няма отбелязано време."));
         foreach (var x in byTime)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 3 * U) };
-            row.Children.Add(TaskTags.ColorSquare(TaskTags.Find(x.Tag)?.Color ?? Color.FromRgb(170, 160, 150)));
+            row.Children.Add(TaskTags.ColorSquare(TaskTags.Find(x.Tag)?.Color ?? Color.FromRgb(171, 148, 122)));
             row.Children.Add(new TextBlock { Text = (TaskTags.Find(x.Tag)?.Name ?? "без етикет") + "  ·  " + TaskCards.Duration(x.Minutes), VerticalAlignment = VerticalAlignment.Center });
             legend.Children.Add(row);
         }

@@ -16,10 +16,10 @@ public static class RarityColors
     /// <summary>Тъмният тон на цвета (за текст – чете се на светъл фон).</summary>
     public static Color Of(Rarity r) => r switch
     {
-        Rarity.Uncommon => Color.FromRgb(70, 115, 165),    // синьо
-        Rarity.Rare => Color.FromRgb(176, 130, 30),        // жълто/злато
-        Rarity.Legendary => Color.FromRgb(129, 81, 169),   // лилаво
-        _ => Color.FromRgb(120, 120, 120),                 // бяло → сив текст
+        Rarity.Uncommon => Color.FromRgb(72, 74, 119),    // синьо
+        Rarity.Rare => Color.FromRgb(230, 144, 78),        // жълто/злато
+        Rarity.Legendary => Color.FromRgb(144, 94, 169),   // лилаво
+        _ => Color.FromRgb(127, 112, 138),                 // бяло → сив текст
     };
 
     public static SolidColorBrush Brush(Rarity r)

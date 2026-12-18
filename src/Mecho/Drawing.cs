@@ -21,17 +21,17 @@ public sealed class DrawingCanvas
     public static readonly Color[] Palette =
     {
         Colors.Transparent,
-        Color.FromRgb(139, 90, 43),   // 1 кафяво (по подразбиране)
-        Color.FromRgb(59, 36, 20),    // 2 тъмно
-        Color.FromRgb(255, 209, 102), // 3 мед
-        Color.FromRgb(220, 90, 80),   // 4 червено
-        Color.FromRgb(240, 160, 60),  // 5 оранжево
-        Color.FromRgb(120, 180, 80),  // 6 зелено
-        Color.FromRgb(90, 140, 210),  // 7 синьо
-        Color.FromRgb(170, 120, 210), // 8 лилаво
-        Color.FromRgb(240, 140, 150), // 9 розово
-        Color.FromRgb(255, 248, 230), // 10 бяло
-        Color.FromRgb(150, 150, 160), // 11 сиво
+        Color.FromRgb(158, 69, 57),   // 1 кафяво (по подразбиране)
+        Color.FromRgb(76, 62, 36),    // 2 тъмно
+        Color.FromRgb(251, 185, 84), // 3 мед
+        Color.FromRgb(179, 56, 49),   // 4 червено
+        Color.FromRgb(251, 185, 84),  // 5 оранжево
+        Color.FromRgb(145, 219, 105),  // 6 зелено
+        Color.FromRgb(77, 155, 230),  // 7 синьо
+        Color.FromRgb(168, 132, 243), // 8 лилаво
+        Color.FromRgb(237, 128, 153), // 9 розово
+        Color.FromRgb(255, 244, 230), // 10 бяло
+        Color.FromRgb(155, 171, 178), // 11 сиво
     };
 
     public Rect Area { get; }

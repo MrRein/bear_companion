@@ -65,7 +65,7 @@ public sealed partial class PetWindow
 
     private static Brush[] MakeDropBrushes()
     {
-        var list = new[] { Color.FromRgb(90, 140, 210), Color.FromRgb(130, 180, 235), Color.FromRgb(70, 120, 200) }
+        var list = new[] { Color.FromRgb(77, 155, 230), Color.FromRgb(143, 211, 255), Color.FromRgb(77, 101, 180) }
             .Select(c => (Brush)new SolidColorBrush(c)).ToArray();
         foreach (var b in list) b.Freeze();
         return list;

@@ -107,11 +107,11 @@ public static class Ui
         UiSkin.UseTheme(t);
     }
 
-    public static readonly Brush Good = Rgb(120, 180, 80);
-    public static readonly Brush Okay = Rgb(240, 170, 60);
-    public static readonly Brush Bad = Rgb(220, 90, 80);
-    public static readonly Brush Sky = Rgb(170, 210, 235);
-    public static readonly Brush Grass = Rgb(120, 170, 80);
+    public static readonly Brush Good = Rgb(145, 219, 105);
+    public static readonly Brush Okay = Rgb(251, 185, 84);
+    public static readonly Brush Bad = Rgb(179, 56, 49);
+    public static readonly Brush Sky = Rgb(189, 236, 255);
+    public static readonly Brush Grass = Rgb(162, 169, 71);
 
     /// <summary>Хартия с едва видими точици, за да не е „суха“.</summary>
     /// <summary>
@@ -211,7 +211,7 @@ public static class Ui
 
     public static System.Windows.Media.Effects.Effect HardShadow() => new System.Windows.Media.Effects.DropShadowEffect
     {
-        Color = Color.FromRgb(13, 18, 28), Direction = 270, ShadowDepth = P, BlurRadius = 0, Opacity = 0.22,
+        Color = Color.FromRgb(46, 34, 47), Direction = 270, ShadowDepth = P, BlurRadius = 0, Opacity = 0.22,
     };
 
     private static Brush Frozen(Brush b)
@@ -603,7 +603,7 @@ public static class Ui
     }
 
     /// <summary>Цветът на *действията* в балончетата.</summary>
-    public static readonly Brush ActionInk = Frozen(Color.FromRgb(0x8E, 0x8E, 0x8E));
+    public static readonly Brush ActionInk = Frozen(Color.FromRgb(155, 171, 178));
 
     private static Brush Frozen(Color c)
     {

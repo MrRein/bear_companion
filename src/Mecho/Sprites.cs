@@ -291,7 +291,7 @@ public sealed class SpriteLibrary
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(139, 90, 43)), new Pen(Brushes.Black, 1),
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(158, 69, 57)), new Pen(Brushes.Black, 1),
                 new Rect(0.5, 0.5, width - 1, height - 1));
             var text = new FormattedText(name.Length > 4 ? name[..4] : name, CultureInfo.InvariantCulture,
                 FlowDirection.LeftToRight, new Typeface("Consolas"), 8, Brushes.White, 1.0);

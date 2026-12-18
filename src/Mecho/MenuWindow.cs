@@ -582,7 +582,7 @@ public sealed class MenuWindow : Window
         Foreground = Honey,
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(0, 0, 8, 0),
-        Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(13, 18, 28), ShadowDepth = 1.5, Direction = 315, BlurRadius = 0, Opacity = 1 },
+        Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(46, 34, 47), ShadowDepth = 1.5, Direction = 315, BlurRadius = 0, Opacity = 1 },
     };
 
     /// <summary>Получи лешници: табелката подскача, а до нея изплува „+N“ (кратки анимации, после спират).</summary>
@@ -647,7 +647,7 @@ public sealed class MenuWindow : Window
         _nutsGain.RenderTransform = new TranslateTransform();
         DockPanel.SetDock(_nutsGain, Dock.Right);
         bar.Children.Add(_nutsGain);
-        _where.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(13, 18, 28), ShadowDepth = 1.5, Direction = 315, BlurRadius = 0, Opacity = 1 };
+        _where.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(46, 34, 47), ShadowDepth = 1.5, Direction = 315, BlurRadius = 0, Opacity = 1 };
         bar.Children.Add(_where);
         bar.MouseLeftButtonDown += (_, e) =>
         {
@@ -1220,7 +1220,7 @@ public sealed class MenuWindow : Window
         // Гръбчето: book_spine.png, повторено надолу (ако я няма – преливка).
         _spine = UiSkin.Line("book_spine") is { } spine
             ? new Border { Width = (UiSkin.Picture("book_spine")?.PixelWidth ?? 3) * P, Background = spine }
-            : new Border { Width = 4, Background = new LinearGradientBrush(Color.FromRgb(90, 55, 30), Color.FromRgb(150, 100, 60), 0) };
+            : new Border { Width = 4, Background = new LinearGradientBrush(Color.FromRgb(76, 62, 36), Color.FromRgb(207, 128, 104), 0) };
         Grid.SetColumn(_spine, 1);
         _cards.Children.Add(_nowCard);
         _cards.Children.Add(_spine);
@@ -1228,7 +1228,7 @@ public sealed class MenuWindow : Window
         p.Children.Add(new Border
         {
             // Корицата: book_cover.png (рисувана); страниците отгоре.
-            Background = new SolidColorBrush(Color.FromRgb(122, 74, 42)),
+            Background = new SolidColorBrush(Color.FromRgb(158, 69, 57)),
             BorderBrush = Ink,
             BorderThickness = Flat,
             CornerRadius = new CornerRadius(6),
@@ -1418,7 +1418,7 @@ public sealed class MenuWindow : Window
 
     /// <summary>Светъл мед (посочено балонче, мечо-доро) и светло зелено (почивка) – по темата.</summary>
     private static Brush HoneySoft => Soft(Honey, 0.35);
-    private static Brush BreakSoft => Soft(new SolidColorBrush(Color.FromRgb(140, 205, 120)), 0.4);
+    private static Brush BreakSoft => Soft(new SolidColorBrush(Color.FromRgb(145, 219, 105)), 0.4);
 
     private static readonly Dictionary<string, Brush> SoftCache = new();
 
@@ -1429,7 +1429,7 @@ public sealed class MenuWindow : Window
         string key = c + "/" + paper + "/" + mix;
         if (SoftCache.TryGetValue(key, out var b)) return b;
         byte M(byte a, byte p) => (byte)Math.Round(p + (a - p) * mix);
-        var brush = new SolidColorBrush(Color.FromRgb(M(c.R, paper.R), M(c.G, paper.G), M(c.B, paper.B)));
+        var brush = new SolidColorBrush(Palette.Shade(Palette.Snap(paper), Color.FromRgb(M(c.R, paper.R), M(c.G, paper.G), M(c.B, paper.B))));
         brush.Freeze();
         return SoftCache[key] = brush;
     }
@@ -2866,7 +2866,7 @@ public sealed class MenuWindow : Window
     }
 
     /// <summary>Тъмнозелено за новата (намалена) цена – чете се и върху меда на бутона.</summary>
-    private static readonly Brush SaleGreen = new SolidColorBrush(Color.FromRgb(40, 120, 40));
+    private static readonly Brush SaleGreen = new SolidColorBrush(Color.FromRgb(35, 144, 99));
 
     /// <summary>
     /// Цената (навсякъде еднакво): с активен купон – старата сива и задраскана, новата зелена.
@@ -4266,7 +4266,7 @@ public sealed class MenuWindow : Window
 
     private static Brush MakeBreakInk()
     {
-        var b = new SolidColorBrush(Color.FromRgb(60, 130, 50));
+        var b = new SolidColorBrush(Color.FromRgb(35, 144, 99));
         b.Freeze();
         return b;
     }   // зелени цифри в почивката

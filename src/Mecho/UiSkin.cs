@@ -502,9 +502,10 @@ public static class UiSkin
             double g = px[i + 2] / 255.0;
             byte M(byte x, byte y) => (byte)Math.Round(x + (y - x) * g);
             px[i + 3] = (byte)Math.Round(px[i + 3] / 255.0 * M(dark.A, light.A));
-            px[i + 2] = M(dark.R, light.R);
-            px[i + 1] = M(dark.G, light.G);
-            px[i] = M(dark.B, light.B);
+            var c = Palette.Snap(Color.FromRgb(M(dark.R, light.R), M(dark.G, light.G), M(dark.B, light.B)));
+            px[i + 2] = c.R;
+            px[i + 1] = c.G;
+            px[i] = c.B;
         }
         var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
         bmp.Freeze();

@@ -98,7 +98,7 @@ public static class Clothes
     /// <summary>Всички дрехи: вградените тук и новите от assets/clothes/clothes.json.</summary>
     public static readonly Garment[] All = WithCatalog(new Garment[]
     {
-        new("beanie", "Шапка с помпон", "hat", 21, C(220, 60, 60), C(255, 255, 255)) { Icon = "hat" },
+        new("beanie", "Шапка с помпон", "hat", 21, C(232, 59, 59), C(255, 255, 255)) { Icon = "hat" },
         new("beret", "Барета на художник", "hat", 38, default, default),
         new("cap", "Каскет", "hat", 30, default, default),
         new("party", "Парти шапка", "hat", 30, default, default),
@@ -106,54 +106,54 @@ public static class Clothes
         new("crown", "Корона на дизайнера", "hat", 158, default, default),
 
         // Тениски (къс ръкав).
-        new("tee_red", "Червена тениска", "shirt", 15, C(214, 74, 70), C(214, 74, 70)),
-        new("tee_white", "Бяла тениска", "shirt", 18, C(245, 245, 240), C(245, 245, 240)),
-        new("tee_stripes", "Тениска на райета", "shirt", 30, C(240, 170, 60), C(250, 240, 220), Pattern.Stripes),
-        new("tee_pink", "Розова тениска", "shirt", 21, C(240, 150, 170), C(240, 150, 170)),
-        new("tee_green_dots", "Зелена тениска на точки", "shirt", 27, C(110, 170, 90), C(250, 240, 200), Pattern.Dots),
+        new("tee_red", "Червена тениска", "shirt", 15, C(179, 56, 49), C(179, 56, 49)),
+        new("tee_white", "Бяла тениска", "shirt", 18, C(255, 255, 255), C(255, 255, 255)),
+        new("tee_stripes", "Тениска на райета", "shirt", 30, C(251, 185, 84), C(255, 244, 230), Pattern.Stripes),
+        new("tee_pink", "Розова тениска", "shirt", 21, C(237, 128, 153), C(237, 128, 153)),
+        new("tee_green_dots", "Зелена тениска на точки", "shirt", 27, C(30, 188, 115), C(255, 236, 183), Pattern.Dots),
 
         // Блузи (дълъг тънък ръкав).
-        new("sailor", "Моряшка блуза", "shirt", 38, C(245, 245, 250), C(60, 90, 170), Pattern.Stripes) { LongSleeves = true },
-        new("hoodie", "Зелен суитшърт", "shirt", 45, C(110, 170, 90), C(110, 170, 90)) { LongSleeves = true },
-        new("designer", "Лилава блуза на дизайнер", "shirt", 75, C(150, 100, 200), C(255, 209, 102), Pattern.Stripes) { LongSleeves = true },
-        new("sweatshirt_gray", "Сив суитшърт", "shirt", 52, C(150, 150, 160), C(150, 150, 160)) { LongSleeves = true },
+        new("sailor", "Моряшка блуза", "shirt", 38, C(255, 255, 255), C(77, 101, 180), Pattern.Stripes) { LongSleeves = true },
+        new("hoodie", "Зелен суитшърт", "shirt", 45, C(30, 188, 115), C(30, 188, 115)) { LongSleeves = true },
+        new("designer", "Лилава блуза на дизайнер", "shirt", 75, C(168, 132, 243), C(251, 185, 84), Pattern.Stripes) { LongSleeves = true },
+        new("sweatshirt_gray", "Сив суитшърт", "shirt", 52, C(155, 171, 178), C(155, 171, 178)) { LongSleeves = true },
 
         // Ризи (дълъг ръкав, иконка с яка).
-        new("plaid_shirt", "Риза каре", "shirt", 52, C(70, 110, 180), C(230, 230, 240), Pattern.Checks) { LongSleeves = true, Collar = true },
-        new("shirt_white", "Бяла риза", "shirt", 38, C(245, 245, 245), C(245, 245, 245)) { LongSleeves = true, Collar = true },
-        new("shirt_denim", "Дънкова риза", "shirt", 45, C(90, 130, 190), C(90, 130, 190)) { LongSleeves = true, Collar = true },
+        new("plaid_shirt", "Риза каре", "shirt", 52, C(77, 101, 180), C(226, 237, 231), Pattern.Checks) { LongSleeves = true, Collar = true },
+        new("shirt_white", "Бяла риза", "shirt", 38, C(255, 255, 255), C(255, 255, 255)) { LongSleeves = true, Collar = true },
+        new("shirt_denim", "Дънкова риза", "shirt", 45, C(77, 155, 230), C(77, 155, 230)) { LongSleeves = true, Collar = true },
 
         // Пуловери (пухкави, дълъг ръкав).
-        new("dots", "Жълт пуловер на точки", "shirt", 60, C(250, 200, 80), C(240, 120, 60), Pattern.Dots) { LongSleeves = true, Fluffy = true },
-        new("sweater_red", "Червен пуловер", "shirt", 52, C(196, 60, 56), C(196, 60, 56)) { LongSleeves = true, Fluffy = true },
-        new("cardigan", "Каре жилетка", "shirt", 68, C(120, 90, 160), C(240, 200, 120), Pattern.Checks) { LongSleeves = true, Fluffy = true },
-        new("sweater_cream", "Кремав пухкав пуловер", "shirt", 68, C(245, 232, 205), C(245, 232, 205)) { LongSleeves = true, Fluffy = true },
-        new("sweater_honey", "Меден пуловер", "shirt", 68, C(232, 170, 70), C(232, 170, 70)) { LongSleeves = true, Fluffy = true },
-        new("sweater_winter", "Зимен пуловер на райета", "shirt", 82, C(200, 55, 60), C(250, 250, 250), Pattern.Stripes) { LongSleeves = true, Fluffy = true },
-        new("sweater_lavender", "Лавандулов пуловер", "shirt", 75, C(180, 160, 220), C(180, 160, 220)) { LongSleeves = true, Fluffy = true },
-        new("sweater_mint", "Ментов пуловер на точки", "shirt", 75, C(150, 215, 190), C(250, 250, 250), Pattern.Dots) { LongSleeves = true, Fluffy = true },
+        new("dots", "Жълт пуловер на точки", "shirt", 60, C(251, 185, 84), C(245, 125, 74), Pattern.Dots) { LongSleeves = true, Fluffy = true },
+        new("sweater_red", "Червен пуловер", "shirt", 52, C(179, 56, 49), C(179, 56, 49)) { LongSleeves = true, Fluffy = true },
+        new("cardigan", "Каре жилетка", "shirt", 68, C(144, 94, 169), C(251, 185, 84), Pattern.Checks) { LongSleeves = true, Fluffy = true },
+        new("sweater_cream", "Кремав пухкав пуловер", "shirt", 68, C(255, 244, 230), C(255, 244, 230)) { LongSleeves = true, Fluffy = true },
+        new("sweater_honey", "Меден пуловер", "shirt", 68, C(251, 185, 84), C(251, 185, 84)) { LongSleeves = true, Fluffy = true },
+        new("sweater_winter", "Зимен пуловер на райета", "shirt", 82, C(179, 56, 49), C(255, 255, 255), Pattern.Stripes) { LongSleeves = true, Fluffy = true },
+        new("sweater_lavender", "Лавандулов пуловер", "shirt", 75, C(234, 173, 237), C(234, 173, 237)) { LongSleeves = true, Fluffy = true },
+        new("sweater_mint", "Ментов пуловер на точки", "shirt", 75, C(143, 248, 226), C(255, 255, 255), Pattern.Dots) { LongSleeves = true, Fluffy = true },
 
-        new("jeans", "Дънки", "pants", 30, C(70, 100, 170), C(70, 100, 170)),
-        new("jeans_blue", "Сини дънки", "pants", 30, C(95, 145, 220), C(95, 145, 220)),
-        new("brown", "Кафяви панталонки", "pants", 21, C(120, 80, 50), C(120, 80, 50)),
-        new("plaid", "Карирани панталони", "pants", 45, C(200, 70, 70), C(60, 50, 60), Pattern.Checks),
-        new("pants_black", "Черни панталони", "pants", 30, C(60, 55, 60), C(60, 55, 60)),
-        new("pants_pink_dots", "Розови на точки", "pants", 38, C(240, 160, 180), C(255, 255, 255), Pattern.Dots),
-        new("pants_cargo", "Зелени карго", "pants", 38, C(110, 130, 80), C(110, 130, 80)),
+        new("jeans", "Дънки", "pants", 30, C(77, 101, 180), C(77, 101, 180)),
+        new("jeans_blue", "Сини дънки", "pants", 30, C(77, 155, 230), C(77, 155, 230)),
+        new("brown", "Кафяви панталонки", "pants", 21, C(76, 62, 36), C(76, 62, 36)),
+        new("plaid", "Карирани панталони", "pants", 45, C(179, 56, 49), C(62, 53, 70), Pattern.Checks),
+        new("pants_black", "Черни панталони", "pants", 30, C(49, 54, 56), C(49, 54, 56)),
+        new("pants_pink_dots", "Розови на точки", "pants", 38, C(237, 128, 153), C(255, 255, 255), Pattern.Dots),
+        new("pants_cargo", "Зелени карго", "pants", 38, C(103, 102, 51), C(103, 102, 51)),
 
-        new("sneakers", "Червени гуменки", "shoes", 30, C(220, 60, 60), C(220, 60, 60)),
-        new("boots", "Жълти ботуши", "shoes", 38, C(250, 200, 60), C(250, 200, 60)),
-        new("slippers", "Розови пантофи", "shoes", 30, C(245, 150, 170), C(255, 255, 255), Pattern.Dots),
-        new("sneakers_blue", "Сини гуменки", "shoes", 30, C(70, 110, 200), C(70, 110, 200)),
-        new("sneakers_white", "Бели маратонки", "shoes", 38, C(240, 240, 240), C(240, 240, 240)),
-        new("shoes_brown", "Кафяви обувки", "shoes", 38, C(110, 70, 40), C(110, 70, 40)),
+        new("sneakers", "Червени гуменки", "shoes", 30, C(232, 59, 59), C(232, 59, 59)),
+        new("boots", "Жълти ботуши", "shoes", 38, C(249, 194, 43), C(249, 194, 43)),
+        new("slippers", "Розови пантофи", "shoes", 30, C(237, 128, 153), C(255, 255, 255), Pattern.Dots),
+        new("sneakers_blue", "Сини гуменки", "shoes", 30, C(77, 101, 180), C(77, 101, 180)),
+        new("sneakers_white", "Бели маратонки", "shoes", 38, C(255, 255, 255), C(255, 255, 255)),
+        new("shoes_brown", "Кафяви обувки", "shoes", 38, C(76, 62, 36), C(76, 62, 36)),
 
-        new("white", "Бели ръкавички", "gloves", 21, C(250, 250, 250), C(250, 250, 250)),
-        new("winter", "Зимни на райета", "gloves", 30, C(90, 140, 210), C(250, 250, 250), Pattern.Stripes) { Fluffy = true },
-        new("garden", "Градинарски", "gloves", 30, C(120, 180, 80), C(120, 180, 80)),
-        new("gloves_red", "Червени ръкавички", "gloves", 22, C(210, 60, 60), C(210, 60, 60)),
-        new("mittens", "Пухкави палчики", "gloves", 38, C(245, 225, 200), C(245, 225, 200)) { Fluffy = true },
-        new("gloves_pink_dots", "Розови на точки", "gloves", 30, C(240, 150, 170), C(255, 255, 255), Pattern.Dots),
+        new("white", "Бели ръкавички", "gloves", 21, C(255, 255, 255), C(255, 255, 255)),
+        new("winter", "Зимни на райета", "gloves", 30, C(77, 155, 230), C(255, 255, 255), Pattern.Stripes) { Fluffy = true },
+        new("garden", "Градинарски", "gloves", 30, C(145, 219, 105), C(145, 219, 105)),
+        new("gloves_red", "Червени ръкавички", "gloves", 22, C(232, 59, 59), C(232, 59, 59)),
+        new("mittens", "Пухкави палчики", "gloves", 38, C(255, 224, 184), C(255, 224, 184)) { Fluffy = true },
+        new("gloves_pink_dots", "Розови на точки", "gloves", 30, C(237, 128, 153), C(255, 255, 255), Pattern.Dots),
 
         // Аксесоари (рисунки на точка): очила при очите, шал/папийонка под брадичката.
         new("round", "Кръгли очила", "glasses", 30, default, default),
@@ -161,27 +161,27 @@ public static class Clothes
         new("heart", "Очила сърчица", "glasses", 45, default, default),
         new("artist", "Очила на художник", "glasses", 60, default, default),
         new("gold", "Жълти очила", "glasses", 45, default, default),
-        new("scarf_red", "Червен шал", "neck", 30, C(214, 74, 70), C(214, 74, 70)) { Icon = "scarf" },
-        new("scarf_stripes", "Шал на райета", "neck", 38, C(90, 140, 210), C(250, 250, 250), Pattern.Stripes) { Icon = "scarf" },
+        new("scarf_red", "Червен шал", "neck", 30, C(179, 56, 49), C(179, 56, 49)) { Icon = "scarf" },
+        new("scarf_stripes", "Шал на райета", "neck", 38, C(77, 155, 230), C(255, 255, 255), Pattern.Stripes) { Icon = "scarf" },
         new("bowtie", "Папийонка", "neck", 30, default, default),
         new("nut_necklace", "Колие с лешник", "neck", 68, default, default),
 
         // Пижамите: облича се сама вечер (виж PetWindow.Furniture.cs). Купуват се като сет
         // (PajamaSets), не поотделно, затова горнището и долнището са скрити.
-        new("pj_top", "Пижама", "shirt", 0, C(150, 190, 235), C(250, 250, 255), Pattern.Dots) { Hidden = true, LongSleeves = true },
-        new("pj_pants", "Пижама", "pants", 0, C(150, 190, 235), C(250, 250, 255), Pattern.Stripes) { Hidden = true },
-        new("pj_pink_top", "Пижама", "shirt", 0, C(245, 170, 190), C(255, 255, 255), Pattern.Dots) { Hidden = true, LongSleeves = true },
-        new("pj_pink_pants", "Пижама", "pants", 0, C(245, 170, 190), C(245, 170, 190)) { Hidden = true },
-        new("pj_stars_top", "Пижама", "shirt", 0, C(50, 60, 120), C(255, 220, 100), Pattern.Dots) { Hidden = true, LongSleeves = true },
-        new("pj_stars_pants", "Пижама", "pants", 0, C(50, 60, 120), C(255, 220, 100), Pattern.Dots) { Hidden = true },
-        new("pj_honey_top", "Пижама", "shirt", 0, C(250, 205, 90), C(240, 150, 60), Pattern.Checks) { Hidden = true, LongSleeves = true },
-        new("pj_honey_pants", "Пижама", "pants", 0, C(250, 205, 90), C(240, 150, 60), Pattern.Checks) { Hidden = true },
-        new("pj_mint_top", "Пижама", "shirt", 0, C(150, 215, 190), C(255, 255, 255), Pattern.Stripes) { Hidden = true, LongSleeves = true },
-        new("pj_mint_pants", "Пижама", "pants", 0, C(150, 215, 190), C(255, 255, 255), Pattern.Stripes) { Hidden = true },
-        new("pj_cloud_top", "Пижама", "shirt", 0, C(245, 240, 230), C(245, 240, 230)) { Hidden = true, LongSleeves = true, Fluffy = true },
-        new("pj_cloud_pants", "Пижама", "pants", 0, C(245, 240, 230), C(245, 240, 230)) { Hidden = true },
-        new("pj_forest_top", "Пижама", "shirt", 0, C(100, 160, 90), C(60, 100, 55), Pattern.Checks) { Hidden = true, LongSleeves = true },
-        new("pj_forest_pants", "Пижама", "pants", 0, C(70, 120, 65), C(70, 120, 65)) { Hidden = true },
+        new("pj_top", "Пижама", "shirt", 0, C(143, 211, 255), C(255, 255, 255), Pattern.Dots) { Hidden = true, LongSleeves = true },
+        new("pj_pants", "Пижама", "pants", 0, C(143, 211, 255), C(255, 255, 255), Pattern.Stripes) { Hidden = true },
+        new("pj_pink_top", "Пижама", "shirt", 0, C(237, 128, 153), C(255, 255, 255), Pattern.Dots) { Hidden = true, LongSleeves = true },
+        new("pj_pink_pants", "Пижама", "pants", 0, C(237, 128, 153), C(237, 128, 153)) { Hidden = true },
+        new("pj_stars_top", "Пижама", "shirt", 0, C(72, 74, 119), C(249, 194, 43), Pattern.Dots) { Hidden = true, LongSleeves = true },
+        new("pj_stars_pants", "Пижама", "pants", 0, C(72, 74, 119), C(249, 194, 43), Pattern.Dots) { Hidden = true },
+        new("pj_honey_top", "Пижама", "shirt", 0, C(251, 185, 84), C(230, 144, 78), Pattern.Checks) { Hidden = true, LongSleeves = true },
+        new("pj_honey_pants", "Пижама", "pants", 0, C(251, 185, 84), C(230, 144, 78), Pattern.Checks) { Hidden = true },
+        new("pj_mint_top", "Пижама", "shirt", 0, C(143, 248, 226), C(255, 255, 255), Pattern.Stripes) { Hidden = true, LongSleeves = true },
+        new("pj_mint_pants", "Пижама", "pants", 0, C(143, 248, 226), C(255, 255, 255), Pattern.Stripes) { Hidden = true },
+        new("pj_cloud_top", "Пижама", "shirt", 0, C(255, 244, 230), C(255, 244, 230)) { Hidden = true, LongSleeves = true, Fluffy = true },
+        new("pj_cloud_pants", "Пижама", "pants", 0, C(255, 244, 230), C(255, 244, 230)) { Hidden = true },
+        new("pj_forest_top", "Пижама", "shirt", 0, C(35, 144, 99), C(84, 126, 100), Pattern.Checks) { Hidden = true, LongSleeves = true },
+        new("pj_forest_pants", "Пижама", "pants", 0, C(35, 144, 99), C(35, 144, 99)) { Hidden = true },
         new("nightcap", "Сънчо шапчица", "hat", 0, default, default) { Hidden = true },
 
         // Предметите в лапата (виж PetWindow.Drinking.cs).
@@ -243,7 +243,7 @@ public static class Clothes
     private static Color Hex(string hex)
     {
         try { return (Color)ColorConverter.ConvertFromString(hex.StartsWith('#') ? hex : "#" + hex); }
-        catch { return C(214, 74, 70); }
+        catch { return C(179, 56, 49); }
     }
 
     /// <summary>Пижамите (сетове): горнище и долнище, с нощната шапка и пантофите. Първата е безплатна.</summary>
@@ -749,7 +749,15 @@ public sealed class Dresser
     /// <summary>Цветът на пиксел от шаблона: контур, сянка, плат, отблясък; пухкавото – с плетка.</summary>
     private static Color Shade(Garment g, Color c, int gray, int rx, int ry)
     {
-        var dark = Color.FromRgb(40, 25, 15);
+        // Всичко – от палитрата: сянката и отблясъкът са най-близките до смесения цвят.
+        c = Palette.Snap(c);
+        var tone = ShadeRaw(g, c, gray, rx, ry);
+        return tone == c ? c : Palette.Shade(c, tone);
+    }
+
+    private static Color ShadeRaw(Garment g, Color c, int gray, int rx, int ry)
+    {
+        var dark = Color.FromRgb(46, 34, 47);
         if (g.Fluffy)
         {
             // Пухкаво: по-мек контур, а платът е на бримки (светли и сенчести точици).

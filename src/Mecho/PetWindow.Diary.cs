@@ -391,7 +391,7 @@ internal sealed class NutPopWindow : System.Windows.Window
             FontWeight = System.Windows.FontWeights.Bold,
             Foreground = color ?? Ui.Honey,
             VerticalAlignment = System.Windows.VerticalAlignment.Center,
-            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = System.Windows.Media.Color.FromRgb(43, 29, 22), ShadowDepth = 2, Direction = 315, BlurRadius = 0, Opacity = 1 },
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = System.Windows.Media.Color.FromRgb(46, 34, 47), ShadowDepth = 2, Direction = 315, BlurRadius = 0, Opacity = 1 },
         };
         row.Children.Add(text);
         var nut = Ui.Icon(icon, 2);

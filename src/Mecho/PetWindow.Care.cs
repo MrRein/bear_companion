@@ -47,8 +47,8 @@ public sealed partial class PetWindow
     private double _nextNeedLine;
 
     // Табелката над мечока: мед – работа/таймер; зелена – почивка между мечо-дората.
-    private static readonly Brush TagWork = Frozen(Color.FromRgb(255, 214, 102));
-    private static readonly Brush TagBreak = Frozen(Color.FromRgb(140, 205, 120));
+    private static readonly Brush TagWork = Frozen(Color.FromRgb(251, 185, 84));
+    private static readonly Brush TagBreak = Frozen(Color.FromRgb(145, 219, 105));
 
     private static Brush Frozen(Color c)
     {

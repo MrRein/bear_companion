@@ -19,12 +19,12 @@ public static class PixelBar
 
     private static Color C(byte r, byte g, byte b) => Color.FromRgb(r, g, b);
 
-    public static readonly Color Outline = C(13, 18, 28);
-    public static readonly Tone Empty = new(C(230, 216, 192), C(214, 190, 150), C(174, 156, 126));   // като старите празни звена
-    public static readonly Tone Good = new(C(178, 215, 155), C(126, 188, 89), C(103, 154, 77));
-    public static readonly Tone Okay = new(C(246, 210, 144), C(240, 180, 70), C(195, 148, 62));
-    public static readonly Tone Honey = new(C(255, 227, 163), C(255, 209, 102), C(207, 171, 87));
-    public static readonly Tone Bad = new(C(234, 156, 150), C(220, 90, 80), C(179, 76, 70));
+    public static readonly Color Outline = C(46, 34, 47);
+    public static readonly Tone Empty = new(C(255, 244, 230), C(255, 224, 184), C(171, 148, 122));   // като старите празни звена
+    public static readonly Tone Good = new(C(178, 186, 144), C(145, 219, 105), C(35, 144, 99));
+    public static readonly Tone Okay = new(C(255, 236, 183), C(251, 185, 84), C(230, 144, 78));
+    public static readonly Tone Honey = new(C(255, 236, 183), C(251, 185, 84), C(162, 169, 71));
+    public static readonly Tone Bad = new(C(252, 167, 144), C(179, 56, 49), C(158, 69, 57));
 
     /// <summary>Цветът на ниво 1–10: червено → жълто → зелено.</summary>
     public static Tone Level(int level)
@@ -44,7 +44,7 @@ public static class PixelBar
     public static BitmapSource Big(int halves, int cells, Tone fill) => RenderFramed(halves, cells, fill.Mid);
 
     /// <summary>Кафявата рамка и преградите (стилът от рисунката на Тут).</summary>
-    public static readonly Color Wood = C(110, 45, 2);
+    public static readonly Color Wood = C(158, 69, 57);
 
     /// <summary>Тонът на звено от основен цвят (както на рисунката: светла ивица, основа, сянка, по-светъл ръб отдолу).</summary>
     private static (Color Base, Color Hi, Color Shade, Color Rim) Shades(Color c) =>
@@ -89,7 +89,7 @@ public static class PixelBar
         const int inner = 4, rows = 7;
         int w = 1 + cells * (inner + 1), h = rows + 2;
         var full = Shades(baseColor);
-        var empty = (Base: C(214, 190, 150), Hi: C(232, 218, 194), Shade: C(194, 168, 128), Rim: C(205, 182, 142));
+        var empty = (Base: C(255, 224, 184), Hi: C(255, 244, 230), Shade: C(171, 148, 122), Rim: C(178, 186, 144));
         var bytes = new byte[w * h * 4];
         void Put(int x, int y, Color c) { int o = (y * w + x) * 4; bytes[o] = c.B; bytes[o + 1] = c.G; bytes[o + 2] = c.R; bytes[o + 3] = 255; }
         for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) Put(x, y, Wood);
@@ -216,22 +216,22 @@ public static class PixelBar
     /// <summary>Цветовете на пълно звено по броя звена (1 – червено … 10 – зелено): основа, светла ивица, сянка.</summary>
     private static readonly (Color Base, Color Light, Color Dark)[] Levels =
     {
-        (C(255, 49, 6), C(255, 215, 201), C(208, 32, 3)),      // 1
-        (C(255, 86, 13), C(255, 222, 202), C(208, 59, 6)),     // 2
-        (C(255, 163, 29), C(255, 238, 204), C(209, 122, 19)),  // 3
-        (C(255, 163, 29), C(255, 238, 204), C(209, 122, 19)),  // 4
-        (C(255, 228, 44), C(255, 250, 207), C(202, 172, 30)),  // 5
-        (C(255, 228, 44), C(255, 250, 207), C(202, 172, 30)),  // 6
-        (C(206, 236, 45), C(255, 253, 204), C(154, 173, 30)),  // 7
-        (C(206, 236, 45), C(255, 253, 204), C(154, 173, 30)),  // 8
-        (C(161, 237, 45), C(252, 254, 203), C(123, 173, 30)),  // 9
-        (C(161, 237, 45), C(252, 254, 203), C(123, 173, 30)),  // 10
+        (C(251, 107, 29), C(253, 203, 176), C(234, 79, 54)),      // 1
+        (C(251, 107, 29), C(253, 203, 176), C(234, 79, 54)),     // 2
+        (C(247, 150, 23), C(255, 224, 184), C(230, 144, 78)),  // 3
+        (C(247, 150, 23), C(255, 224, 184), C(230, 144, 78)),  // 4
+        (C(249, 194, 43), C(255, 236, 183), C(251, 185, 84)),  // 5
+        (C(249, 194, 43), C(255, 236, 183), C(251, 185, 84)),  // 6
+        (C(213, 224, 75), C(255, 236, 183), C(162, 169, 71)),  // 7
+        (C(213, 224, 75), C(255, 236, 183), C(162, 169, 71)),  // 8
+        (C(213, 224, 75), C(255, 236, 183), C(145, 219, 105)),  // 9
+        (C(213, 224, 75), C(255, 236, 183), C(145, 219, 105)),  // 10
     };
 
-    private static readonly Color Ink = C(14, 23, 37), WoodTop = C(192, 143, 99), WoodSide = C(160, 114, 74),
-        WoodLow = C(122, 82, 52), WoodBottom = C(107, 73, 49), Warn = C(236, 79, 45);
+    private static readonly Color Ink = C(46, 34, 47), WoodTop = C(226, 159, 113), WoodSide = C(207, 128, 104),
+        WoodLow = C(76, 62, 36), WoodBottom = C(150, 108, 108), Warn = C(234, 79, 54);
     // Празно звено – отгоре надолу.
-    private static readonly Color[] EmptyRows = { C(215, 198, 168), C(229, 215, 191), C(232, 220, 197), C(229, 215, 191), C(226, 210, 184) };
+    private static readonly Color[] EmptyRows = { C(255, 224, 184), C(255, 244, 230), C(226, 237, 231), C(255, 244, 230), C(253, 203, 176) };
 
     /// <summary>
     /// Лентата (ситост, енергия, страници): filled от cells звена, всички в цвета на level (1–10).

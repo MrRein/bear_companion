@@ -21,15 +21,15 @@ internal static class TaskTags
     /// <summary>Цветовете за избор (големи квадратчета, без рамки).</summary>
     public static readonly Color[] Palette =
     {
-        Color.FromRgb(84, 132, 204), Color.FromRgb(58, 164, 164), Color.FromRgb(98, 168, 82), Color.FromRgb(170, 196, 72),
-        Color.FromRgb(230, 192, 56), Color.FromRgb(222, 150, 54), Color.FromRgb(220, 90, 80), Color.FromRgb(214, 104, 146),
-        Color.FromRgb(146, 108, 196), Color.FromRgb(70, 92, 150), Color.FromRgb(150, 104, 72), Color.FromRgb(128, 128, 136),
+        Color.FromRgb(77, 155, 230), Color.FromRgb(11, 138, 143), Color.FromRgb(30, 188, 115), Color.FromRgb(205, 223, 108),
+        Color.FromRgb(249, 194, 43), Color.FromRgb(251, 185, 84), Color.FromRgb(179, 56, 49), Color.FromRgb(207, 101, 127),
+        Color.FromRgb(144, 94, 169), Color.FromRgb(72, 74, 119), Color.FromRgb(207, 128, 104), Color.FromRgb(127, 112, 138),
     };
 
     private static readonly (string Key, string Name, Color Color)[] Defaults =
     {
-        ("work", "Работа", Color.FromRgb(84, 132, 204)),
-        ("personal", "Лично", Color.FromRgb(98, 168, 82)),
+        ("work", "Работа", Color.FromRgb(77, 155, 230)),
+        ("personal", "Лично", Color.FromRgb(30, 188, 115)),
     };
 
     /// <summary>Старите готови етикети (до 1.0.134) – махат се, ако Тут не ги е сменяла.</summary>
@@ -223,12 +223,12 @@ internal static class TaskCards
     /// <summary>Backlog: групите в реда, в който се показват (като в Sunsama).</summary>
     public static readonly (int Bucket, string Name, string Short, string Letter, Color Color)[] Buckets =
     {
-        (TaskItem.NextWeek, "Следващата седмица", "след седмица", "С", Color.FromRgb(98, 160, 90)),
-        (TaskItem.NextMonth, "Следващия месец", "след месец", "М", Color.FromRgb(140, 178, 80)),
-        (TaskItem.NextQuarter, "Следващото тримесечие", "след 3 месеца", "Т", Color.FromRgb(214, 172, 56)),
-        (TaskItem.NextYear, "Следващата година", "след година", "Г", Color.FromRgb(226, 146, 60)),
-        (TaskItem.SomedayBucket, "Някога", "някога", "Н", Color.FromRgb(120, 140, 162)),
-        (TaskItem.Never, "Никога", "никога", "Х", Color.FromRgb(112, 112, 120)),
+        (TaskItem.NextWeek, "Следващата седмица", "след седмица", "С", Color.FromRgb(35, 144, 99)),
+        (TaskItem.NextMonth, "Следващия месец", "след месец", "М", Color.FromRgb(162, 169, 71)),
+        (TaskItem.NextQuarter, "Следващото тримесечие", "след 3 месеца", "Т", Color.FromRgb(251, 185, 84)),
+        (TaskItem.NextYear, "Следващата година", "след година", "Г", Color.FromRgb(230, 144, 78)),
+        (TaskItem.SomedayBucket, "Някога", "някога", "Н", Color.FromRgb(155, 171, 178)),
+        (TaskItem.Never, "Никога", "никога", "Х", Color.FromRgb(98, 85, 101)),
     };
 
     public static (int Bucket, string Name, string Short, string Letter, Color Color) BucketOf(int bucket) =>
@@ -249,10 +249,10 @@ internal static class TaskCards
     /// <summary>Приоритетите: 2 Важно, 1 Средно, 0 Нормално, -1 Ниско.</summary>
     public static readonly (int Level, string Name, Color Color)[] Priorities =
     {
-        (2, "Важно", Color.FromRgb(220, 90, 80)),
-        (1, "Средно", Color.FromRgb(230, 160, 56)),
-        (0, "Нормално", Color.FromRgb(120, 160, 110)),
-        (-1, "Ниско", Color.FromRgb(150, 150, 160)),
+        (2, "Важно", Color.FromRgb(179, 56, 49)),
+        (1, "Средно", Color.FromRgb(251, 185, 84)),
+        (0, "Нормално", Color.FromRgb(146, 169, 132)),
+        (-1, "Ниско", Color.FromRgb(155, 171, 178)),
     };
 
     public static (int Level, string Name, Color Color) PriorityOf(int level) =>
