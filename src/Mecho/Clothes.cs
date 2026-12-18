@@ -57,6 +57,13 @@ public sealed record Garment(string Id, string Name, string SlotId, int BasePric
     /// </summary>
     public string? Icon { get; init; }
 
+    /// <summary>
+    /// Чия рисунка ползва (hat_&lt;Art&gt;.png, icons/hat_&lt;Art&gt;.png, наместването): за
+    /// цветни варианти на една сива рисунка (бинита, магьоснически шапки, шалове).
+    /// </summary>
+    public string? Art { get; init; }
+    public string ArtId => Art ?? Id;
+
     /// <summary>Картинката в гардероба: assets/clothes/icons/&lt;вид&gt;.png.</summary>
     public string Kind => Icon ?? SlotId switch
     {
@@ -100,8 +107,17 @@ public static class Clothes
     {
         new("beanie", "Шапка с помпон", "hat", 21, C(232, 59, 59), C(255, 255, 255)) { Icon = "hat" },
         // Сивите рисунки (hat_<id>.png и иконката) се оцветяват с цветовете на дрехата.
+        new("beanie_blue", "Синя шапка с помпон", "hat", 21, C(77, 155, 230), C(77, 155, 230)) { Icon = "hat", Art = "beanie" },
+        new("beanie_green", "Зелена шапка с помпон", "hat", 21, C(30, 188, 115), C(30, 188, 115)) { Icon = "hat", Art = "beanie" },
+        new("beanie_honey", "Медена шапка с помпон", "hat", 24, C(249, 194, 43), C(249, 194, 43)) { Icon = "hat", Art = "beanie" },
+        new("beanie_stripes", "Шапка с помпон на райета", "hat", 30, C(232, 59, 59), C(255, 255, 255), Pattern.Stripes) { Icon = "hat", Art = "beanie" },
         new("formal", "Официална шапка", "hat", 45, C(62, 53, 70), C(62, 53, 70)),
+        new("formal_brown", "Кафява официална шапка", "hat", 45, C(135, 68, 90), C(135, 68, 90)) { Art = "formal" },
+        new("formal_gray", "Сива официална шапка", "hat", 45, C(155, 171, 178), C(155, 171, 178)) { Art = "formal" },
         new("wizard", "Магьосническа шапка", "hat", 60, C(144, 94, 169), C(144, 94, 169)),
+        new("wizard_stars", "Звездна магьосническа шапка", "hat", 75, C(77, 101, 180), C(249, 194, 43), Pattern.Dots) { Art = "wizard" },
+        new("wizard_night", "Нощна магьосническа шапка", "hat", 75, C(62, 53, 70), C(255, 236, 183), Pattern.Dots) { Art = "wizard" },
+        new("wizard_red", "Червена магьосническа шапка", "hat", 68, C(179, 56, 49), C(179, 56, 49)) { Art = "wizard" },
         new("chef", "Готварска шапка", "hat", 52, default, default),
         new("crown", "Корона на дизайнера", "hat", 158, default, default),
 
@@ -162,6 +178,9 @@ public static class Clothes
         new("artist", "Очила на художник", "glasses", 60, default, default),
         new("gold", "Жълти очила", "glasses", 45, default, default),
         new("scarf_red", "Червен шал", "neck", 30, C(179, 56, 49), C(179, 56, 49)) { Icon = "scarf" },
+        new("scarf_blue", "Син шал", "neck", 30, C(77, 155, 230), C(77, 155, 230)) { Icon = "scarf", Art = "scarf_red" },
+        new("scarf_green", "Зелен шал", "neck", 30, C(30, 188, 115), C(30, 188, 115)) { Icon = "scarf", Art = "scarf_red" },
+        new("scarf_stripes", "Шал на райета", "neck", 38, C(232, 59, 59), C(255, 255, 255), Pattern.Stripes) { Icon = "scarf", Art = "scarf_red" },
         new("bowtie", "Папийонка", "neck", 30, default, default),
         new("nut_necklace", "Колие с лешник", "neck", 68, default, default),
 
@@ -528,9 +547,9 @@ public sealed class Dresser
         var slot = g.Slot;
         // Своя цветна иконка: assets/clothes/icons/<слот>_<id>.png (hat_crown.png…).
         // Сива – оцветява се с цветовете на дрехата.
-        if (lib.Clothes("icons/" + (slot.Sprite ?? slot.Id) + "_" + g.Id) is { } ownIcon) return TintIfGray(ownIcon, g);
+        if (lib.Clothes("icons/" + (slot.Sprite ?? slot.Id) + "_" + g.ArtId) is { } ownIcon) return TintIfGray(ownIcon, g);
         // Рисунките (шапка, очила, шал) без обща иконка – самата рисунка, която облича.
-        if (slot.Sprite != null && g.Icon == null) return lib.Clothes(slot.Sprite + "_" + g.Id) is { } worn ? TintIfGray(worn, g) : null;
+        if (slot.Sprite != null && g.Icon == null) return lib.Clothes(slot.Sprite + "_" + g.ArtId) is { } worn ? TintIfGray(worn, g) : null;
         // Обща сива иконка: assets/clothes/icons/<вид>.png, оцветена като дрехата.
         if (lib.Clothes("icons/" + g.Kind) is { } icon)
         {
@@ -542,7 +561,7 @@ public sealed class Dresser
             iconCrop.Freeze();
             return iconCrop;
         }
-        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.Id) is { } art ? TintIfGray(art, g) : null;
+        if (slot.Sprite != null) return lib.Clothes(slot.Sprite + "_" + g.ArtId) is { } art ? TintIfGray(art, g) : null;
         var own = Pick(lib.Layer("idle", slot.Layer + "_" + g.Id), 0);
         var mask = own ?? Pick(lib.Layer("idle", slot.Layer), 0);
         if (mask == null) return null;
@@ -668,7 +687,8 @@ public sealed class Dresser
             {
                 // Рисунка на точка: шапка (долният ѝ ред на точката), очила (средата),
                 // шал (горният ред). Без точка в тази анимация (сън) не се слага.
-                var art = lib.Clothes(slot.Sprite + "_" + id);
+                string artId = g?.ArtId ?? id;
+                var art = lib.Clothes(slot.Sprite + "_" + artId);
                 // Сива рисунка (шапка с помпон, шал, официална…) – в цветовете на дрехата;
                 // сънчо шапчицата – в цвета на горнището на пижамата.
                 if (art != null && g != null)
@@ -689,7 +709,7 @@ public sealed class Dresser
                     Anchor.Center => ay - art.PixelHeight / 2,
                     _ => ay,
                 };
-                if (Clothes.Offsets.TryGetValue(slot.Sprite + "_" + id, out var nudge)) { ax += nudge.X; top += nudge.Y; }
+                if (Clothes.Offsets.TryGetValue(slot.Sprite + "_" + artId, out var nudge)) { ax += nudge.X; top += nudge.Y; }
                 // Шал, очила и шапка са под ръцете: лапа пред тялото (слоят
                 // <anim>_front.png) остава отгоре. Снимката е от преди първия аксесоар.
                 if (slot != Clothes.Cup && slot != Clothes.Tool && !frontDone) under ??= (uint[])px.Clone();
