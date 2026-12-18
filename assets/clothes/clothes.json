@@ -12,7 +12,7 @@
   // Шапка, очила и шал искат и рисунка: assets/clothes/hat_<id>.png,
   // glasses_<id>.png или neck_<id>.png (виж README → „Нова дреха“).
   // Наместване на шапки, очила и аксесоари: [надясно, надолу] в пиксели (tools/clothes_sheet.py wear).
-  "offsets": {},
+  "offsets": {"glasses_gold": [0, -1], "hat_beanie": [0, 1], "hat_crown": [0, 1], "hat_formal": [0, 1], "hat_nightcap": [1, 1], "hat_wizard": [0, 1], "neck_bowtie": [0, -1], "neck_nut_necklace": [0, -2], "neck_scarf_red": [0, -2]},
   "garments": [
     { "id": "tee_navy", "name": "Синя тениска на райета", "slot": "shirt", "price": 20, "color": "#3c5aa0", "color2": "#f5f5fa", "pattern": "stripes", "sleeves": "short" },
     { "id": "mint_mittens", "name": "Ментови ръкавички", "slot": "gloves", "price": 16, "color": "#8fd6b4", "color2": "#8fd6b4", "pattern": "" }
