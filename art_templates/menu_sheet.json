@@ -16,8 +16,6 @@
   "button_honey_down": [136, 104, 12, 12],
   "button_honey_flat": [0, 130, 12, 12],
   "button_on": [14, 130, 12, 12],
-  "cell_empty": [28, 130, 5, 6],
-  "cell_good": [35, 130, 5, 6],
   "tile": [42, 130, 24, 24],
   "tile_hover": [68, 130, 24, 24],
   "tile_art": [94, 130, 16, 16],

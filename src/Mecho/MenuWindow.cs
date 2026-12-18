@@ -1826,16 +1826,8 @@ public sealed class MenuWindow : Window
             head.Children.Add(star);
             head.Children.Add(new TextBlock { Text = goal.Text, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             inner.Children.Add(head);
-            const int segments = 10;
-            int filled = (int)Math.Floor((double)goal.Have / goal.Target * segments);
             var track = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6 * U, 0, 0) };
-            for (int i = 0; i < segments; i++)
-                track.Children.Add(new Border
-                {
-                    Width = 4 * P, Height = 4 * P, Margin = new Thickness(0, 0, i < segments - 1 ? -P : 0, 0),
-                    BorderBrush = Ink, BorderThickness = Flat,
-                    Background = i < filled ? Good : Empty,
-                }.Skinned(i < filled ? "cell_good" : "cell_empty"));
+            track.Children.Add(ProgressBar((double)goal.Have / goal.Target, 31));
             string progress = goal.Target >= 60 ? $"{goal.Have / 60}/{goal.Target / 60} ч" : $"{goal.Have}/{goal.Target}";
             track.Children.Add(new TextBlock { Text = progress, Foreground = Muted, Margin = new Thickness(6 * U, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
             inner.Children.Add(track);
@@ -2008,28 +2000,9 @@ public sealed class MenuWindow : Window
         if (!done)
         {
             double frac = _pet.ProjectProgress;
-            if (PixelBar.Progress(24, frac) is { } sample)
-            {
-                // Рисуваната лента (progress_bar.png), разтегната по ширината на картата.
-                var img = new Image { Height = sample.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2 * U, 0, 0) };
-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
-                var holder = new Border { Child = img };
-                holder.SizeChanged += (_, e) =>
-                {
-                    int cols = Math.Max(5, (int)(e.NewSize.Width / P));
-                    if (PixelBar.Progress(cols, frac) is { } bmp) { img.Source = bmp; img.Width = cols * P; }
-                };
-                inner.Children.Add(holder);
-            }
-            else
-            {
-            var bar = new Grid { Height = 12 * U, Margin = new Thickness(0, 2 * U, 0, 0) };
-            bar.Children.Add(new Border { CornerRadius = new CornerRadius(6 * U), Background = Empty, BorderBrush = Ink, BorderThickness = new Thickness(Math.Max(1, P / 2)) });
-            var fill = new Border { CornerRadius = new CornerRadius(5 * U), Background = Good, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(Math.Max(1, P / 2)) };
-            bar.SizeChanged += (_, e) => fill.Width = Math.Max(0, (e.NewSize.Width - 2 * Math.Max(1, P / 2)) * frac);
-            bar.Children.Add(fill);
+            var bar = ProgressBar(frac);
+            bar.Margin = new Thickness(0, 2 * U, 0, 0);
             inner.Children.Add(bar);
-            }
         }
         // Под лентата – етапът (удебелен).
         var stageRow = Line("pencil", done ? _pet.CurrentProject.DoneText : $"Етап „{pr.Info.Name}“", true);
@@ -2584,6 +2557,35 @@ public sealed class MenuWindow : Window
     /// Какво дава храната: иконка и зелени звенца (или червени – колко взима); едно звено – 10.
     /// Посочиш ли – сега колко е и колко ще стане.
     /// </summary>
+    /// <summary>
+    /// Лентата за прогрес (progress_bar.png, разтегната): с cols – точно толкова пиксела широка,
+    /// без – по цялата ширина на мястото. Ако я няма – проста лента от кода.
+    /// </summary>
+    private static FrameworkElement ProgressBar(double frac, int? cols = null)
+    {
+        frac = Math.Clamp(double.IsFinite(frac) ? frac : 0, 0, 1);
+        if (PixelBar.Progress(cols ?? 24, frac) is { } sample)
+        {
+            var img = new Image { Source = sample, Height = sample.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+            if (cols is int c) { img.Width = c * P; return img; }
+            var holder = new Border { Child = img };
+            holder.SizeChanged += (_, e) =>
+            {
+                int w = Math.Max(5, (int)(e.NewSize.Width / P));
+                if (PixelBar.Progress(w, frac) is { } bmp) { img.Source = bmp; img.Width = w * P; }
+            };
+            return holder;
+        }
+        var bar = new Grid { Height = 12 * U, VerticalAlignment = VerticalAlignment.Center };
+        if (cols is int cw) bar.Width = cw * P;
+        bar.Children.Add(new Border { CornerRadius = new CornerRadius(6 * U), Background = Empty, BorderBrush = Ink, BorderThickness = new Thickness(Math.Max(1, P / 2)) });
+        var fill = new Border { CornerRadius = new CornerRadius(5 * U), Background = Good, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(Math.Max(1, P / 2)) };
+        bar.SizeChanged += (_, e) => fill.Width = Math.Max(0, (e.NewSize.Width - 2 * Math.Max(1, P / 2)) * frac);
+        bar.Children.Add(fill);
+        return bar;
+    }
+
     private static UIElement GainOnly(string icon, double gain, double now, string what)
     {
         bool minus = gain < 0;
@@ -2730,13 +2732,8 @@ public sealed class MenuWindow : Window
             info.Children.Add(new TextBlock { Text = goal.Name, FontWeight = FontWeights.Bold });
             info.Children.Add(new TextBlock { Text = goal.Description, Foreground = Muted, TextWrapping = TextWrapping.Wrap });
             var track = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-            for (int i = 0; i < Segments; i++)
-                track.Children.Add(new Border
-                {
-                    Width = 4 * P, Height = 4 * P, Margin = new Thickness(0, 0, i < Segments - 1 ? -P : 0, 0),
-                    BorderBrush = Ink, BorderThickness = Flat,
-                    Background = i < filled ? Good : Empty,
-                }.Skinned(i < filled ? "cell_good" : "cell_empty"));
+            double frac = (double)s.Hazelnuts / Math.Max(1, goalPrice);
+            track.Children.Add(ProgressBar(frac, 31));
             info.Children.Add(track);
             row.Children.Add(info);
             _goalBox.Children.Add(row);

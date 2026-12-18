@@ -10,8 +10,6 @@
   "button_honey_down": {"slice": [2, 3, 2, 2], "pad": [1, 2, 1, 1]},
   "button_honey_flat": {"slice": [2, 2, 2, 2], "pad": [1, 1, 1, 1]},
   "button_on": {"slice": [2, 3, 2, 2], "pad": [1, 2, 1, 1]},
-  "cell_empty": {"slice": [2, 2, 2, 2], "pad": [1, 1, 1, 1]},
-  "cell_good": {"slice": [2, 2, 2, 2], "pad": [1, 1, 1, 1], "recolor": false},
   "tile": {"slice": [6, 6, 6, 6], "pad": [1, 1, 1, 1]},
   "tile_hover": {"slice": [6, 6, 6, 6], "pad": [1, 1, 1, 1]},
   "tile_art": {"slice": [4, 4, 4, 4], "pad": [1, 1, 1, 1]},
