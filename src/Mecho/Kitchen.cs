@@ -211,7 +211,7 @@ public static class Kitchen
     /// Картинките им са в art_templates/off/ (не се свалят с играта).
     /// За да се върне: махни го оттук и върни картинките му от art_templates/off/ в assets/.
     /// </summary>
-    public static readonly HashSet<string> Off = new() { Feeder, Lamp };
+    public static readonly HashSet<string> Off = new() { Feeder, Lamp, Headphones, Trampoline };
 
     public static bool IsOff(string id) => Off.Contains(id);
 
@@ -220,6 +220,8 @@ public static class Kitchen
     {
         [Feeder] = new[] { "feeder.", "item.feeder." },
         [Lamp] = new[] { "lamp.", "item.lamp." },
+        [Headphones] = new[] { "item.headphones." },
+        [Trampoline] = new[] { "scene.trampoline.", "poke.trampoline", "memory.hobby.trampoline", "MissedTrampoline", "SuperBounce", "item.trampoline." },
         [YogaMat] = new[] { "scene.yoga.", "poke.yoga", "desire.yoga", "memory.hobby.yoga", "item.yoga_mat." },
     };
 
