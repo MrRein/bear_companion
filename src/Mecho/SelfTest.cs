@@ -140,13 +140,14 @@ public static class SelfTest
             var breakfast = new Mecho.Core.OpinionInput("cook", "soup_veg", new HashSet<string> { "heavy" }, DateTime.Today.AddHours(8), 70, 70, false, false, false);
             if (op.Evaluate(breakfast).Stance is not (Mecho.Core.Stance.Grumbles or Mecho.Core.Stance.Refuses)) throw new Exception("манджа на закуска – без мнение");
             // Откъде е: наградата от сандъчето помни сандъчето.
-            if (Backdrops.All.FirstOrDefault(b => b.Price > 0 && !Backdrops.Owns(pet.Save, b)) is { } bg)
+            if (Clothes.All.FirstOrDefault(g => !g.Hidden && g.Price > 0 && !pet.Save.OwnedClothes.Contains(g.Id)) is { } cloth)
             {
                 bool wardrobe = pet.Save.Owned.Contains(Kitchen.Wardrobe);
                 if (!wardrobe) pet.Save.Owned.Add(Kitchen.Wardrobe);
-                pet.SelfTestGrant("bg:" + bg.Id, "от сандъчето на „Проба“");
-                if (pet.Journal.OriginOf("bg_" + bg.Id)?.From != "от сандъчето на „Проба“") throw new Exception("не помни откъде е тапетът: " + pet.Journal.OriginOf("bg_" + bg.Id)?.From);
-                if (pet.OriginNote("bg_" + bg.Id) is not { } note || !note.StartsWith("От сандъчето")) throw new Exception("няма подсказка откъде е");
+                pet.SelfTestGrant("cloth:" + cloth.Id, "от сандъчето на „Проба“");
+                if (pet.Journal.OriginOf(cloth.Id)?.From != "от сандъчето на „Проба“") throw new Exception("не помни откъде е дрехата: " + pet.Journal.OriginOf(cloth.Id)?.From);
+                if (pet.OriginNote(cloth.Id) is not { } note || !note.StartsWith("От сандъчето")) throw new Exception("няма подсказка откъде е");
+                pet.Save.OwnedClothes.Remove(cloth.Id);
                 if (!wardrobe) pet.Save.Owned.Remove(Kitchen.Wardrobe);
             }
         }, 300);
@@ -163,10 +164,10 @@ public static class SelfTest
             if (!pet.ProjectRewardPlan(0).Contains("up:" + Kitchen.Desk) || !pet.ProjectRewardPlan(1).Contains("up:" + Kitchen.Easel)
                 || !pet.ProjectRewardPlan(5).Contains("up:" + Kitchen.Wardrobe)) throw new Exception("наградите на зинчето");
             if (!pet.ProjectRewardPlan(5).Contains("rank:wood_1")) throw new Exception("във финалното сандъче няма награда за проект (дървено жълъдче I)");
-            if (PetWindow.RankFor(1) != "wood_1" || PetWindow.RankFor(4) != "wood_4" || PetWindow.RankFor(5) != "stone_1" || PetWindow.RankFor(9) != "bronze_1" || PetWindow.RankFor(32) != "amethyst_4"
-                || PetWindow.RankFor(34) != "ruby_1" || PetWindow.RankFor(39) != "ruby_3" || PetWindow.RankFor(40) != "ruby_4" || PetWindow.RankFor(80) != "ruby_4")
+            if (PetWindow.RankFor(1) != "wood_1" || PetWindow.RankFor(4) != "wood_4" || PetWindow.RankFor(5) != "stone_1" || PetWindow.RankFor(9) != "bronze_1" || PetWindow.RankFor(12) != "bronze_4"
+                || PetWindow.RankFor(80) != "bronze_4")
                 throw new Exception("наградите за проекти по брой");
-            if (PetWindow.RankTiers.Length != 36 || PetWindow.RankName("gold_2") != "Златно жълъдче II" || PetWindow.RankNormalize("mythril") != "amethyst_1")
+            if (PetWindow.RankTiers.Length != 12 || PetWindow.RankName("stone_2") != "Каменно жълъдче II" || PetWindow.RankNormalize("ruby_3") != "bronze_4" || PetWindow.RankNormalize("mythril") != "bronze_4")
                 throw new Exception("жълъдчетата: имена/стари значки");
             foreach (var (tid, _) in PetWindow.RankTiers)
                 if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "assets", "ui", PetWindow.RankIcon(tid) + ".png"))) throw new Exception("липсва картинка " + tid);

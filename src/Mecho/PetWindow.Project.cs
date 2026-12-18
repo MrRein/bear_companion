@@ -193,13 +193,12 @@ public sealed partial class PetWindow
 
     /// <summary>
     /// Наградата за проекти – жълъдче, което пада от финалното сандъче и сменя предишното.
-    /// 9 материала × 4 стъпки (I, II, III, ★): всеки завършен проект – една стъпка; първо е дървото,
-    /// Рубин е по-бавен и Рубин ★ е на 40-ия проект (assets/ui/title_&lt;материал&gt;_&lt;1–4&gt;.png).
+    /// Засега 3 материала × 4 стъпки (I, II, III, ★): всеки завършен проект – една стъпка; дърво, камък,
+    /// бронз (assets/ui/title_&lt;материал&gt;_&lt;1–4&gt;.png). Следващите материали се добавят тук.
     /// </summary>
     public static readonly (string Mat, string Name)[] RankMaterials =
     {
-        ("wood", "Дървено"), ("stone", "Каменно"), ("bronze", "Бронзово"), ("silver", "Сребърно"), ("gold", "Златно"),
-        ("emerald", "Емералдово"), ("diamond", "Диамантено"), ("amethyst", "Аметистово"), ("ruby", "Рубинено"),
+        ("wood", "Дървено"), ("stone", "Каменно"), ("bronze", "Бронзово"),
     };
 
     public static readonly (string Id, int From)[] RankTiers = BuildRankTiers();
@@ -211,9 +210,7 @@ public sealed partial class PetWindow
         foreach (var (mat, _) in RankMaterials)
             for (int n = 1; n <= 4; n++)
             {
-                list.Add(($"{mat}_{n}", from));
-                // Рубин: I – 29–30, II – 31–32, III – 33–35, ★ – 36.
-                from += mat == "ruby" ? n switch { 1 or 2 => 2, 3 => 3, _ => 1 } : 1;
+                list.Add(($"{mat}_{n}", from++));
             }
         return list.ToArray();
     }
@@ -231,12 +228,13 @@ public sealed partial class PetWindow
     /// <summary>Иконката на жълъдчето.</summary>
     public static string RankIcon(string id) => "title_" + RankNormalize(id);
 
-    /// <summary>Стари значки (stone, bronze… mythril) – най-близкото жълъдче.</summary>
+    /// <summary>Стари значки (stone, bronze… mythril) и махнатите материали – най-близкото жълъдче.</summary>
     public static string RankNormalize(string id) =>
         RankTiers.Any(t => t.Id == id) ? id : id switch
         {
-            "stone" => "stone_1", "bronze" => "bronze_1", "silver" => "silver_1", "gold" => "gold_1",
-            "emerald" => "emerald_1", "diamond" => "diamond_1", "mythril" => "amethyst_1", _ => "wood_1",
+            "stone" => "stone_1", "bronze" => "bronze_1",
+            _ when id.Split('_')[0] is "silver" or "gold" or "emerald" or "diamond" or "amethyst" or "ruby" or "mythril" => RankTiers[^1].Id,
+            _ => "wood_1",
         };
 
     /// <summary>Цветът на нивото (светлият тон за плочката, тъмният за рамката) – взети от жълъдчето.</summary>
@@ -245,12 +243,6 @@ public sealed partial class PetWindow
         "wood" => (Rgb(239, 163, 100), Rgb(144, 67, 86)),
         "stone" => (Rgb(176, 156, 128), Rgb(79, 66, 50)),
         "bronze" => (Rgb(240, 150, 100), Rgb(96, 36, 23)),
-        "silver" => (Rgb(160, 192, 214), Rgb(50, 69, 76)),
-        "gold" => (Rgb(236, 176, 40), Rgb(90, 52, 4)),
-        "emerald" => (Rgb(90, 200, 70), Rgb(22, 65, 7)),
-        "diamond" => (Rgb(70, 214, 240), Rgb(4, 64, 73)),
-        "amethyst" => (Rgb(228, 110, 228), Rgb(63, 16, 69)),
-        "ruby" => (Rgb(240, 100, 110), Rgb(70, 14, 24)),
         _ => (Rgb(236, 176, 40), Rgb(90, 52, 4)),
     };
 
