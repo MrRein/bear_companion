@@ -198,6 +198,33 @@ public static class Clothes
     /// GitHub). Дреха със същото id заменя вградената. Шапка, очила и шал искат и
     /// рисунка (hat_&lt;id&gt;.png и т.н.); без нея не се показват.
     /// </summary>
+    /// <summary>
+    /// Наместване на шапка, очила и аксесоар: [надясно, надолу] в пиксели спрямо обичайното
+    /// място (clothes.json → offsets; прави се с tools/clothes_sheet.py wear / import-wear).
+    /// </summary>
+    public static readonly Dictionary<string, (int X, int Y)> Offsets = LoadOffsets();
+
+    private static Dictionary<string, (int X, int Y)> LoadOffsets()
+    {
+        var map = new Dictionary<string, (int X, int Y)>();
+        try
+        {
+            string path = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "clothes", "clothes.json");
+            if (!System.IO.File.Exists(path)) return map;
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path),
+                new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            if (!doc.RootElement.TryGetProperty("offsets", out var offs)) return map;
+            foreach (var o in offs.EnumerateObject())
+                if (o.Value.ValueKind == System.Text.Json.JsonValueKind.Array && o.Value.GetArrayLength() == 2)
+                    map[o.Name] = (o.Value[0].GetInt32(), o.Value[1].GetInt32());
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex);
+        }
+        return map;
+    }
+
     private static Garment[] WithCatalog(Garment[] builtIn)
     {
         var all = builtIn.ToList();
@@ -662,6 +689,7 @@ public sealed class Dresser
                     Anchor.Center => ay - art.PixelHeight / 2,
                     _ => ay,
                 };
+                if (Clothes.Offsets.TryGetValue(slot.Sprite + "_" + id, out var nudge)) { ax += nudge.X; top += nudge.Y; }
                 // Шал, очила и шапка са под ръцете: лапа пред тялото (слоят
                 // <anim>_front.png) остава отгоре. Снимката е от преди първия аксесоар.
                 if (slot != Clothes.Cup && slot != Clothes.Tool && !frontDone) under ??= (uint[])px.Clone();

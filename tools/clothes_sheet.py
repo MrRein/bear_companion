@@ -6,6 +6,8 @@
     python tools/clothes_sheet.py import done_art/clothes_sheet_new.png
     python tools/clothes_sheet.py hold          hold_sheet: само синята точка – какво държи в лапите
     python tools/clothes_sheet.py import-hold   чете го (done_art/hold_sheet.png)
+    python tools/clothes_sheet.py wear          wear_sheet: шапките, очилата и аксесоарите на мечето
+    python tools/clothes_sheet.py import-wear   чете го (done_art/wear_sheet.png): новите рисунки и местата им
 
 art_templates/clothes_sheet.png – мечокът без дрехи, кадрите един до друг, по
 един ред на анимация (размерът е 1:1, пиксел за пиксел). Тут го отваря в
@@ -328,8 +330,122 @@ def import_hold(path):
     print("Нови точки:", ", ".join(done) or "няма промени")
 
 
+# ── Наместване на шапки, очила и аксесоари (wear_sheet) ──
+# Мечокът (стоящ, idle) е полупрозрачен, а рисунката – плътна, на мястото, където я слага
+# програмата. Тут я мести (или прерисува) и качва листа; при import-wear всичко плътно в
+# клетката е новата рисунка, а разликата от обичайното място отива в clothes.json → offsets.
+WEAR_SLOTS = (("hat", "head", "bottom"), ("glasses", "face", "center"), ("neck", "neck", "top"))
+WCELL_W, WCELL_H, WBEAR_X, WBEAR_Y, WLABEL = 48, 56, 8, 20, 14
+CLOTHES = os.path.join(ROOT, "assets", "clothes")
+
+
+def wear_items():
+    import re
+    src = open(os.path.join(ROOT, "src", "Mecho", "Clothes.cs"), encoding="utf-8").read()
+    names = dict(re.findall(r'new\("(\w+)", "([^"]+)", "(?:hat|glasses|neck)"', src))
+    rows = []
+    for slot, layer, rule in WEAR_SLOTS:
+        ids = sorted(f[len(slot) + 1:-4] for f in os.listdir(CLOTHES) if f.startswith(slot + "_") and f.endswith(".png"))
+        rows.append([(slot, layer, rule, i, names.get(i, i)) for i in ids])
+    return rows
+
+
+def wear_offsets():
+    import re
+    txt = open(os.path.join(CLOTHES, "clothes.json"), encoding="utf-8").read()
+    m = re.search(r'"offsets"\s*:\s*(\{[^}]*\})', txt)
+    return {k: tuple(v) for k, v in json.loads(m.group(1)).items()} if m else {}
+
+
+def wear_point(layer):
+    im = Image.open(os.path.join(CLOTHES, "layers", f"idle_{layer}.png")).convert("RGBA").crop((0, 0, SIZE, SIZE))
+    for i, p in enumerate(im.getdata()):
+        if p[3]:
+            return i % SIZE, i // SIZE
+
+
+def wear_place(rule, ax, ay, w, h):
+    top = ay - h + 1 if rule == "bottom" else ay - h // 2 if rule == "center" else ay
+    return ax - w // 2, top
+
+
+def export_wear(out="wear_sheet"):
+    rows = wear_items()
+    offs = wear_offsets()
+    cols = max(len(r) for r in rows)
+    sheet = Image.new("RGBA", (cols * WCELL_W, len(rows) * (WCELL_H + WLABEL)), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(sheet)
+    bear = Image.open(os.path.join(BEAR, "idle.png")).convert("RGBA").crop((0, 0, SIZE, SIZE))
+    ghost = bear.copy()
+    ghost.putalpha(bear.getchannel("A").point(lambda a: 110 if a else 0))
+    cells = []
+    for r, row in enumerate(rows):
+        for c, (slot, layer, rule, gid, name) in enumerate(row):
+            x0, y0 = c * WCELL_W, r * (WCELL_H + WLABEL)
+            sheet.alpha_composite(ghost, (x0 + WBEAR_X, y0 + WBEAR_Y))
+            art = Image.open(os.path.join(CLOTHES, f"{slot}_{gid}.png")).convert("RGBA")
+            ax, ay = wear_point(layer)
+            px, py = wear_place(rule, ax, ay, art.width, art.height)
+            dx, dy = offs.get(f"{slot}_{gid}", (0, 0))
+            sheet.alpha_composite(art, (x0 + WBEAR_X + px + dx, y0 + WBEAR_Y + py + dy))
+            draw.text((x0 + 1, y0 + WCELL_H + 1), gid[:9], fill=(90, 90, 90, 255))
+            cells.append({"file": f"{slot}_{gid}", "layer": layer, "rule": rule, "x": x0, "y": y0})
+    sheet.save(os.path.join(OUTDIR, out + ".png"))
+    json.dump(cells, open(os.path.join(OUTDIR, out + ".json"), "w"), indent=1)
+    print("art_templates/" + out + ".png –", len(cells), "неща")
+
+
+def import_wear(path, out="wear_sheet"):
+    import re
+    cells = json.load(open(os.path.join(OUTDIR, out + ".json")))
+    sheet = Image.open(path).convert("RGBA")
+    offs = wear_offsets()
+    changed = []
+    for cell in cells:
+        box = (cell["x"], cell["y"], cell["x"] + WCELL_W, cell["y"] + WCELL_H)
+        part = sheet.crop(box)
+        part.putalpha(part.getchannel("A").point(lambda a: 255 if a == 255 else 0))
+        bb = part.getbbox()
+        if not bb:
+            continue
+        art = part.crop(bb)
+        ax, ay = wear_point(cell["layer"])
+        px, py = wear_place(cell["rule"], ax, ay, art.width, art.height)
+        off = (bb[0] - WBEAR_X - px, bb[1] - WBEAR_Y - py)
+        target = os.path.join(CLOTHES, cell["file"] + ".png")
+        old = Image.open(target).convert("RGBA")
+        same = old.size == art.size and all((a[3] == 0 and b[3] == 0) or a == b for a, b in zip(old.getdata(), art.getdata()))
+        if not same:
+            # Със същите пиксели (само изрязана) – старата рисунка остава, местото е в offsets.
+            ob = old.getbbox()
+            if not (ob and old.crop(ob).size == art.size and all((a[3] == 0 and b[3] == 0) or a == b for a, b in zip(old.crop(ob).getdata(), art.getdata()))):
+                art.save(target)
+            else:
+                art = old
+                px, py = wear_place(cell["rule"], ax, ay, art.width, art.height)
+                off = (bb[0] - ob[0] - WBEAR_X - px, bb[1] - ob[1] - WBEAR_Y - py)
+        if tuple(offs.get(cell["file"], (0, 0))) != off:
+            changed.append(cell["file"])
+        if off == (0, 0):
+            offs.pop(cell["file"], None)
+        else:
+            offs[cell["file"]] = off
+    txt = open(os.path.join(CLOTHES, "clothes.json"), encoding="utf-8").read()
+    line = '"offsets": {' + ", ".join(f'"{k}": [{v[0]}, {v[1]}]' for k, v in sorted(offs.items())) + "},"
+    if re.search(r'"offsets"\s*:\s*\{[^}]*\},?', txt):
+        txt = re.sub(r'"offsets"\s*:\s*\{[^}]*\},?', line, txt)
+    else:
+        txt = txt.replace('  "garments": [', "  // Наместване на шапки, очила и аксесоари: [надясно, надолу] в пиксели (tools/clothes_sheet.py wear).\n  " + line + '\n  "garments": [')
+    open(os.path.join(CLOTHES, "clothes.json"), "w", encoding="utf-8").write(txt)
+    print("Преместени:", ", ".join(changed) or "няма")
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["hold"]:
+    if sys.argv[1:2] == ["wear"]:
+        export_wear()
+    elif sys.argv[1:2] == ["import-wear"]:
+        import_wear(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "done_art", "wear_sheet.png"))
+    elif sys.argv[1:2] == ["hold"]:
         export_hold()
     elif sys.argv[1:2] == ["import-hold"]:
         import_hold(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "done_art", "hold_sheet.png"))

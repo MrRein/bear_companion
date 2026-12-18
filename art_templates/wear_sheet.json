@@ -1,0 +1,100 @@
+[
+ {
+  "file": "hat_beanie",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 0,
+  "y": 0
+ },
+ {
+  "file": "hat_chef",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 48,
+  "y": 0
+ },
+ {
+  "file": "hat_crown",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 96,
+  "y": 0
+ },
+ {
+  "file": "hat_formal",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 144,
+  "y": 0
+ },
+ {
+  "file": "hat_nightcap",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 192,
+  "y": 0
+ },
+ {
+  "file": "hat_wizard",
+  "layer": "head",
+  "rule": "bottom",
+  "x": 240,
+  "y": 0
+ },
+ {
+  "file": "glasses_artist",
+  "layer": "face",
+  "rule": "center",
+  "x": 0,
+  "y": 70
+ },
+ {
+  "file": "glasses_gold",
+  "layer": "face",
+  "rule": "center",
+  "x": 48,
+  "y": 70
+ },
+ {
+  "file": "glasses_heart",
+  "layer": "face",
+  "rule": "center",
+  "x": 96,
+  "y": 70
+ },
+ {
+  "file": "glasses_round",
+  "layer": "face",
+  "rule": "center",
+  "x": 144,
+  "y": 70
+ },
+ {
+  "file": "glasses_sun",
+  "layer": "face",
+  "rule": "center",
+  "x": 192,
+  "y": 70
+ },
+ {
+  "file": "neck_bowtie",
+  "layer": "neck",
+  "rule": "top",
+  "x": 0,
+  "y": 140
+ },
+ {
+  "file": "neck_nut_necklace",
+  "layer": "neck",
+  "rule": "top",
+  "x": 48,
+  "y": 140
+ },
+ {
+  "file": "neck_scarf_red",
+  "layer": "neck",
+  "rule": "top",
+  "x": 96,
+  "y": 140
+ }
+]
