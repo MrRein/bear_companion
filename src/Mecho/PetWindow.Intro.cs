@@ -46,7 +46,7 @@ public sealed partial class PetWindow
                             _peeking = false;
                             Play("happy");
                             Say($"А! Здравей, {_save.OwnerName}. Аз съм Мечо. Ще бъда твоя помощник.", 5);
-                            Later(7, EndIntro);
+                            Later(5, EndIntro);
                         }));
                     });
                 });
@@ -61,6 +61,7 @@ public sealed partial class PetWindow
         if (!_intro) return;
         _intro = false;
         _peeking = false;
+        HideBubble();   // поздравът си отива, идва балончето на обиколката
         ClampX();
         if (!_save.TutorialDone && !SelfTest.Running) StartTutorial();
     }

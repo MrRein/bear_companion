@@ -86,9 +86,10 @@ public sealed class TutorialOverlay
         Show(text, target, new[] { (button, (Action)Stop, false) });
 
     /// <summary>Стъпка с бутони (напред, избор, „Стига“…). Бутон с Do = null – спира обиколката.</summary>
-    public void Show(string text, Func<Rect?> target, IReadOnlyList<(string Label, Action? Do, bool Primary)> buttons, string? place = null, Func<Rect?>? area = null)
+    public void Show(string text, Func<Rect?> target, IReadOnlyList<(string Label, Action? Do, bool Primary)> buttons, string? place = null, Func<Rect?>? area = null, bool frame = true)
     {
         _place = place;
+        _showFrame = frame;
         _area = area;
         // Плавно: новото балонче изплува (не се появява рязко).
         _panel.BeginAnimation(UIElement.OpacityProperty, null);
@@ -107,6 +108,8 @@ public sealed class TutorialOverlay
         _timer.Start();
         Update();
     }
+
+    private bool _showFrame = true;
 
     public void Close()
     {
@@ -136,7 +139,8 @@ public sealed class TutorialOverlay
             _frame.Width = r.Width;
             _frame.Height = r.Height;
             _frame.Opacity = 0.75 + 0.25 * Math.Sin(_phase);
-            if (!_frame.IsVisible) _frame.Show();
+            if (!_showFrame) { if (_frame.IsVisible) _frame.Hide(); }   // само балончето до него, без квадратче
+            else if (!_frame.IsVisible) _frame.Show();
             screen = AreaOf(t);
             PlacePanel(r, screen);
         }

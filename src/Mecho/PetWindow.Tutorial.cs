@@ -25,7 +25,7 @@ public sealed partial class PetWindow
 
     private static readonly TutorialStep[] TutorialSteps =
     {
-        new("Здравей, Тутник. Аз съм твоето персонално помощно Мечо. Дошъл съм да ти правя компания като работиш и да си работим заедно. Ще се опитам да ти помагам да се концентрираш и да си следиш задачите. Големият ти Мечок ме поръча и ето ме, той е виновен, че съм тук... хах. Е, ще трябва да ми даваш тук-там да тъпкам и да посънчвам, но ще се опитам да не прекалявам и да не съм супер досаден. Искаш ли да те преведа през различните неща, които можем да правим заедно?",
+        new("Като твое персонално помощно Мече мога да помагам с най-различни неща, но и ще искам разни работи хих, тъпчовци примерно. Искаш ли да те преведа през различните неща, които можем да правим заедно?",
             "bear", Choices: new[] { "Да, хайде.", "Не мерси, ще го измисля сама." }),
         new("Добре, цъкни върху мен с десен бутон, за да отвориш менюто.", "bear", Until: "menu"),
         new("Това е менюто и ще правиш повечето неща от тук.", "menu", Next: true),
@@ -209,7 +209,8 @@ public sealed partial class PetWindow
             if (s.Next) buttons.Add((s.Button ?? "Напред →", () => TutorialEvent("next"), true));
         }
         _tutorial.Show(step == 0 || s.Last ? text : text + $"  ({step}/{TutorialSteps.Length - 2})", () => TutorialTarget(target), buttons, s.Place,
-            area: () => MenuIsOpen && target != "bear" ? _menu!.TutorialTarget("menu") : null);
+            area: () => MenuIsOpen && target != "bear" ? _menu!.TutorialTarget("menu") : null,
+            frame: step != 0);   // първата (след сценката) – само балончето до мечока, без квадратче
         // Менюто – цялото на екрана, а нещото, за което се говори – превъртяно да се вижда.
         // Два пъти: веднага и след като новата страница се нарисува.
         if (MenuIsOpen && !target.StartsWith("newtask") && target is not ("bear" or "none"))
