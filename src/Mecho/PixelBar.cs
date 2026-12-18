@@ -297,6 +297,7 @@ public static class PixelBar
         cells = Math.Clamp(cells, 1, 10);
         string key = $"mini2|{cells}|{minus}";
         if (Cache.TryGetValue(key, out var hit)) return hit;
+        if (MiniArt(cells, minus) is { } art) return Cache[key] = art;
         var lv = Levels[minus ? 0 : 9];
         int w = 1 + cells * 3, h = 5;
         var px = new Color?[w, h];
@@ -310,6 +311,38 @@ public static class PixelBar
                 px[x, 1] = lv.Light; px[x, 2] = lv.Base; px[x, 3] = lv.Dark;
             }
         return Cache[key] = Bitmap(px, w, h);
+    }
+
+    /// <summary>
+    /// Звената от картинка (gain.png): горе – плюс, звено, две звена; долу – минус, звено, две звена.
+    /// Знакът отпред, после звеното толкова пъти, колкото трябва (съседните делят една колона).
+    /// </summary>
+    private static BitmapSource? MiniArt(int cells, bool minus)
+    {
+        if (UiSkin.Sheet("gain") is not { Frames.Count: >= 6 } sheet) return null;
+        var sign = sheet.Frames[minus ? 3 : 0];
+        var cell = sheet.Frames[minus ? 4 : 1];
+        int step = Math.Max(1, cell.Width - 1);
+        int h = Math.Max(sign.Height, cell.Height);
+        int w = sign.Width + 1 + step * cells + 1;
+        int stride = w * 4;
+        var px = new byte[h * stride];
+        void Blit(System.Windows.Int32Rect r, int dx)
+        {
+            int dy = (h - r.Height) / 2;
+            for (int y = 0; y < r.Height; y++)
+                for (int x = 0; x < r.Width; x++)
+                {
+                    int s = (r.Y + y) * sheet.Stride + (r.X + x) * 4;
+                    if (sheet.Px[s + 3] == 0) continue;
+                    Array.Copy(sheet.Px, s, px, (dy + y) * stride + (dx + x) * 4, 4);
+                }
+        }
+        Blit(sign, 0);
+        for (int i = 0; i < cells; i++) Blit(cell, sign.Width + 1 + i * step);
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
+        bmp.Freeze();
+        return bmp;
     }
 
     // ── Лентата от картинка: assets/ui/menu/default/bar.png ──
