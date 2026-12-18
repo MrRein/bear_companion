@@ -190,6 +190,7 @@ public sealed partial class PetWindow : Window
         _sprite.MouseRightButtonDown += OnRightDown;
         _sprite.MouseRightButtonUp += OnRightUp;
 
+        _introPending = !save.FirstRunDone && !SelfTest.Running;   // TrayIcon вдига FirstRunDone след нас
         var primary = SystemParameters.WorkArea;
         _x = double.IsNaN(save.X) ? primary.Left + primary.Width * 0.75 : save.X;
         _y = double.IsNaN(save.Y) ? primary.Bottom : save.Y;
@@ -278,7 +279,12 @@ public sealed partial class PetWindow : Window
             : newDay ? Lines.Greeting(_save.OwnerName)
             : _startAway >= 0.33 ? Lines.GreetingBack(_save.OwnerName)
             : R.Pick("greet.restart", _save.OwnerName);
-        if (_save.SleepingByChoice)
+        if (_introPending)
+        {
+            _introPending = false;
+            StartIntro();
+        }
+        else if (_save.SleepingByChoice)
         {
             // Спеше в леглото, което сам беше сложил (ядрото го прибра при пускането): пак е под него.
             if (Kitchen.Owns(_save, Kitchen.Bed) && !FurniturePlaced(Kitchen.Bed)) CoreEngine.Bus.Send(new Mecho.Core.PlaceItem(Kitchen.Bed, Mecho.Core.PlacedBy.Bear, _x));
@@ -300,7 +306,7 @@ public sealed partial class PetWindow : Window
             Say(hello);
         }
         UpdateLayoutAndWindow();
-        MaybeStartTutorial();
+        if (!_intro) MaybeStartTutorial();   // след сценката тя сама пуска обиколката
         Later(30, WarmSpareWindows);   // furniture/radio windows made ahead, in idle time
         _timer.Start();
     }

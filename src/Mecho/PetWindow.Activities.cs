@@ -81,6 +81,7 @@ public sealed partial class PetWindow
     /// </summary>
     private void ChooseActivity()
     {
+        if (_intro) return;   // сценката при първото пускане
         // Дълго без работа: сяда, а после прави някое хоби (виж PetWindow.Free.cs).
         if (FreeCycleStep()) return;
 

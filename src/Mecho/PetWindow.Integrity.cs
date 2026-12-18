@@ -27,7 +27,7 @@ public sealed partial class PetWindow
         if (_walkingBack && _state != BearState.Walk) _walkingBack = false;
 
         // Наполовина зад ръба без причина (прекъснато надничане) повече от 3 с: влиза.
-        bool peekOk = _giftRun != GiftRun.None || _state == BearState.Walk || (_state == BearState.Busy && _anim is "idle" or "happy");
+        bool peekOk = _intro || _giftRun != GiftRun.None || _state == BearState.Walk || (_state == BearState.Busy && _anim is "idle" or "happy");
         if (_peeking && !peekOk)
         {
             if (_strayPeekSince < 0) _strayPeekSince = now;

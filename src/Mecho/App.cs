@@ -17,6 +17,9 @@ public static class Program
             return SelfTest.Run();
         }
 
+        // От флашката (подаръкът): настанява се в своята папка и се пуска оттам.
+        if (Installer.MaybeInstallFromUsb()) return 0;
+
         // Само един мечок наведнъж.
         using var mutex = new Mutex(true, "Mecho.SingleInstance", out bool first);
         if (!first) return 0;
