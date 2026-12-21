@@ -2151,7 +2151,8 @@ public sealed partial class PetWindow
                 if (tiers.Length != ProjectStages.Length || tiers.Count(c => c == 'N') != 7 || tiers.Count(c => c == 'S') != 5 || tiers.Count(c => c == 'G') != 3 || tiers[^1] != 'X'
                     || tiers.Take(ProjectStages.Length / 2).Contains('G')) throw new Exception("сандъчетата не са подредени както трябва: " + tiers);
                 // Работата по етапа: при масичката (ако я има), иначе бюрото.
-                if (StageNeeds(3) != Kitchen.BoardGame || StageNeeds(7) != Kitchen.Easel || StageNeeds(8) != Kitchen.Computer) throw new Exception("етапите искат други неща");
+                if (StageNeeds(3) != Kitchen.BoardGame || StageNeeds(7) != Kitchen.Easel || StageNeeds(8) != Kitchen.Desk) throw new Exception("етапите искат други неща");
+                if (ProjectDefs.Any(d => d.Stages.Any(s => s.Needs == Kitchen.Computer))) throw new Exception("работи на компютъра (той е за почивка – работата е на лаптопа на бюрото)");
                 _focusItem = Kitchen.BoardGame;
                 if (Kitchen.Owns(_save, Kitchen.BoardGame) && FurnishingFor(Scenes.Focus)?.Kind != Kitchen.BoardGame) throw new Exception("работата по етапа не е при масичката");
                 _focusItem = null;
