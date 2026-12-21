@@ -58,7 +58,7 @@ public sealed partial class PetWindow
         new("Цъкни Фокус.", Nav + MenuWindow.PageFocus, Until: "page:" + MenuWindow.PageFocus),
         new("Това е доста важно. От тук можеш да си пускаш мечо-дорота и таймери за работа. Има различни конфигурации мечо-доро и поредност да се пускат по няколко пъти подред. Като си ги пускаш за работа, ни носят лешници.", "page", Next: true),
         new("Остана малко – цъкни Календара.", Nav + MenuWindow.PageCalendar, Until: "page:" + MenuWindow.PageCalendar),
-        new("Тук можеш да следиш задачите си в различни варианти – знаеш как работи календар. Също можеш да си свържеш Google Calendar и да ти излизат тук нещата от него.", "page", Next: true),
+        new("Тук можеш да следиш задачите си в различни варианти – знаеш как работи календар.", "page", Next: true),
         new("Цъкни Чакащи.", Nav + MenuWindow.PageBacklog, Until: "page:" + MenuWindow.PageBacklog),
         new("Това са задачи, които още не знаеш къде да разпределиш. Ако знаеш, че ще има нещо, което трябва да свършиш в бъдеще, но не знаеш кога, можеш да го сложиш тук.", "page", Next: true),
         new("Цъкни Преглед.", Nav + MenuWindow.PageReview, Until: "page:" + MenuWindow.PageReview),
