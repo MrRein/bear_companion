@@ -72,7 +72,7 @@ public static class Scenes
         R.Get("scene.desk.during"),
         R.Get("scene.desk.end"))
     { Doing = "работя на бюрото", Name = "Работи на бюрото", Icon = "tasks", Needs = new[] { Kitchen.Desk }, Item = Kitchen.Desk,
-      Cycle = new[] { "focus", "focus_write", "write_sit", "read" } };
+      Cycle = new[] { "focus", "draw", "focus_write", "write_sit", "read" } };
 
     /// <summary>Пише в тефтера (без предмет).</summary>
     public static readonly Scene Write = new("write", "stool", null, 0, "write",
@@ -513,7 +513,7 @@ public sealed partial class PetWindow
 
     /// <summary>Анимацията на кътчето: нарисуваната или временната (Fallback).</summary>
     private string SceneAnim(Scene scene) =>
-        scene == Scenes.Focus && _focusItem != null ? FocusAnims[0]
+        scene == Scenes.Focus ? FocusAnims[0]
         : scene.Fallback != null && !_lib.Has(scene.Anim) ? scene.Fallback : scene.Anim;
 
     private void LeaveScene()

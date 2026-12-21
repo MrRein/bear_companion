@@ -76,6 +76,8 @@ public sealed partial class PetWindow
         if (a.Kind == "plant") return (CareSpot, _plantSide < 0);
         double cx = r.Left + r.Width / 2;
         if (a.Seat) return (cx, false);
+        if (a.Kind == Kitchen.Desk)   // зад бюрото, винаги отляво (до ръба на екрана – колкото може)
+            return (Math.Max(cx - DeskSeatOffset, AreaAt(cx, r.Bottom - 1).Left + HalfWidth), false);
         int side = _x < cx ? -1 : 1;
         var area = AreaAt(cx, r.Bottom - 1);
         double spot = cx + side * (r.Width / 2 + a.Gap);
@@ -133,6 +135,7 @@ public sealed partial class PetWindow
         if (!_anchorWalk && near)
         {
             if (furniture && _facingLeft != faceLeft) _facingLeft = faceLeft;
+            if (a.Kind == Kitchen.Desk && Math.Abs(_x - spot) > 0.5) _x = spot;   // точно зад бюрото (focus/draw са на различно място)
             return false;
         }
         if (Math.Abs(_x - spot) > PixelSize)

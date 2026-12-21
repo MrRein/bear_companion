@@ -611,9 +611,10 @@ public sealed partial class PetWindow
         if (CheckFoodWhileWorking()) return;
         if (IsExhausted)
         {
-            if (_anim != "focus_tired")
+            string tired = _focusItem == null && Kitchen.Owns(_save, Kitchen.Desk) ? "focus_tired" : "write_sit_tired";
+            if (_anim != tired)
             {
-                _anim = "focus_tired";
+                _anim = tired;
                 _animTime = 0;
                 Say(Lines.Pick(Lines.WorkTired, _save.OwnerName), 4);
             }
@@ -623,7 +624,7 @@ public sealed partial class PetWindow
         _nextFocusSwitch = now + 45 + _rng.Next(75);
         // Работи: мисли, пише в тефтера, чете (ненарисуваните още – прескача).
         var anims = FocusAnims.Where(_lib.Has).ToArray();
-        if (anims.Length == 0) anims = new[] { "focus" };
+        if (anims.Length == 0) anims = new[] { "write_sit" };
         string next = anims[_rng.Next(anims.Length)];
         if (next == "think" && _rng.Next(3) == 0) Emote("idea");
         if (next != _anim)

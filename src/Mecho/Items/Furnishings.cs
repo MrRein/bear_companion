@@ -50,7 +50,7 @@ public sealed partial class PetWindow
     {
         _furnishings = new[]
         {
-            new Furnishing { Kind = Kitchen.Desk, Noun = "бюрото", Title = "Бюро", Art = () => Furniture.CurrentArt(_save, Kitchen.Desk), W = 24, H = 22 },
+            new Furnishing { Kind = Kitchen.Desk, Noun = "бюрото", Title = "Бюро", Art = DeskArt, W = 24, H = 22 },
             new Furnishing { Kind = Kitchen.Computer, Noun = "компютъра", Title = "Компютър", Art = () => "computer", W = 20, H = 22 },
             new Furnishing { Kind = Kitchen.Easel, Noun = "статива", Title = "Статив", Art = EaselArt, W = 18, H = 36 },
             new Furnishing { Kind = Kitchen.BoardGame, Noun = "настолната игра", Title = "Настолна игра", Art = () => "table_board", W = 20, H = 16 },
@@ -72,6 +72,28 @@ public sealed partial class PetWindow
 
     /// <summary>Сложена ли е на земята (от Тут или от мечока).</summary>
     public bool FurniturePlaced(string kind) => Kitchen.Owns(_save, kind) && PlacementOf(kind).Placed;
+
+    /// <summary>
+    /// Бюрото: докато мечокът работи с „focus“ на него – с лаптопа отгоре (desk_laptop: същото
+    /// бюро на същото място, лаптопът стърчи наляво към мечока).
+    /// </summary>
+    private string DeskArt()
+    {
+        string desk = Furniture.CurrentArt(_save, Kitchen.Desk);
+        if (!AtDeskWith("focus")) return desk;
+        return SpriteLibrary.PropFile(desk + "_laptop") != null ? desk + "_laptop" : "desk_laptop";
+    }
+
+    /// <summary>Седи на бюрото (стигнал е, не е вдигнат) и анимацията е тази (или _tired).</summary>
+    private bool AtDeskWith(string anim) =>
+        _inScene && _scene != null && SceneItem(_scene) == Kitchen.Desk && _state == BearState.Couch && !_anchorWalk && _placing == null
+        && (_anim == anim || _anim == anim + "_tired");
+
+    /// <summary>
+    /// Къде седи мечокът зад бюрото (от средата му наляво, в пиксели): бюрото е пред него.
+    /// Както на рисунките на Тут: рисува (draw) – 8, на лаптопа (focus) – 10.
+    /// </summary>
+    private double DeskSeatOffset => (_anim.StartsWith("focus") && !_anim.StartsWith("focus_write") ? 10 : 8) * PixelSize;
 
     /// <summary>Мебелта на кътчето (ако е купена), или null.</summary>
     private Furnishing? FurnishingFor(Scene scene) =>

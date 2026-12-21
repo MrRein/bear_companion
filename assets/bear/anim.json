@@ -109,6 +109,16 @@
       "fps": 8,
       "loop": true
     },
+    "draw": {
+      "file": "draw.png",
+      "fps": 6,
+      "loop": true
+    },
+    "draw_tired": {
+      "file": "draw_tired.png",
+      "fps": 6,
+      "loop": true
+    },
     "bounce": {
       "file": "bounce.png",
       "fps": 6,

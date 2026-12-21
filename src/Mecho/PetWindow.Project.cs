@@ -538,7 +538,9 @@ public sealed partial class PetWindow
         Kitchen.BoardGame => new[] { "doing_sit", "doing_sit", "think", "write_sit" },
         Kitchen.Easel => new[] { "doing_sit", "doing_sit", "think" },
         Kitchen.Computer => new[] { "game", "game", "think" },
-        _ => new[] { "focus", "focus", "think", "focus_write", "write_sit", "read" },
+        // focus (с лаптопа) и draw (рисува върху бюрото) – само на бюрото; без бюро – тефтер и книжка.
+        _ when Kitchen.Owns(_save, Kitchen.Desk) => new[] { "focus", "focus", "draw", "think", "focus_write", "write_sit", "read" },
+        _ => new[] { "write_sit", "think", "read" },
     };
 
     private string GameTitle => _save.GameName.Length > 0 ? "„" + _save.GameName + "“" : CurrentProject == ZineProject ? "зинчето" : "играта";

@@ -3021,6 +3021,22 @@ public sealed partial class PetWindow
             _anim = "focus";
             UpdateScene(Now);
             if (_seatProp == null) throw new Exception("седна, а столчето не се върна");
+            // focus – лаптопът е на бюрото; draw – рисува върху бюрото (без лаптоп). Седи зад бюрото, отляво.
+            UpdateFurnishings();
+            var deskF = FurnishingOf(Kitchen.Desk)!;
+            if (!deskF.Shown.EndsWith("_laptop")) throw new Exception("работи на лаптопа, а на бюрото го няма (" + deskF.Shown + ")");
+            if (deskF.Window is { } dw && Math.Abs(_x - (dw.Bounds.Left + dw.Bounds.Width / 2 - 10 * PixelSize)) > 1 && _x > Area.Left + HalfWidth + 1)
+                throw new Exception("на лаптопа не седи точно зад бюрото");
+            _anim = "draw";
+            UpdateScene(Now);
+            UpdateFurnishings();
+            if (deskF.Shown.EndsWith("_laptop")) throw new Exception("рисува, а лаптопът още е на бюрото");
+            if (deskF.Window is { } dw2 && Math.Abs(_x - (dw2.Bounds.Left + dw2.Bounds.Width / 2 - 8 * PixelSize)) > 1 && _x > Area.Left + HalfWidth + 1)
+                throw new Exception("рисува, а не седи точно зад бюрото");
+            // Без бюро мечо-дорото не пуска focus/draw (няма на какво).
+            _save.Owned.Remove(Kitchen.Desk);
+            if (FocusAnims.Any(a => a is "focus" or "draw")) throw new Exception("без бюро работи на лаптоп/рисува във въздуха");
+            _save.Owned.Add(Kitchen.Desk);
             // Продаден компютър насред играта: става (проверява се в следващата стъпка).
             LeaveScene();
             StartScene(Scenes.Gaming, quiet: true);
