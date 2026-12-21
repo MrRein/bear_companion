@@ -397,13 +397,30 @@ public static class PixelBar
 
     /// <summary>
     /// Малката лента на проекта от листа progress_bar.png (рисувана на ръка): първият кадър – пълна,
-    /// последният – празна. Разтяга се до width пиксела (крайщата по 2 пиксела остават), а
+    /// последният – празна. С повече от 2 кадъра (клетки) – кадърът по frac, в истинския си размер.
+    /// Иначе се разтяга до width пиксела (крайщата по 2 пиксела остават), а
     /// пълното е отляво – колкото frac. Null, ако листа го няма.
     /// </summary>
     public static BitmapSource? Progress(int width, double frac)
     {
         if (UiSkin.Sheet("progress_bar") is not { Frames.Count: >= 2 } sheet) return null;
         var (src, stride, frames) = sheet;
+        // Лента от клетки (кадър за всяко пълнене: първият – пълна, последният – празна):
+        // не се разтяга – взима се кадърът, който е най-близо до frac.
+        if (frames.Count > 2)
+        {
+            int steps = frames.Count - 1;
+            int k = (int)Math.Round(Math.Clamp(frac, 0, 1) * steps);
+            if (frac > 0 && k == 0) k = 1;
+            if (frac < 1 && k == steps) k = steps - 1;
+            var fr = frames[steps - k];
+            var cell = new byte[fr.Width * fr.Height * 4];
+            for (int y = 0; y < fr.Height; y++)
+                Array.Copy(src, (fr.Y + y) * stride + fr.X * 4, cell, y * fr.Width * 4, fr.Width * 4);
+            var seg = BitmapSource.Create(fr.Width, fr.Height, 96, 96, PixelFormats.Bgra32, null, cell, fr.Width * 4);
+            seg.Freeze();
+            return seg;
+        }
         System.Windows.Int32Rect full = frames[0], empty = frames[^1];
         int fw = Math.Min(full.Width, empty.Width), h = Math.Min(full.Height, empty.Height);
         const int edge = 2;

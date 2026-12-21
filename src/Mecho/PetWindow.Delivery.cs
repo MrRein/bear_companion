@@ -249,6 +249,7 @@ public sealed partial class PetWindow
         var food = Kitchen.Foods.FirstOrDefault(f => f.Id == id);
         if (food == null || Kitchen.HasRecipe(food, _save)) return;
         _save.Owned.Add(Kitchen.RecipeId(food));
+        if (_save.FirstRunDone && tool != Kitchen.Table) _save.GlowNew.Add(food.Id);   // нов уред – новата му рецепта свети
         // Ако тъкмо събираше страници за нея, почва следващата.
         if (_save.NextRecipe == id)
         {

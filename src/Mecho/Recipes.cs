@@ -65,6 +65,7 @@ public static class Recipes
         var unknown = Unknown(s);
         if (unknown.Length > 0) next = unknown[Rng.Next(unknown.Length)];
         s.Owned.Add(Kitchen.RecipeId(next));
+        s.GlowNew.Add(next.Id);   // свети в „Храна“, докато не я посочиш
         s.NextRecipe = null;
         s.RecipePages = 0;
         Next(s);

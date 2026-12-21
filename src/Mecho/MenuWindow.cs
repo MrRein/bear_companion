@@ -2484,7 +2484,20 @@ public sealed class MenuWindow : Window
                 }
             }
             // Сърчице горе вдясно в картинката: това му се яде.
-            grid.Children.Add(MakeTile(WithShadow(_pet.FoodMenuImage(f)), f.Name, effects, action, locked, why, heart: wishes.Contains(f), artWidth: 120 * U));
+            var tile = MakeTile(WithShadow(_pet.FoodMenuImage(f)), f.Name, effects, action, locked, why, heart: wishes.Contains(f), artWidth: 120 * U);
+            // Нова рецепта: свети в жълто, докато не минеш с мишката през нея (после – никога вече).
+            if (s.GlowNew.Contains(f.Id))
+            {
+                tile.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(249, 194, 43), BlurRadius = 18 * U, ShadowDepth = 0, Opacity = 1 };
+                var glowFood = f;
+                tile.MouseEnter += (_, _) =>
+                {
+                    if (!s.GlowNew.Remove(glowFood.Id)) return;
+                    tile.Effect = null;
+                    _pet.Persist();
+                };
+            }
+            grid.Children.Add(tile);
         }
         BuildRecipeProgress();
     }
@@ -2512,8 +2525,8 @@ public sealed class MenuWindow : Window
             FontWeight = FontWeights.Bold,
             VerticalAlignment = VerticalAlignment.Center,
         });
-        // Страниците – пикселни звена в мед (като лентите горе).
-        var pages = BarImage(PixelBar.Bar(Math.Min(s.RecipePages, need), need, 5, warn: false));
+        // Страниците – лентата за прогрес (progress_bar.png), като при проекта и целите.
+        var pages = ProgressBar((double)Math.Min(s.RecipePages, need) / need);
         pages.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(pages);
         row.Children.Add(new TextBlock { Text = $"  {s.RecipePages}/{need} страници", VerticalAlignment = VerticalAlignment.Center });
@@ -2568,7 +2581,9 @@ public sealed class MenuWindow : Window
         {
             var img = new Image { Source = sample, Height = sample.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
-            if (cols is int c) { img.Width = c * P; return img; }
+            // Лента от клетки: в истинския си размер (не се разтяга).
+            if (cols is int c) { img.Width = (sample.PixelWidth == c ? c : sample.PixelWidth) * P; return img; }
+            if (UiSkin.Sheet("progress_bar") is { Frames.Count: > 2 }) { img.Width = sample.PixelWidth * P; return img; }
             var holder = new Border { Child = img };
             holder.SizeChanged += (_, e) =>
             {

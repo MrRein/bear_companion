@@ -32,6 +32,7 @@ public sealed class SaveData
     public bool StartWithWindows { get; set; } = true;
     public bool FirstRunDone { get; set; }
     public bool TutorialDone { get; set; }                       // обиколката „Как се живее с Мечо?“ е показана
+    public HashSet<string> GlowNew { get; set; } = new();        // нови рецепти (id на храната): светят в „Храна“, докато не ги посочиш
     public DateTime LastSeen { get; set; }
 
     // Грижа (0–100)
