@@ -51,6 +51,12 @@ public static class Conversations
         _ => 0,
     };
 
+    /// <summary>
+    /// Въпросникът (anketi.txt) и разговорите (razgovori.txt) – засега изключени: при цъкане
+    /// са само вградените теми. true – пак се ползват.
+    /// </summary>
+    public const bool UseTextTalks = false;
+
     public static ChatQuestion Next(PetWindow pet)
     {
         var s = pet.Save;
@@ -98,11 +104,11 @@ public static class Conversations
         }
 
         // Понякога – въпрос от въпросника (за Тут: как рисува, какво обича…).
-        if (pet.MaybeSurvey() is { } survey) return survey;
+        if (UseTextTalks && pet.MaybeSurvey() is { } survey) return survey;
 
         // Вградените теми и обикновените разговори от razgovori.txt (без скорошните).
         var topics = Topics.Select(t => t.Ask)
-            .Concat(Talks.TopLevel.Select(t => (Func<PetWindow, ChatQuestion>)(p => Talks.Ask(p, t))))
+            .Concat((UseTextTalks ? Talks.TopLevel : Array.Empty<Talks.Talk>()).Select(t => (Func<PetWindow, ChatQuestion>)(p => Talks.Ask(p, t))))
             .ToList();
         int i, tries = 0;
         do i = Rng.Next(topics.Count);
