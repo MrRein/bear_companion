@@ -21,7 +21,15 @@ public static class Program
         if (Installer.MaybeInstallFromUsb()) return 0;
 
         // Само един мечок наведнъж.
-        using var mutex = new Mutex(true, "Mecho.SingleInstance", out bool first);
+        var mutex = new Mutex(true, "Mecho.SingleInstance", out bool first);
+        // „Презареди картинките“: старият мечок още се затваря – чакаме го (до 15 с).
+        for (int i = 0; !first && args.Contains("--restart") && i < 75; i++)
+        {
+            mutex.Dispose();
+            Thread.Sleep(200);
+            mutex = new Mutex(true, "Mecho.SingleInstance", out first);
+        }
+        using var _ = mutex;
         if (!first) return 0;
 
         // Мечокът почти не товари процесора (0,1%), но когато компютърът е зает (пишеш,

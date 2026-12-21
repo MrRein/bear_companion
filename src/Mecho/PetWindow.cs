@@ -931,6 +931,31 @@ public sealed partial class PetWindow : Window
         }
     }
 
+    /// <summary>
+    /// „Презареди картинките“ (Още): записва и се пуска наново – така всички картинки
+    /// (мечокът, дрехите, менюто, иконките) се четат пак от файловете.
+    /// </summary>
+    public void ReloadImages()
+    {
+        if (Environment.ProcessPath is not string exe) return;
+        PersistNow();
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--restart")
+            {
+                UseShellExecute = false,
+                WorkingDirectory = System.IO.Path.GetDirectoryName(exe)!,
+            });
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex);
+            Say("Не успях да се презаредя.");
+            return;
+        }
+        Application.Current.Shutdown();
+    }
+
     public async Task InstallUpdate()
     {
         if (!_updater.IsAvailable || _updater.IsBusy) return;

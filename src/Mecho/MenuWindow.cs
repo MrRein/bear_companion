@@ -4482,7 +4482,13 @@ public sealed class MenuWindow : Window
             Hide();
             _pet.StartTutorial();
         }, icon: "question");
-        foreach (var b in new[] { tutorial, _updateButton, reset, hide, dev })
+        // Обновени картинки във файловете (assets): мечокът се пуска наново за секунда-две и ги чете пак.
+        var reload = Button("Презареди картинките", () =>
+        {
+            Hide();
+            _pet.ReloadImages();
+        }, icon: "picture");
+        foreach (var b in new[] { tutorial, _updateButton, reload, reset, hide, dev })
         {
             b.HorizontalAlignment = HorizontalAlignment.Stretch;
             b.HorizontalContentAlignment = HorizontalAlignment.Left;
