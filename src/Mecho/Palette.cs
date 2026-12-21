@@ -83,6 +83,54 @@ public static class Palette
         return Color.FromArgb(target.A, best.R, best.G, best.B);
     }
 
+    /// <summary>
+    /// Схемата за дрехите (примерът с 16-те тениски): основен цвят → сянка, горен контур и долен
+    /// (най-тъмен) контур. Всяка дреха взима най-близката схема до основния си цвят.
+    /// </summary>
+    private static readonly (uint Base, uint Shade, uint Top, uint Deep)[] RampTable =
+    {
+        (0xFB6B1D, 0xE83B3B, 0x7A3045, 0x57293F),
+        (0xF79617, 0xFB6B1D, 0xAE2334, 0x6E2727),
+        (0xF9C22B, 0xF79617, 0xB33831, 0x6E2727),
+        (0x91DB69, 0x1EBC73, 0x165A4C, 0x313638),
+        (0x8FD3FF, 0x4D9BE6, 0x484A77, 0x323353),
+        (0xEAADED, 0xA884F3, 0x6B3E75, 0x45293F),
+        (0xA884F3, 0x905EA9, 0x45293F, 0x2E222F),
+        (0x8FF8E2, 0x30E1B9, 0x0B8A8F, 0x0B5E65),
+        (0xFCA790, 0xF68181, 0xC32454, 0x831C5D),
+        (0xD5E04B, 0xA2A947, 0x676633, 0x4C3E24),
+        (0xB2BA90, 0x92A984, 0x374E4A, 0x313638),
+        (0xFBB954, 0xE6904E, 0x9E4539, 0x7A3045),
+        (0xE29F71, 0xCF8068, 0x87445A, 0x57293F),
+        (0x7F708A, 0x694F62, 0x3E3546, 0x2E222F),
+        (0xC7DCD0, 0x9BABB2, 0x694F62, 0x3E3546),
+        (0xFFFFFF, 0xC7DCD0, 0x7F708A, 0x694F62),
+    };
+
+    private static Color C(uint v) => Color.FromRgb((byte)(v >> 16), (byte)(v >> 8), (byte)v);
+
+    /// <summary>Схемата на дреха: най-близкият основен цвят от примера (по Lab), ако е достатъчно близо.</summary>
+    public static (Color Base, Color Shade, Color Top, Color Deep) Ramp(Color c)
+    {
+        var (l, a, b) = Lab(c);
+        var best = RampTable[0];
+        double bd = double.MaxValue;
+        foreach (var r in RampTable)
+        {
+            var (rl, ra, rb) = Lab(C(r.Base));
+            double d = (rl - l) * (rl - l) + (ra - a) * (ra - a) + (rb - b) * (rb - b);
+            if (d < bd) { bd = d; best = r; }
+        }
+        // Цвят, който го няма в примера (червено, тъмносиньо…): същият вид схема от стъпалата на палитрата.
+        if (bd > 100)
+        {
+            var own = Snap(c);
+            var (dark, _) = Ladder(own);
+            return (own, dark[0], dark[2], dark[3]);
+        }
+        return (C(best.Base), C(best.Shade), C(best.Top), C(best.Deep));
+    }
+
     private static readonly Dictionary<uint, (Color[] Dark, Color[] Light)> Ladders = new();
     private static readonly Color Ink = Color.FromRgb(46, 34, 47);
 

@@ -803,7 +803,7 @@ public sealed class Dresser
                     int rx = x + 64, ry = y + 64;
                     if (levels[(int)((m >> 16) & 0xFF)] == -4 || (edge[y * w + x] && levels[(int)((m >> 16) & 0xFF)] < 0))
                     {
-                        var o = Outline(g);
+                        var o = Outline(g, y == 0 || src[(y - 1) * w + x] >> 24 == 0);
                         px[y * w + x] = (m & 0xFF000000u) | ((uint)o.R << 16) | ((uint)o.G << 8) | o.B;
                         continue;
                     }
@@ -836,7 +836,6 @@ public sealed class Dresser
         int top = refY;
         var levels = GrayLevels(mask);
         var edge = Edges(mask, mw, mh);
-        var outline = Outline(g);
 
         for (int y = 0; y < mh; y++)
         {
@@ -847,6 +846,7 @@ public sealed class Dresser
                 int gray = (int)((m >> 16) & 0xFF);
                 if (levels[gray] == -4 || (edge[y * mw + x] && levels[gray] < 0))
                 {
+                    var outline = Outline(g, y == 0 || mask[(y - 1) * mw + x] >> 24 == 0);
                     px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)outline.R << 16) | ((uint)outline.G << 8) | outline.B;
                     continue;
                 }
@@ -896,18 +896,26 @@ public sealed class Dresser
     /// <summary>Цветът на пиксел от сивия шаблон по нивото му (GrayLevels); пухкавото – с плетка.</summary>
     private static Color Shade(Garment g, Color c, int level, int rx, int ry)
     {
-        c = Palette.Snap(c);
-        var (dark, light) = Palette.Ladder(c);
-        if (g.Fluffy)
+        var r = Palette.Ramp(c);
+        if (g.Fluffy && level == 0)
         {
-            // Пухкаво: платът е на бримки (контурът си остава един цвят).
-            if (level == 0) { int knit = (rx + 2 * ry) % 4; level = knit == 0 ? 1 : knit == 2 ? -1 : 0; }
+            // Пухкаво: платът е на бримки (контурът си остава същият).
+            int knit = (rx + 2 * ry) % 4;
+            level = knit == 0 ? 1 : knit == 2 ? -1 : 0;
         }
-        return level switch { < 0 => dark[Math.Min(dark.Length, -level) - 1], > 0 => light[Math.Min(light.Length, level) - 1], _ => c };
+        // Схемата: плат, сянка, горен контур (и дълбоки гънки), долен контур; отблясъците – по-светли стъпала.
+        return level switch
+        {
+            0 => r.Base,
+            -1 => r.Shade,
+            -2 or -3 => r.Top,
+            < -3 => r.Deep,
+            _ => Palette.Ladder(r.Base).Light[Math.Min(2, level) - 1],
+        };
     }
 
-    /// <summary>Контурът на оцветената дреха: винаги един цвят – най-тъмното стъпало на основния.</summary>
-    private static Color Outline(Garment g) => Palette.Ladder(g.Main).Dark[^1];
+    /// <summary>Контурът на оцветената дреха (по схемата): отгоре – горният контур, иначе – долният (най-тъмният).</summary>
+    private static Color Outline(Garment g, bool top) { var r = Palette.Ramp(g.Main); return top ? r.Top : r.Deep; }
 
     /// <summary>Ръбът на рисунката (тъмните сенки по ръба стават контур, платът – не): пиксел, до който (горе/долу/ляво/дясно) е прозрачно или краят на картинката.</summary>
     private static bool[] Edges(uint[] px, int w, int h)
