@@ -171,6 +171,13 @@ public sealed class TutorialOverlay
             Glide(r.Right + gap, Math.Clamp(r.Y, screen.Top, Math.Max(screen.Top, screen.Bottom - h)));
             return;
         }
+        // „Встрани“ (напр. до боровинките – да не ги закрива): вдясно, ако има място, иначе вляво.
+        if (_place == "side")
+        {
+            double sx = r.Right + gap + w <= screen.Right ? r.Right + gap : Math.Max(screen.Left, r.Left - gap - w);
+            Glide(sx, Math.Clamp(r.Y + r.Height / 2 - h / 2, screen.Top, Math.Max(screen.Top, screen.Bottom - h)));
+            return;
+        }
         double x = Math.Clamp(r.X + r.Width / 2 - w / 2, screen.Left, Math.Max(screen.Left, screen.Right - w));
         double y = r.Bottom + gap;
         if (y + h > screen.Bottom) y = r.Top - gap - h;

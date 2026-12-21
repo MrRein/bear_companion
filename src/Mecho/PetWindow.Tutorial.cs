@@ -36,8 +36,8 @@ public sealed partial class PetWindow
         new("Това са всички действия, които можеш да правиш с мен. Няма да влизам в детайл – ако се чудиш за нещо, питай Големия Мечок.", "actions", Next: true),
         new("От тук ме храниш – отвори менюто.", "tile:food", Until: "page:" + MenuWindow.PageFood),
         new("Това е менюто с храна, която можеш да ми готвиш. Храните се купуват с лешници.", "page", Next: true),
-        new("Цъкни „Набери“ на Боровинките.", "berries", Until: "cook:berries"),
-        new("Като сготвиш нещо, трябва да ми го донесеш, за да го хапна. Да знаеш, че повечето неща се готвят за време.", "none", Until: "ate:berries", Allow: "none"),
+        new("Цъкни „Набери“ на Боровинките.", "berries", Until: "cook:berries", Place: "side"),
+        new("Като сготвиш нещо, трябва да ми го донесеш, за да го хапна. Да знаеш, че повечето неща се готвят за време. Дай ми боровинката, която набра.", "none", Until: "ate:berries", Allow: "none"),
         new("Ще отключваме нови рецепти, като събираме странички за рецепти. Не го мисли за сега, с времето ще разбереш.", "foodinfo", Next: true),
         new("Върни се към главното меню.", Nav + MenuWindow.PageBear, Until: "page:" + MenuWindow.PageBear),
         new("Цъкни върху Бележки.", Nav + MenuWindow.PageNotes, Until: "page:" + MenuWindow.PageNotes),
@@ -204,8 +204,7 @@ public sealed partial class PetWindow
         else if (s.Last) buttons.Add((s.Button ?? "Готово", () => { FinishTutorial(); React("happy"); }, true));
         else
         {
-            if (step > 1) buttons.Add(("← Назад", () => TutorialBack(), false));
-            buttons.Add(("Стига", null, false));
+            // Без „Назад“ и „Стига“ – объркваха; напред се минава с действието или с „Напред →“.
             if (s.Next) buttons.Add((s.Button ?? "Напред →", () => TutorialEvent("next"), true));
         }
         _tutorial.Show(step == 0 || s.Last ? text : text + $"  ({step}/{TutorialSteps.Length - 2})", () => TutorialTarget(target), buttons, s.Place,
@@ -219,16 +218,6 @@ public sealed partial class PetWindow
             Later(0.4, () => { if (_tutorialStep == step && MenuIsOpen) _menu!.TutorialReveal(target); });
         }
         if (step > 0 && prev != step) Emote(s.Last ? "heart" : "idea", 2);
-    }
-
-    /// <summary>„← Назад“: предишната стъпка (стъпките с действие – до последната „разгледай“ преди тях).</summary>
-    private void TutorialBack()
-    {
-        int k = _tutorialStep - 1;
-        // Назад от „донеси боровинките“ / „добави задача“ няма смисъл да се повтаря действието.
-        while (k > 1 && TutorialSteps[k].Until is "ate:berries" or "cook:berries" or "taskadded" or "newtask") k--;
-        if (k == 1 && MenuIsOpen) k = 2;   // менюто вече е отворено
-        StartTutorial(Math.Max(1, k));
     }
 
     /// <summary>Направи нещо (отвори менюто, таб, вдигна го…): ако стъпката чака точно него – напред.</summary>
