@@ -1646,7 +1646,7 @@ public sealed class MenuWindow : Window
         }
         else if (_pet.WorksRandomly) (icon, title) = ("tasks", "Работи до теб");
         else if (_pet.RelaxesRandomly) (icon, title) = ("relax", "Почива си");
-        else (icon, title) = ("bear", "Мотае се наоколо");
+        else (icon, title) = ("dots", "Мотае се наоколо");
         if (icon + title != _nowKey)
         {
             _nowKey = icon + title;
