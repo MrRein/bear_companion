@@ -850,7 +850,9 @@ public sealed class Dresser
                     continue;
                 }
                 int ry = y - top + 64, rx = x - refX + 64;   // +64: винаги положително
-                bool alt = IsAlt(g.Pattern, rx, ry);
+                // Облечено: райетата са опънати по коремчето – средата е с ред по-ниско от краищата.
+                int bend = body != null && g.Pattern == Pattern.Stripes && Math.Abs(rx - 64) >= 4 ? 1 : 0;
+                bool alt = IsAlt(g.Pattern, rx, ry + bend);
                 var c = Shade(g, alt ? g.Alt : g.Main, level, rx, ry);
                 px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
             }
