@@ -1060,6 +1060,7 @@ public sealed partial class PetWindow
     {
         value = value.Trim();
         if (value.Length == 0) return;
+        if (ChatIsOpen) _chat!.Hide();   // отговорено от проекта/менюто – въпросът на Мечо вече не стои
         if (q.Key == "name") NameGame(value);
         else
         {

@@ -1286,7 +1286,7 @@ public sealed partial class PetWindow : Window
     {
         _chatClosedAt = Now;
         // Менюто е отворено: връща се на него (иначе цъкане встрани вече не би го затворило).
-        if (MenuIsOpen) Dispatcher.BeginInvoke(() => { if (MenuIsOpen) _menu!.Activate(); }, System.Windows.Threading.DispatcherPriority.Input);
+        if (MenuIsOpen) Dispatcher.BeginInvoke(() => { if (MenuIsOpen && !FloatWindow.AnyActive) _menu!.Activate(); }, System.Windows.Threading.DispatcherPriority.Input);
         AfterReminderChat();
     }
 

@@ -49,7 +49,8 @@ public sealed partial class PetWindow
     /// <summary>Отделно прозорче за задача изгуби фокуса: ако не е към менюто или друго прозорче – менюто се скрива.</summary>
     internal void FloatDeactivated()
     {
-        if (_menu is { IsVisible: true } m && !m.IsActive && !FloatWindow.AnyActive) m.Hide();
+        // Мечо пита/говори (въпросът му е на фокус) – менюто остава: отговаряш от него или от менюто.
+        if (_menu is { IsVisible: true } m && !m.IsActive && !FloatWindow.AnyActive && !BubbleActive) m.Hide();
     }
 
     /// <summary>Менюто (за отделните прозорчета – отварят се върху него).</summary>

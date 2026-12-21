@@ -72,7 +72,8 @@ public sealed class ChatWindow : Window
         // Клик другаде – затваря се; но не и когато просто се отвори менюто (въпросът си стои).
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            if (!IsActive && !_pet.MenuIsActive) Hide();
+            // Менюто или прозорчето (проектът) – въпросът си стои: може да отговориш и оттам.
+            if (!IsActive && !_pet.MenuIsActive && !FloatWindow.AnyActive) Hide();
         }, System.Windows.Threading.DispatcherPriority.Input);
         IsVisibleChanged += (_, _) =>
         {

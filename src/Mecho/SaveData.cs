@@ -32,6 +32,8 @@ public sealed class SaveData
     public bool StartWithWindows { get; set; } = true;
     /// <summary>Dev ъпдейти: обновява се и с тестовите версии (само на компютъра за разработка).</summary>
     public bool DevUpdates { get; set; }
+    /// <summary>Къде са били прозорчетата (проектът, задачите…) последно: ключ → [ляво, горе].</summary>
+    public Dictionary<string, double[]> FloatPlaces { get; set; } = new();
     public bool FirstRunDone { get; set; }
     public bool TutorialDone { get; set; }                       // обиколката „Как се живее с Мечо?“ е показана
     public HashSet<string> GlowNew { get; set; } = new();        // нови рецепти (id на храната): светят в „Храна“, докато не ги посочиш

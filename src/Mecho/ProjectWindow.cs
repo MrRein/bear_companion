@@ -74,6 +74,8 @@ internal sealed class ProjectWindow : FloatWindow
         return w;
     }
 
+    protected override bool PreferLastPlace => true;
+
     private ProjectWindow(PetWindow pet) : base(pet, "project", 820 * U)
     {
         _open = this;
@@ -795,6 +797,8 @@ internal sealed class CompletedProjectsWindow : FloatWindow
         w.Activate();
         return w;
     }
+
+    protected override bool PreferLastPlace => true;
 
     private CompletedProjectsWindow(PetWindow pet) : base(pet, "completed", 900 * U)
     {

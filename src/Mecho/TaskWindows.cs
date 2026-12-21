@@ -84,8 +84,21 @@ internal abstract class FloatWindow : Window
             e.Handled = true;
         };
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() => Pet.FloatDeactivated(), DispatcherPriority.Input);
+        // Помни къде е (преместен, отворен) – следващия път се отваря там (и след рестарт).
+        LocationChanged += (_, _) => { if (IsLoaded && IsVisible) Remember(); };
+        Closing += (_, _) => Remember();
         Closed += (_, _) => Open.Remove(this);
         Open.Add(this);
+    }
+
+    /// <summary>Отваря се където е бил последно, дори менюто да е отворено другаде (проектът).</summary>
+    protected virtual bool PreferLastPlace => false;
+
+    private void Remember()
+    {
+        if (double.IsNaN(Left) || double.IsNaN(Top)) return;
+        Places[_placeKey] = new Point(Left, Top);
+        Pet.Save.FloatPlaces[_placeKey] = new[] { Left, Top };
     }
 
     private static bool InTextBox(DependencyObject? d)
@@ -104,17 +117,25 @@ internal abstract class FloatWindow : Window
         var area = SystemParameters.WorkArea;
         bool onMenu = near is { IsVisible: true };
         if (onMenu && MonitorArea(near!) is { } m) area = m;
+        else if (MonitorArea(Pet) is { } bearScreen) area = bearScreen;   // без меню – на екрана на мечока, не на главния
+        // Където е бил последно (и след рестарт) – ако още е на някой екран.
+        if (Places.Count == 0)
+            foreach (var (k, v) in Pet.Save.FloatPlaces)
+                if (v.Length == 2) Places[k] = new Point(v[0], v[1]);
+        bool remembered = Places.TryGetValue(_placeKey, out var p)
+            && p.X >= SystemParameters.VirtualScreenLeft && p.X + 60 <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth
+            && p.Y >= SystemParameters.VirtualScreenTop && p.Y + 40 <= SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight;
         void Put(double h)
         {
-            if (onMenu)
-            {
-                Left = Math.Clamp(near!.Left + (near.ActualWidth - Width) / 2, area.Left, Math.Max(area.Left, area.Right - Width));
-                Top = Math.Clamp(near.Top + Math.Max(40 * U, (near.ActualHeight - h) / 3), area.Top, Math.Max(area.Top, area.Bottom - h));
-            }
-            else if (Places.TryGetValue(_placeKey, out var p))
+            if (remembered && (PreferLastPlace || !onMenu))
             {
                 Left = p.X;
                 Top = p.Y;
+            }
+            else if (onMenu)
+            {
+                Left = Math.Clamp(near!.Left + (near.ActualWidth - Width) / 2, area.Left, Math.Max(area.Left, area.Right - Width));
+                Top = Math.Clamp(near.Top + Math.Max(40 * U, (near.ActualHeight - h) / 3), area.Top, Math.Max(area.Top, area.Bottom - h));
             }
             else
             {
