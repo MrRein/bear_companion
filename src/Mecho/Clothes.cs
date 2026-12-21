@@ -755,7 +755,7 @@ public sealed class Dresser
                     if (sleevePx[i] >> 24 != 0) maskPx[i] = sleevePx[i];
             }
             var (refX, refY) = Pick(lib.Layer(anim, "neck"), index) is { } neck && FirstPoint(neck) is var (nx, ny) ? (nx, ny) : (0, 0);
-            Paint(px, w, maskPx, mask.PixelWidth, mask.PixelHeight, g, refX, refY);
+            Paint(px, w, maskPx, mask.PixelWidth, mask.PixelHeight, g, refX, refY, Pixels(baseFrame));
         }
 
         RestoreFront();
@@ -807,13 +807,7 @@ public sealed class Dresser
                         px[y * w + x] = (m & 0xFF000000u) | ((uint)o.R << 16) | ((uint)o.G << 8) | o.B;
                         continue;
                     }
-                    bool alt = g.Pattern switch
-                    {
-                        Pattern.Stripes => ry / 2 % 2 == 1,
-                        Pattern.Dots => ry % 3 == 1 && rx % 3 == 1,
-                        Pattern.Checks => (rx / 2 + ry / 2) % 2 == 1,
-                        _ => false,
-                    };
+                    bool alt = IsAlt(g.Pattern, rx, ry);
                     var c = Shade(g, alt ? g.Alt : g.Main, levels[(int)((m >> 16) & 0xFF)], rx, ry);
                     px[y * w + x] = (m & 0xFF000000u) | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
                 }
@@ -831,7 +825,7 @@ public sealed class Dresser
     /// в кадъра: върви с тялото, но не подскача, когато ръката се вдигне или
     /// гърдите мръднат (преди се броеше от най-горния пиксел на дрехата).
     /// </summary>
-    private static void Paint(uint[] px, int w, uint[] mask, int mw, int mh, Garment g, int refX = 0, int refY = 0)
+    private static void Paint(uint[] px, int w, uint[] mask, int mw, int mh, Garment g, int refX = 0, int refY = 0, uint[]? body = null)
     {
         int top = refY;
         var levels = GrayLevels(mask);
@@ -844,24 +838,63 @@ public sealed class Dresser
                 uint m = mask[y * mw + x];
                 if (m >> 24 == 0) continue;
                 int gray = (int)((m >> 16) & 0xFF);
-                if (levels[gray] == -4 || (edge[y * mw + x] && levels[gray] < 0))
+                // Облечено: светлото и сянката идват от самото мече под дрехата (козината прозира
+                // през плата), а не от сивия шаблон – той казва само къде е дрехата.
+                int level = body != null && y * mw + x < body.Length && BodyLevel(body[y * mw + x]) is int bl ? bl : levels[gray];
+                bool outlineHere = body != null ? level <= -2 : level == -4 || (edge[y * mw + x] && level < 0);
+                if (outlineHere)
                 {
-                    var outline = Outline(g, y == 0 || mask[(y - 1) * mw + x] >> 24 == 0);
+                    var outline = body != null ? (level == -2 ? Palette.Ramp(g.Main).Top : Palette.Ramp(g.Main).Deep)
+                        : Outline(g, y == 0 || mask[(y - 1) * mw + x] >> 24 == 0);
                     px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)outline.R << 16) | ((uint)outline.G << 8) | outline.B;
                     continue;
                 }
                 int ry = y - top + 64, rx = x - refX + 64;   // +64: винаги положително
-                bool alt = g.Pattern switch
-                {
-                    Pattern.Stripes => ry / 2 % 2 == 1,
-                    Pattern.Dots => ry % 3 == 1 && rx % 3 == 1,
-                    Pattern.Checks => (rx / 2 + ry / 2) % 2 == 1,
-                    _ => false,
-                };
-                var c = Shade(g, alt ? g.Alt : g.Main, levels[gray], rx, ry);
+                bool alt = IsAlt(g.Pattern, rx, ry);
+                var c = Shade(g, alt ? g.Alt : g.Main, level, rx, ry);
                 px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
             }
         }
+    }
+
+    /// <summary>
+    /// Шарката: райета (по два реда), каре и точки – точките са разбъркани (всяка в своето
+    /// квадратче 4×4 на различно място), за да не стоят като по линийка.
+    /// </summary>
+    private static bool IsAlt(Pattern p, int rx, int ry)
+    {
+        switch (p)
+        {
+            case Pattern.Stripes: return ry / 2 % 2 == 1;
+            case Pattern.Checks: return (rx / 2 + ry / 2) % 2 == 1;
+            case Pattern.Dots:
+                int cx = rx / 4, cy = ry / 4;
+                uint hsh = (uint)(cx * 73856093 ^ cy * 19349663);
+                hsh ^= hsh >> 13; hsh *= 0x5bd1e995; hsh ^= hsh >> 15;
+                return rx % 4 == (int)(hsh % 3) && ry % 4 == (int)(hsh / 3 % 3);
+            default: return false;
+        }
+    }
+
+    /// <summary>
+    /// Нивото на пиксел от мечето под дрехата: козина (и светлото коремче – то е друг цвят
+    /// козина, не отблясък) – плат; сянката на козината – сянка; контурите – горен и долен контур.
+    /// Друг цвят (муцуна, очи…) – по светлината му. Прозрачно – null (тогава решава шаблонът).
+    /// </summary>
+    private static int? BodyLevel(uint p)
+    {
+        if (p >> 24 == 0) return null;
+        uint rgb = p & 0xFFFFFF;
+        switch (rgb)
+        {
+            case 0xCD683D: case 0xE6904E: return 0;    // козина, коремче
+            case 0x9E4539: return -1;                   // сянка на козината
+            case 0x7A3045: return -2;                   // контур
+            case 0x57293F: case 0x2E222F: return -4;    // тъмен контур
+        }
+        int r = (int)(rgb >> 16), g = (int)((rgb >> 8) & 0xFF), b = (int)(rgb & 0xFF);
+        int lum = (r * 3 + g * 6 + b) / 10;
+        return lum >= 110 ? 0 : lum >= 75 ? -1 : lum >= 50 ? -2 : -4;
     }
 
     /// <summary>Цветът на пиксел от шаблона: контур, сянка, плат, отблясък; пухкавото – с плетка.</summary>
