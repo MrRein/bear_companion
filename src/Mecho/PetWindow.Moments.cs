@@ -17,11 +17,15 @@ public sealed partial class PetWindow
     /// <summary>Мечо-дора, които се празнуват.</summary>
     private static readonly int[] PomodoroMilestones = { 100, 250, 500, 1000, 2000, 5000 };
 
+    /// <summary>Спомените за вчера/днес (memory.*) – засега изключени. true – пак се казват.</summary>
+    public const bool MemoriesOn = false;
+
     /// <summary>Показвачите на спомените (вика се от SetupAlive).</summary>
     private void SetupMoments()
     {
-        OnThought("memory.morning", _ => MorningMemory());
-        OnThought("memory.later", _ => LaterMemory());
+        // Спомените (memory.* в repliki.txt) – засега изключени (MemoriesOn).
+        OnThought("memory.morning", _ => { if (MemoriesOn) MorningMemory(); });
+        OnThought("memory.later", _ => { if (MemoriesOn) LaterMemory(); });
         OnThought("wish.favorite", _ => SayFavoriteWish());
     }
 
@@ -40,13 +44,14 @@ public sealed partial class PetWindow
             Think("absence.week", 10, cooldownHours: 20, ("дни", gap.ToString()));
             return;
         }
-        if (y != null) Think("memory.morning", gap >= 2 ? 9 : 5);
+        if (MemoriesOn && y != null) Think("memory.morning", gap >= 2 ? 9 : 5);
     }
 
     /// <summary>Следобед: спомен за днес, желание или (рядко) спомен за завършен проект.</summary>
     private void ThinkAfternoon()
     {
         var done = _save.HallOfFame;
+        if (!MemoriesOn) { Think("wish.favorite", 4); return; }   // спомените са изключени – остава желанието
         if (done.Count > 0 && _rng.Next(4) == 0)
         {
             var f = done[_rng.Next(done.Count)];
@@ -99,7 +104,7 @@ public sealed partial class PetWindow
     /// <summary>Слага нещо (дреха, тапет, облик…): ако е от сандъче/подарък/цел – понякога си спомня.</summary>
     private void MentionOrigin(string inventoryId, string name)
     {
-        if (!CoreEngine.Started || Journal.OriginOf(inventoryId) is not { } o) return;
+        if (!MemoriesOn || !CoreEngine.Started || Journal.OriginOf(inventoryId) is not { } o) return;
         if (!(o.From.StartsWith("от ") || o.From.StartsWith("награда"))) return;   // купеното от магазина – без спомен
         if (_rng.Next(3) != 0) return;
         Think("memory.item", 3, cooldownHours: 6, ("нещо", name.ToLowerInvariant()), ("откъде", o.From));

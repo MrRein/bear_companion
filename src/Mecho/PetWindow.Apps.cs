@@ -101,8 +101,12 @@ public sealed partial class PetWindow
     /// Веднъж на 2 часа поглежда коя програма е отпред: непозната – записва я; позната –
     /// с шанс 20% казва нещо за нея (и докато е зает; не и ако спи, тихо е, на разходка е или е скрит).
     /// </summary>
+    /// <summary>Реакциите на програмите (app.* в repliki.txt) – засега изключени. true – пак се ползват.</summary>
+    public const bool AppsOn = false;
+
     private void UpdateApps(double now)
     {
+        if (!AppsOn) return;
         UpdateRestWithTut(now);
         UpdateAfterCall(now);
         if (now < _nextAppCheck || !_save.WatchApps || SelfTest.Running) return;
