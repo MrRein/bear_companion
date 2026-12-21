@@ -397,17 +397,17 @@ public static class PixelBar
 
     /// <summary>
     /// Малката лента на проекта от листа progress_bar.png (рисувана на ръка): първият кадър – пълна,
-    /// последният – празна. С повече от 2 кадъра (клетки) – кадърът по frac, в истинския си размер.
+    /// последният – празна. Лента на клетки (progress_bar_5_segments – рецептите) – кадърът по frac, в истинския си размер.
     /// Иначе се разтяга до width пиксела (крайщата по 2 пиксела остават), а
     /// пълното е отляво – колкото frac. Null, ако листа го няма.
     /// </summary>
-    public static BitmapSource? Progress(int width, double frac)
+    public static BitmapSource? Progress(int width, double frac, string name = "progress_bar")
     {
-        if (UiSkin.Sheet("progress_bar") is not { Frames.Count: >= 2 } sheet) return null;
+        if (UiSkin.Sheet(name) is not { Frames.Count: >= 2 } sheet) return null;
         var (src, stride, frames) = sheet;
         // Лента от клетки (кадър за всяко пълнене: първият – пълна, последният – празна):
         // не се разтяга – взима се кадърът, който е най-близо до frac.
-        if (frames.Count > 2)
+        if (name != "progress_bar" && frames.Count > 2)
         {
             int steps = frames.Count - 1;
             int k = (int)Math.Round(Math.Clamp(frac, 0, 1) * steps);

@@ -2525,8 +2525,8 @@ public sealed class MenuWindow : Window
             FontWeight = FontWeights.Bold,
             VerticalAlignment = VerticalAlignment.Center,
         });
-        // Страниците – лентата за прогрес (progress_bar.png), като при проекта и целите.
-        var pages = ProgressBar((double)Math.Min(s.RecipePages, need) / need);
+        // Страниците – лентата на клетки (progress_bar_5_segments.png).
+        var pages = ProgressBar((double)Math.Min(s.RecipePages, need) / need, sheet: "progress_bar_5_segments");
         pages.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(pages);
         row.Children.Add(new TextBlock { Text = $"  {s.RecipePages}/{need} страници", VerticalAlignment = VerticalAlignment.Center });
@@ -2574,21 +2574,21 @@ public sealed class MenuWindow : Window
     /// Лентата за прогрес (progress_bar.png, разтегната): с cols – точно толкова пиксела широка,
     /// без – по цялата ширина на мястото. Ако я няма – проста лента от кода.
     /// </summary>
-    private static FrameworkElement ProgressBar(double frac, int? cols = null)
+    private static FrameworkElement ProgressBar(double frac, int? cols = null, string sheet = "progress_bar")
     {
         frac = Math.Clamp(double.IsFinite(frac) ? frac : 0, 0, 1);
-        if (PixelBar.Progress(cols ?? 24, frac) is { } sample)
+        if (PixelBar.Progress(cols ?? 24, frac, sheet) is { } sample)
         {
             var img = new Image { Source = sample, Height = sample.PixelHeight * P, Stretch = Stretch.Fill, SnapsToDevicePixels = true, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
-            // Лента от клетки: в истинския си размер (не се разтяга).
-            if (cols is int c) { img.Width = (sample.PixelWidth == c ? c : sample.PixelWidth) * P; return img; }
-            if (UiSkin.Sheet("progress_bar") is { Frames.Count: > 2 }) { img.Width = sample.PixelWidth * P; return img; }
+            // Лентата на клетки (рецептите): в истинския си размер (не се разтяга).
+            if (sheet != "progress_bar") { img.Width = sample.PixelWidth * P; return img; }
+            if (cols is int c) { img.Width = c * P; return img; }
             var holder = new Border { Child = img };
             holder.SizeChanged += (_, e) =>
             {
                 int w = Math.Max(5, (int)(e.NewSize.Width / P));
-                if (PixelBar.Progress(w, frac) is { } bmp) { img.Source = bmp; img.Width = w * P; }
+                if (PixelBar.Progress(w, frac, sheet) is { } bmp) { img.Source = bmp; img.Width = w * P; }
             };
             return holder;
         }
