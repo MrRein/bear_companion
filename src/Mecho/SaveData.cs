@@ -30,6 +30,8 @@ public sealed class SaveData
     public string StayScene { get; set; } = "reading";   // кое кътче е избрала Тут („Почивай си“)
     public DateTime QuietUntil { get; set; }
     public bool StartWithWindows { get; set; } = true;
+    /// <summary>Dev ъпдейти: обновява се и с тестовите версии (само на компютъра за разработка).</summary>
+    public bool DevUpdates { get; set; }
     public bool FirstRunDone { get; set; }
     public bool TutorialDone { get; set; }                       // обиколката „Как се живее с Мечо?“ е показана
     public HashSet<string> GlowNew { get; set; } = new();        // нови рецепти (id на храната): светят в „Храна“, докато не ги посочиш

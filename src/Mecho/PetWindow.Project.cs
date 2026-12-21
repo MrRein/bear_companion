@@ -309,7 +309,7 @@ public sealed partial class PetWindow
     /// <summary>„Избери нов проект“: Мечо пита какво да почнете (в началото – само зинчето).</summary>
     public void ChooseProject()
     {
-        if (HasActiveProject) { ProjectWindow.Toggle(this); return; }
+        if (HasActiveProject) { ProjectWindow.Open(this); return; }
         var all = ProjectChoices;
         if (all.Count == 1)
         {

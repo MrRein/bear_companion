@@ -190,7 +190,8 @@ public sealed partial class PetWindow : Window
         _sprite.MouseRightButtonDown += OnRightDown;
         _sprite.MouseRightButtonUp += OnRightUp;
 
-        _introPending = !save.FirstRunDone && !SelfTest.Running;   // TrayIcon вдига FirstRunDone след нас
+        _introPending = !save.FirstRunDone && !SelfTest.Running;
+        Updater.DevChannel = save.DevUpdates;   // TrayIcon вдига FirstRunDone след нас
         var primary = SystemParameters.WorkArea;
         _x = double.IsNaN(save.X) ? primary.Left + primary.Width * 0.75 : save.X;
         _y = double.IsNaN(save.Y) ? primary.Bottom : save.Y;

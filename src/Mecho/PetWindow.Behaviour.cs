@@ -58,6 +58,23 @@ public partial class PetWindow
         if (_bubbleWindow.Showing) NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(_bubbleWindow).Handle);
     }
 
+    /// <summary>
+    /// Менюто е отворено/цъкнато: мечокът и всичко негово (сложените мебели – и диванът/стативът
+    /// зад него, уредите, храната, балончето, въпросът) са НАД менюто, иначе менюто ги закрива.
+    /// Не взима фокуса от менюто.
+    /// </summary>
+    public void RaiseOverMenu()
+    {
+        if (!IsVisible) return;
+        foreach (var w in _behindBear)
+            if (w.IsVisible) NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(w).Handle);
+        NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(this).Handle);   // заедно с неговите прозорци (мебелите)
+        RaiseCompanions();
+        if (_bubbleWindow.Showing) NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(_bubbleWindow).Handle);
+        if (_chat is { IsVisible: true } chat) NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(chat).Handle);
+        _tutorial?.Raise();
+    }
+
     /// <summary>Абонира се за промените на предметите (вика се веднъж от конструктора).</summary>
     private void WireBehaviour()
     {

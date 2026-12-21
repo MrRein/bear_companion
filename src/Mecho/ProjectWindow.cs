@@ -60,6 +60,10 @@ internal sealed class ProjectWindow : FloatWindow
         {
             _open._pop = celebrate;
             _open.Rebuild();
+            // Вече е отворен (може зад менюто): излиза отпред; сам (празник) – без да краде фокуса.
+            if (_open.WindowState == WindowState.Minimized) _open.WindowState = WindowState.Normal;
+            if (celebrate < 0) _open.Activate();
+            NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(_open).Handle);
             return _open;
         }
         var w = new ProjectWindow(pet) { _pop = celebrate };
@@ -466,7 +470,8 @@ internal sealed class ProjectWindow : FloatWindow
             if (claim && Honey is SolidColorBrush hb)
                 box.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = hb.Color, BlurRadius = 22, ShadowDepth = 0, Opacity = 1 };
             box.ToolTip = !revealed ? Tip(final ? "Специалното сандъче – най-пълното, чака те в края" : "Изненада – ще се види, като стигнете до него")
-                : RewardTip(ChestName(pet.ProjectTier(i)) + (taken ? " – взе:" : claim ? " – цъкни, за да го отвориш:" : ":"), gotPlan);
+                : taken ? RewardTip(ChestName(pet.ProjectTier(i)) + " – взе:", gotPlan)
+                : Tip(ChestName(pet.ProjectTier(i)) + (claim ? " – цъкни, за да го отвориш!" : " – какво има вътре, ще видиш, като го отвориш"));   // без превю какво ще падне
             ToolTipService.SetInitialShowDelay(box, 150);
             if (claim)
             {

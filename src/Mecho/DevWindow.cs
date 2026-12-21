@@ -766,6 +766,13 @@ public sealed partial class PetWindow
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PerfLogPath) { UseShellExecute = true });
         });
         yield return (misc, "Обиколка (tutorial) отначало", () => StartTutorial());
+        yield return (misc, "Dev ъпдейти: вкл./изкл. (тестовите версии)", () =>
+        {
+            _save.DevUpdates = !_save.DevUpdates;
+            Updater.DevChannel = _save.DevUpdates;
+            Persist();
+            Say(_save.DevUpdates ? "Dev ъпдейти: ВКЛ. – взимам и тестовите версии." : "Dev ъпдейти: ИЗКЛ. – само официалните.", 5);
+        });
         yield return (misc, "Сценка при първо пускане", () => { _save.TutorialDone = false; StartIntro(); });
         yield return (misc, "Скрий / покажи всички рисунки", () => SetDrawingsHidden(!DrawingsHidden));
         yield return (misc, "Магазин: днешният лимит е изчерпан", () => { TodayRec.UpgradesBought = UpgradeLimitToday; NotifyCare(); });

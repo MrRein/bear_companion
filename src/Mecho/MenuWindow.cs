@@ -318,9 +318,11 @@ public sealed class MenuWindow : Window
             // Балончетата и въпросите на Мечо не затварят менюто (и цъкането по тях – също).
             if (!IsActive && !FloatWindow.AnyActive && !_pet.BubbleActive) Hide();
         }, System.Windows.Threading.DispatcherPriority.Input);
+        // Мечокът и сложените от него неща са винаги над менюто (и като се цъкне менюто).
+        Activated += (_, _) => Dispatcher.BeginInvoke(_pet.RaiseOverMenu);
         IsVisibleChanged += (_, _) =>
         {
-            if (IsVisible) _refresh.Start();
+            if (IsVisible) { _refresh.Start(); Dispatcher.BeginInvoke(_pet.RaiseOverMenu); }
             else
             {
                 _refresh.Stop();
@@ -1967,7 +1969,7 @@ public sealed class MenuWindow : Window
             _projectKey = "none";
             _projectBox.Children.Clear();
             // Няма проект (нов мечок или предишният е готов): бутон за нов.
-            var pick = Button("Избери нов проект", () => { Hide(); _pet.ChooseProject(); }, primary: true, icon: "pencil");
+            var pick = Button("Избери нов проект", () => _pet.ChooseProject(), primary: true, icon: "pencil");
             pick.HorizontalAlignment = HorizontalAlignment.Stretch;
             pick.ToolTip = Tip("Мечо работи по проекта, докато ти работиш – етапи, сандъчета с награди");
             _projectBox.Children.Add(pick);
@@ -2024,7 +2026,7 @@ public sealed class MenuWindow : Window
         // Бутонът: целият проект (награда за вземане – по-видим).
         // Има нещо за правене вътре (сандъче, име, въпрос): медено, с „!“.
         bool todo = _pet.ProjectBlocked;
-        var open = Button("Към проекта", () => ProjectWindow.Toggle(_pet, this), primary: todo, icon: "tasks");
+        var open = Button("Към проекта", () => ProjectWindow.Open(_pet, this), primary: todo, icon: "tasks");
         string? openWhy = todo ? (claim ? "Чака те сандъче!" : "Мечо чака твоя отговор") : null;
         if (openWhy != null) open.ToolTip = Tip(openWhy);
         open.Margin = new Thickness(0, 10 * U, 0, 0);
@@ -2696,7 +2698,7 @@ public sealed class MenuWindow : Window
                 Text = "Отваря се, когато пристигне гардеробът – той е наградата в края на първото зинче.",
                 Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10 * U),
             });
-            var go = Button(_pet.HasActiveProject ? "Към проекта" : "Избери проект", () => { Hide(); if (_pet.HasActiveProject) ProjectWindow.Toggle(_pet); else _pet.ChooseProject(); }, primary: true, icon: "pencil");
+            var go = Button(_pet.HasActiveProject ? "Към проекта" : "Избери проект", () => { if (_pet.HasActiveProject) ProjectWindow.Open(_pet, this); else _pet.ChooseProject(); }, primary: true, icon: "pencil");
             go.HorizontalAlignment = HorizontalAlignment.Center;
             _shopTiles.Children.Add(go);
             return;

@@ -1,8 +1,11 @@
 # Всяко качване сглобява Mecho.exe (с папката assets) в Mecho.zip.
-# От основния клон се пуска и нова версия (Release). За хората версията е
-# 1.0.K (K = номерът на сглобяването – 103, т.е. сглобяване 103 е 1.0.0); тагът
-# остава vN (N = номерът на сглобяването), защото по него мечокът сравнява
-# версиите (и старите версии също го разбират). Мечокът сам проверява и се обновява.
+# От основния клон се пуска и нова версия. Тагът е винаги vN (N = номерът на
+# сглобяването) – по него мечокът сравнява версиите.
+#  • Dev версия (всяко качване без „[no release]“ или ръчно пускане без official):
+#    „Версия 0.0.K“ (K = N – 103), пуска се като prerelease – вижда я само мечок
+#    с включени „Dev ъпдейти“ (Dev прозореца).
+#  • Официална (ръчно пускане с official = true): „Версия X.Y.Z“ (version, или
+#    следващата след последната официална; първата е 1.0.0) – за всички.
 name: Build
 
 on:
@@ -10,6 +13,15 @@ on:
     paths-ignore:
       - "**.md"
   workflow_dispatch:
+    inputs:
+      official:
+        description: "Официална версия (за всички), а не dev"
+        type: boolean
+        default: false
+      version:
+        description: "Номер на официалната (напр. 1.0.0); празно – следващата"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -22,7 +34,24 @@ jobs:
     steps:
       - name: Version
         shell: bash
-        run: echo "SEMVER=1.0.$(( ${{ github.run_number }} - SEMVER_BASE ))" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OFFICIAL: ${{ inputs.official }}
+          WANTED: ${{ inputs.version }}
+        run: |
+          if [ "$OFFICIAL" = "true" ]; then
+            v="$WANTED"
+            if [ -z "$v" ]; then
+              # Последната официална (белязана „Официална версия“) + 1 в последното число; няма – 1.0.0.
+              last=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '[.[] | select(.prerelease|not) | select((.body // "") | contains("Официална версия")) | .name | ltrimstr("Версия ")][0] // ""')
+              if [ -z "$last" ]; then v="1.0.0"; else v="${last%.*}.$(( ${last##*.} + 1 ))"; fi
+            fi
+            echo "SEMVER=$v" >> "$GITHUB_ENV"
+            echo "CHANNEL=official" >> "$GITHUB_ENV"
+          else
+            echo "SEMVER=0.0.$(( ${{ github.run_number }} - SEMVER_BASE ))" >> "$GITHUB_ENV"
+            echo "CHANNEL=dev" >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
@@ -117,5 +146,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "v${{ github.run_number }}" publish/Mecho.zip publish/Mecho.zip.sha256 \
-            --title "Версия ${{ env.SEMVER }}" --notes "${NOTES:-Нова версия}"
+          if [ "$CHANNEL" = "official" ]; then
+            gh release create "v${{ github.run_number }}" publish/Mecho.zip publish/Mecho.zip.sha256 --latest \
+              --title "Версия ${{ env.SEMVER }}" --notes "Официална версия ${{ env.SEMVER }}. ${NOTES:-}"
+          else
+            gh release create "v${{ github.run_number }}" publish/Mecho.zip publish/Mecho.zip.sha256 --prerelease \
+              --title "Версия ${{ env.SEMVER }}" --notes "${NOTES:-Dev версия}"
+          fi

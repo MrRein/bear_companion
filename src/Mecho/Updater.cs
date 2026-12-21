@@ -21,6 +21,13 @@ namespace Mecho;
 public sealed class Updater
 {
     private const string LatestUrl = "https://api.github.com/repos/MrRein/bear_companion/releases/latest";
+    private const string AllUrl = "https://api.github.com/repos/MrRein/bear_companion/releases?per_page=30";
+
+    /// <summary>
+    /// Dev ъпдейти (отметката в Dev прозореца): взима и тестовите версии (prerelease).
+    /// Без нея – само официалните (releases/latest не връща prerelease).
+    /// </summary>
+    public static bool DevChannel { get; set; }
 
     public enum Result { UpToDate, Available, Failed }
 
@@ -65,10 +72,16 @@ public sealed class Updater
         Status = "Проверявам…";
         try
         {
-            using var doc = JsonDocument.Parse(await Http.GetStringAsync(LatestUrl));
-            var root = doc.RootElement;
-            string tag = root.GetProperty("tag_name").GetString() ?? "";
-            if (!int.TryParse(tag.TrimStart('v', 'V'), out int latest)) return Result.Failed;
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync(DevChannel ? AllUrl : LatestUrl));
+            static int TagOf(JsonElement r) =>
+                int.TryParse((r.GetProperty("tag_name").GetString() ?? "").TrimStart('v', 'V'), out int t) ? t : -1;
+            // Dev: най-новата от всички (и тестовите); иначе – официалната.
+            var root = DevChannel
+                ? doc.RootElement.EnumerateArray().Where(r => !(r.TryGetProperty("draft", out var d) && d.GetBoolean())).OrderByDescending(TagOf).FirstOrDefault()
+                : doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return Result.Failed;
+            int latest = TagOf(root);
+            if (latest < 0) return Result.Failed;
 
             string? Asset(string name) => root.GetProperty("assets").EnumerateArray()
                 .Where(a => a.GetProperty("name").GetString() == name)

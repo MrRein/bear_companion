@@ -19,6 +19,13 @@ public sealed class TutorialOverlay
 {
     private readonly Window _frame;
     private readonly Window _panel;
+
+    /// <summary>Пак най-отгоре (над мечока и менюто), без да взима фокуса.</summary>
+    public void Raise()
+    {
+        foreach (var w in new[] { _frame, _panel })
+            if (w.IsVisible) NativeMethods.BringToTop(new System.Windows.Interop.WindowInteropHelper(w).Handle);
+    }
     private readonly TextBlock _text;
     private readonly WrapPanel _buttons = new() { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
     private readonly DispatcherTimer _timer;
