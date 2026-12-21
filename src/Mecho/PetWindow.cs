@@ -1271,7 +1271,7 @@ public sealed partial class PetWindow : Window
         // Скрит (Тут го е скрила, на разходка е или минава към друг екран): не пита нищо –
         // освен ако Тут сама е избрала нещо от менюто (то е на фокус) или е дошъл за напомняне.
         if (!IsVisible && !MenuIsActive && _popIn == null) return;
-        if (TutorialRunning) return;
+        if (TutorialRunning || _intro) return;
         HideBubble();   // менюто остава отворено – въпросът е до мечока
         _chat ??= new ChatWindow(this);
         NoteQuestion(question.Text);
@@ -1656,6 +1656,7 @@ public sealed partial class PetWindow : Window
     public void Say(string text, double seconds = 4)
     {
         if (TutorialRunning) return;   // по време на обиколката говори само тя
+        if (_intro && !_introSpeaking) return;   // по време на началната сценка – само нейните реплики
         NoteSaid(text);
         NoteSpokeAside();
         Ui.SetRichText(_bubbleText, text);

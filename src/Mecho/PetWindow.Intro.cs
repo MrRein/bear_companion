@@ -36,16 +36,16 @@ public sealed partial class PetWindow
                 _facingLeft = true;
                 Later(10, () =>
                 {
-                    Say("Ъъъъм. Има ли Патутници тук?", 4);
+                    IntroSay("Ъъъъм. Има ли Патутници тук?", 4);
                     Later(5.5, () =>
                     {
-                        Say("Добре, излизам.", 2.5);
+                        IntroSay("Добре, излизам.", 2.5);
                         Later(3, () => WalkTo(inside, () =>
                         {
                             _facingLeft = true;
                             _peeking = false;
                             Play("happy");
-                            Say($"А! Здравей, {_save.OwnerName}. Аз съм Мечо. Ще бъда твоя помощник.", 5);
+                            IntroSay($"А! Здравей, {_save.OwnerName}. Аз съм Мечо. Ще бъда твоя помощник.", 5);
                             Later(5, EndIntro);
                         }));
                     });
@@ -54,6 +54,16 @@ public sealed partial class PetWindow
         }));
         // Резерва: нещо е прекъснало сценката (влачене, падане…) – не остава зад ръба.
         Later(60, () => { if (_intro) EndIntro(); });
+    }
+
+    private bool _introSpeaking;
+
+    /// <summary>Репликите на сценката – само те минават, докато тя тече (виж Say и Ask).</summary>
+    private void IntroSay(string text, double seconds)
+    {
+        _introSpeaking = true;
+        try { Say(text, seconds); }
+        finally { _introSpeaking = false; }
     }
 
     private void EndIntro()
