@@ -185,6 +185,31 @@ public sealed partial class PetWindow
     public static readonly ProjectDef[] ProjectDefs = { BoardGameProject, ZineProject, RpgProject };
 
     /// <summary>Картинката-трофей на проект („Завършени проекти“): рисунката на финала или иконката.</summary>
+    /// <summary>
+    /// Корица за завършен проект: една от assets/ui/projects/&lt;вид&gt;_&lt;n&gt;.png, която никой друг
+    /// завършен проект още няма (нови картинки – просто нови файлове). Свършили са – "" (трофеят).
+    /// </summary>
+    public static string PickCover(string type, IEnumerable<FameEntry> all)
+    {
+        var used = all.Select(f => f.Cover).ToHashSet();
+        string dir = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "ui", "projects");
+        if (!System.IO.Directory.Exists(dir)) return "";
+        var free = System.IO.Directory.GetFiles(dir, type + "_*.png")
+            .Select(p => "projects/" + System.IO.Path.GetFileNameWithoutExtension(p))
+            .Where(c => !used.Contains(c)).OrderBy(c => c).ToList();
+        return free.Count == 0 ? "" : free[Random.Shared.Next(free.Count)];
+    }
+
+    /// <summary>Завършените проекти без корица (и старите) получават.</summary>
+    public static void GiveCovers(List<FameEntry> all)
+    {
+        foreach (var f in all.Where(f => f.Cover.Length == 0 && f.Type.Length > 0)) f.Cover = PickCover(f.Type, all);
+    }
+
+    /// <summary>Картинката на завършения проект: корицата му, иначе трофеят на вида.</summary>
+    public System.Windows.FrameworkElement FameArt(FameEntry f, ProjectDef? def, int scale) =>
+        f.Cover.Length > 0 && Ui.LoadIcon(f.Cover) is { } cover ? Ui.Pixel(cover, scale + 2) : TrophyArt(def, scale);
+
     public System.Windows.FrameworkElement TrophyArt(ProjectDef? def, int scale)
     {
         if (def?.FinalItem is { Length: > 0 } item && _lib.HasProp(item)) return Ui.Pixel(PropImage(item), scale);
@@ -1007,6 +1032,7 @@ public sealed partial class PetWindow
             });
         // Стари записи без код – получават; после – файлът за разработчика (ревютата).
         foreach (var f in _save.HallOfFame.Where(f => f.Id.Length == 0)) f.Id = Reviews.NewId(f.Type.Length > 0 ? f.Type : "project", _save.HallOfFame);
+        GiveCovers(_save.HallOfFame);
         if (!SelfTest.Running) Reviews.Export(_save.HallOfFame);
         return CurrentProject.FinishLine;
     }

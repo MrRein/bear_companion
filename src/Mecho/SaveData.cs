@@ -1163,4 +1163,6 @@ public sealed class FameEntry
     public int Items { get; set; }                  // неща от сандъчетата (без лешниците)
     public int Nuts { get; set; }                   // лешници от сандъчетата
     public int Rare { get; set; }                   // от тях – Страхотни и Безценни
+    /// <summary>Корицата му (assets/ui/projects/&lt;вид&gt;_&lt;n&gt;.png) – всяка се дава само веднъж; "" – трофеят.</summary>
+    public string Cover { get; set; } = "";
 }

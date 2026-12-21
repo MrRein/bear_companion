@@ -821,6 +821,7 @@ internal sealed class CompletedProjectsWindow : FloatWindow
 
         // Стари записи без код (за ревютата) – получават.
         foreach (var f in pet.Save.HallOfFame.Where(f => f.Id.Length == 0)) f.Id = Reviews.NewId(f.Type.Length > 0 ? f.Type : "project", pet.Save.HallOfFame);
+        PetWindow.GiveCovers(pet.Save.HallOfFame);
         // Две колони; най-новият – най-отгоре вляво.
         var list = new System.Windows.Controls.Primitives.UniformGrid { Columns = pet.Save.HallOfFame.Count > 1 ? 2 : 1, VerticalAlignment = VerticalAlignment.Top };
         foreach (var f in Enumerable.Reverse(pet.Save.HallOfFame)) list.Children.Add(Card(pet, f));
@@ -841,7 +842,7 @@ internal sealed class CompletedProjectsWindow : FloatWindow
         var card = new StackPanel();
 
         // Плочка: трофеят горе в средата, под него името, видът и датите.
-        var art = pet.TrophyArt(def, 4);
+        var art = pet.FameArt(f, def, 4);
         art.HorizontalAlignment = HorizontalAlignment.Center;
         art.VerticalAlignment = VerticalAlignment.Center;
         card.Children.Add(new Border

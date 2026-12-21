@@ -2166,6 +2166,9 @@ public sealed partial class PetWindow
                 var cw = CompletedProjectsWindow.Show(this);
                 cw?.UpdateLayout();
                 if (cw != null) { Shot(cw, "completed_projects"); cw.Close(); }
+                // Всеки завършен проект – своя корица от вида си, никоя два пъти.
+                if (_save.HallOfFame.Any(f => !f.Cover.StartsWith("projects/" + f.Type + "_"))) throw new Exception("завършен проект без корица от вида си");
+                if (_save.HallOfFame.Select(f => f.Cover).Distinct().Count() != _save.HallOfFame.Count) throw new Exception("една корица на два проекта");
                 OpenMenu(MenuWindow.BearTab);
                 _menu!.SelfTestShowProjects();
                 Shot(_menu, "menu_projects");
