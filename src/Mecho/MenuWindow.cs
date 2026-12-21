@@ -969,11 +969,13 @@ public sealed class MenuWindow : Window
         return new Border
         {
             Child = top,
-            Margin = new Thickness(0, 0, 0, 10 * U),
+            // Отстъпът отдолу = горният отстъп на скрола (TabScroll го дърпа нагоре с толкова):
+            // превъртяното съдържание спира точно под чертата и не я застъпва.
+            Margin = new Thickness(0, 0, 0, 12 * U),
             Padding = new Thickness(0, 0, 0, 10 * U),
-            // Плътна черта: тук се отрязва страницата, когато се превърта.
+            // Тънка плътна черта: тук се отрязва страницата, когато се превърта.
             BorderBrush = WoodDark,
-            BorderThickness = new Thickness(0, 0, 0, 2 * P),
+            BorderThickness = new Thickness(0, 0, 0, P),
         };
     }
 
