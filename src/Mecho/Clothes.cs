@@ -830,6 +830,16 @@ public sealed class Dresser
         int top = refY;
         var levels = GrayLevels(mask);
         var edge = Edges(mask, mw, mh);
+        // Средата на главата (най-левият + най-десният пиксел над врата): райетата се извиват около нея.
+        int headSpan = -1;
+        if (body != null)
+        {
+            int minX = int.MaxValue, maxX = -1;
+            for (int y = 0; y < Math.Min(refY, mh); y++)
+                for (int x = 0; x < mw; x++)
+                    if (y * mw + x < body.Length && body[y * mw + x] >> 24 != 0) { minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); }
+            if (maxX >= 0) headSpan = minX + maxX;
+        }
 
         for (int y = 0; y < mh; y++)
         {
@@ -851,7 +861,8 @@ public sealed class Dresser
                 }
                 int ry = y - top + 64, rx = x - refX + 64;   // +64: винаги положително
                 // Облечено: райетата са опънати по коремчето – средата е с ред по-ниско от краищата.
-                int bend = body != null && g.Pattern == Pattern.Stripes && Math.Abs(rx - 64) >= 4 ? 1 : 0;
+                // Средата (8 колони под средата на главата) – с ред по-ниско от краищата.
+                int bend = headSpan >= 0 && g.Pattern == Pattern.Stripes && Math.Abs(2 * x - headSpan) >= 9 ? 1 : 0;
                 bool alt = IsAlt(g.Pattern, rx, ry + bend);
                 var c = Shade(g, alt ? g.Alt : g.Main, level, rx, ry);
                 px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
