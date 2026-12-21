@@ -1339,6 +1339,28 @@ public sealed partial class PetWindow
             for (int l = 1; l < 6; l++)
                 if (Conversations.HungerAskChance(l) < Conversations.HungerAskChance(l + 1)) throw new Exception("по-гладен трябва да пита по-често");
         }, 300);
+        await step("теми от convo.txt", () =>
+        {
+            if (Conversations.Topics.Count < 20) throw new Exception($"темите в convo.txt са само {Conversations.Topics.Count}");
+            var known = new[] { "радост", "мечо-доро", "задачи", "бележки", "почивка", "зар", "прегръдка", "идея", "скица", "остани", "стани" };
+            foreach (var t in Conversations.Convo.Values)
+                foreach (var o in t.Options)
+                {
+                    int arrow = o.Reply.LastIndexOf(">>", StringComparison.Ordinal);
+                    if (arrow >= 0 && !Conversations.Convo.ContainsKey(o.Reply[(arrow + 2)..].Trim())) throw new Exception($"{t.Id}: няма продължение {o.Reply[(arrow + 2)..].Trim()}");
+                    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(o.Reply + " " + t.Question, @"\[\[([^\]]+)\]\]"))
+                        if (!R.Has(m.Groups[1].Value.Replace("{N}", "1"))) throw new Exception($"{t.Id}: няма реплики {m.Groups[1].Value}");
+                    foreach (var w in o.Reply.Split(' ').Where(w => w.StartsWith('!') && w.Length > 1))
+                        if (!known.Contains(w[1..])) throw new Exception($"{t.Id}: непознато действие {w}");
+                }
+            foreach (var (name, ask) in Conversations.Topics)
+            {
+                var q = ask(this);
+                if (q.Options.Length < 2 || q.Text.Contains("[[") || q.Text.Contains('{')) throw new Exception($"темата „{name}“ не се показва както трябва: {q.Text}");
+            }
+            Ask(Conversations.Topics[0].Ask(this));
+            _chat?.Hide();
+        }, 300);
         await step("разговори от razgovori.txt", () =>
         {
             if (Talks.TopLevel.Length < 100) throw new Exception($"разговорите са само {Talks.TopLevel.Length}");

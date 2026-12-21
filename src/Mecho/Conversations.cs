@@ -106,10 +106,11 @@ public static class Conversations
         // Понякога – въпрос от въпросника (за Тут: как рисува, какво обича…).
         if (UseTextTalks && pet.MaybeSurvey() is { } survey) return survey;
 
-        // Вградените теми и обикновените разговори от razgovori.txt (без скорошните).
+        // Темите от convo.txt и обикновените разговори от razgovori.txt (без скорошните).
         var topics = Topics.Select(t => t.Ask)
             .Concat((UseTextTalks ? Talks.TopLevel : Array.Empty<Talks.Talk>()).Select(t => (Func<PetWindow, ChatQuestion>)(p => Talks.Ask(p, t))))
             .ToList();
+        if (topics.Count == 0) return WorkOffer(pet);   // convo.txt е празен/изтрит
         int i, tries = 0;
         do i = Rng.Next(topics.Count);
         while ((i == _lastTopic || Recent.Contains(i)) && ++tries < 50);
@@ -119,17 +120,144 @@ public static class Conversations
         return topics[i](pet);
     }
 
-    /// <summary>Темите за разговор (и за Developer панела).</summary>
-    internal static readonly (string Name, Func<PetWindow, ChatQuestion> Ask)[] Topics =
+    // ───────────────────────── Темите от assets/convo.txt ─────────────────────────
+
+    public sealed record ConvoOption(string Label, string Reply, bool Always);
+
+    /// <summary>Една тема (или вариант на тема: id#1, id#2…) от convo.txt.</summary>
+    public sealed record ConvoTalk(string Id, string Group, string Name, string Question, ConvoOption[] Options, string? If, int Pick, string? Code);
+
+    public static string ConvoPath => System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "convo.txt");
+
+    private static Dictionary<string, ConvoTalk>? _convo;
+
+    public static IReadOnlyDictionary<string, ConvoTalk> Convo => _convo ??= LoadConvo(ConvoPath);
+
+    public static Dictionary<string, ConvoTalk> LoadConvo(string path)
     {
-        ("Как си", HowAreYou), ("Какво ще правим", WhatNow), ("Какво рисуваш", WhatDrawing), ("Тема за скица", SketchOffer),
-        ("Как върви проектът", ArtProgress), ("Ръката", Wrist), ("Ще ме нарисуваш ли", DrawMe), ("Любим цвят", Colour),
-        ("Идея за игра", IdeaOffer), ("Зарове или карти", DiceOrCards), ("Най-вкусното", Tastiest), ("Интересен факт", FunFact),
-        ("Зар за късмет", LuckyDice), ("Вода", Water), ("Да почета ли", Couch), ("Сън", Dream), ("Име за игра", GameName),
-        ("Виц", Joke), ("Комплимент", Compliment), ("Кое би избрала", WouldYouRather), ("Новини от гората", ForestNews),
-        ("Чай или кафе", TeaOrCoffee), ("Протягане", Stretch), ("Най-хубавото днес", BestMoment), ("Мъдрост", MechoWisdom),
-        ("Прегръдка", Hug), ("Музика", Music), ("Тайна", Secret),
+        var result = new Dictionary<string, ConvoTalk>();
+        if (!System.IO.File.Exists(path)) return result;
+        string? id = null, name = null, question = null, cond = null, code = null;
+        int pick = 0;
+        var options = new List<ConvoOption>();
+        void Flush()
+        {
+            if (id != null && (code != null || (question != null && options.Count > 0)))
+            {
+                int hash = id.IndexOf('#');
+                result[id] = new ConvoTalk(id, hash > 0 ? id[..hash] : id, name ?? id, question ?? "", options.ToArray(), cond, pick, code);
+            }
+            id = name = question = cond = code = null;
+            pick = 0;
+            options.Clear();
+        }
+        foreach (var raw in System.IO.File.ReadAllLines(path))
+        {
+            string line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("//")) continue;
+            if (line.StartsWith("==="))
+            {
+                Flush();
+                var parts = line[3..].Split('|', 2);
+                id = parts[0].Trim();
+                name = parts.Length > 1 ? parts[1].Trim() : null;
+            }
+            else if (line.StartsWith("@ако ")) cond = line[5..].Trim();
+            else if (line.StartsWith("@избери ") && int.TryParse(line[8..].Trim(), out int n)) pick = n;
+            else if (line.StartsWith("@код ")) code = line[5..].Trim();
+            else if (line.StartsWith('?')) question = line[1..].Trim();
+            else if (line.StartsWith('-') && line.Contains('|'))
+            {
+                int bar = line.IndexOf('|');
+                string label = line[1..bar].Trim();
+                bool always = label.StartsWith('*');
+                options.Add(new ConvoOption(always ? label[1..].Trim() : label, line[(bar + 1)..].Trim(), always));
+            }
+        }
+        Flush();
+        return result;
+    }
+
+    /// <summary>Темите (без „_“ отпред – тях ги пита само друга тема) по реда във файла – и за Dev прозореца.</summary>
+    internal static IReadOnlyList<(string Name, Func<PetWindow, ChatQuestion> Ask)> Topics =>
+        Convo.Values.Where(t => !t.Group.StartsWith('_')).GroupBy(t => t.Group)
+            .Select(g => (g.First().Name, (Func<PetWindow, ChatQuestion>)(p => AskGroup(p, g.Key)))).ToList();
+
+    private static bool Passes(PetWindow pet, string? cond) => cond switch
+    {
+        null => true,
+        "чете" => pet.IsReading,
+        "не чете" => !pet.IsReading,
+        "вечер" => DateTime.Now.Hour >= 17,
+        "не вечер" => DateTime.Now.Hour < 17,
+        _ => true,
     };
+
+    /// <summary>Темата (един от вариантите ѝ, който пасва сега).</summary>
+    private static ChatQuestion AskGroup(PetWindow pet, string group)
+    {
+        var fits = Convo.Values.Where(t => t.Group == group && Passes(pet, t.If)).ToList();
+        return fits.Count == 0 ? WorkOffer(pet) : AskTalk(pet, fits[Rng.Next(fits.Count)]);
+    }
+
+    private static string Fill(PetWindow pet, string text) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            text.Replace("{име}", pet.Save.OwnerName).Replace("{минути}", pet.PomodoroMode.Focus.ToString()),
+            @"\[\[([^\]]+)\]\]", m => R.Has(m.Groups[1].Value) ? R.Pick(m.Groups[1].Value, pet.Save.OwnerName) : "");
+
+    private static ChatQuestion AskTalk(PetWindow pet, ConvoTalk t)
+    {
+        if (t.Code == "най-вкусното") return Tastiest(pet);
+        var options = t.Options;
+        if (t.Pick > 0)
+            options = options.Where(o => !o.Always).OrderBy(_ => Rng.Next()).Take(t.Pick).Concat(options.Where(o => o.Always)).ToArray();
+        return new ChatQuestion(Fill(pet, t.Question), options.Select((o, i) => new ChatOption(o.Label, p => Answer(p, o, i + 1))).ToArray());
+    }
+
+    /// <summary>Избра бутона: прави действията (!…), казва отговора и пита следващото (>>).</summary>
+    private static void Answer(PetWindow p, ConvoOption o, int place)
+    {
+        string reply = o.Reply.Replace("{N}", place.ToString());
+        string? next = null;
+        int arrow = reply.LastIndexOf(">>", StringComparison.Ordinal);
+        if (arrow >= 0)
+        {
+            next = reply[(arrow + 2)..].Trim();
+            reply = reply[..arrow].Trim();
+        }
+        var words = reply.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        var actions = new List<string>();
+        while (words.Count > 0 && words[^1].StartsWith('!') && words[^1].Length > 1)
+        {
+            actions.Insert(0, words[^1][1..]);
+            words.RemoveAt(words.Count - 1);
+        }
+        string text = Fill(p, string.Join(' ', words));
+        foreach (var a in actions)
+            switch (a)
+            {
+                case "мечо-доро": p.StartFocus(); break;
+                case "задачи": p.OpenMenu(MenuWindow.TasksTab); break;
+                case "бележки": p.OpenMenu(MenuWindow.NotesTab); break;
+                case "почивка": p.RestToo(); break;
+                case "зар": p.RollDice(); break;
+                case "прегръдка": p.Pet(invited: true); break;
+                case "идея": p.Ask(Idea()); break;
+                case "скица": p.Ask(SketchPrompt()); break;
+                case "остани": p.StayHere(); break;
+                case "стани": p.GetUp(); break;
+            }
+        if (text.Length > 0)
+        {
+            if (actions.Contains("радост")) p.Cheer(text);
+            else p.Say(text, 4 + text.Length * 0.03);
+        }
+        if (next != null && Convo.TryGetValue(next, out var follow))
+        {
+            if (text.Length == 0) p.Ask(AskTalk(p, follow));
+            else p.AskAfter(3.5 + text.Length * 0.04, AskTalk(p, follow));
+        }
+    }
 
     /// <summary>Обяд: „Ти няма ли да обядваш?“</summary>
     public static ChatQuestion Lunch() => new("Ти няма ли да обядваш?",
@@ -184,23 +312,7 @@ public static class Conversations
         return new ChatQuestion(ask, options.ToArray());
     }
 
-    private static ChatQuestion HowAreYou(PetWindow pet) => new($"Как си днес, {pet.Save.OwnerName}?",
-        new ChatOption("😊 Супер!", p => p.Cheer("Ура! И аз съм супер, щом ти си супер.")),
-        new ChatOption("😴 Уморена", p => p.Ask(new ChatQuestion("Да направим ли малка почивка? Ще пазя бюрото.",
-            Reply("☕ Да, 5 минути", "Стани, раздвижи се, пийни вода. Аз ще пазя."),
-            Reply("Не, ще продължа", "Добре. Но после чай!")))),
-        new ChatOption("😐 Така-така", p => p.Cheer("Ела да те гушна. *мечешка прегръдка*")),
-        Reply("😤 Ядосана", "Грр! Кой те ядоса? Ще му изям лешниците!"));
-
-    private static ChatQuestion WhatNow(PetWindow pet) => new("Какво ще правим сега?",
-        new ChatOption("📋 Ще запиша задача", p => p.OpenMenu(MenuWindow.TasksTab)),
-        new ChatOption("📝 Ще си запиша бележка", p => p.OpenMenu(MenuWindow.NotesTab)),
-        new ChatOption("🍯 Пусни мечо-доро", p => p.StartFocus()),
-        new ChatOption("☕ Почивам си", p => p.RestToo()));
-
-    private static ChatQuestion IdeaOffer(PetWindow pet) => new("Искаш ли идея за игра?",
-        new ChatOption("💡 Да!", p => p.Ask(Idea())),
-        Reply("Не сега", "Добре, пазя ги в тефтера."));
+    // ───────────────────────── Генератори (ползват се от convo.txt) ─────────────────────────
 
     /// <summary>Генератор на идеи: механика + тема + ограничение.</summary>
     public static ChatQuestion Idea()
@@ -232,11 +344,6 @@ public static class Conversations
             Reply("Стига толкова", "Добре! Отивам да я прототипирам."));
     }
 
-    private static ChatQuestion DiceOrCards(PetWindow pet) => new("Кое е по-хубаво: зарове или карти?",
-        Reply("🎲 Зарове", "Шумни и щастливи! Съгласен."),
-        Reply("🃏 Карти", "Шумолят като листа. Обожавам ги."),
-        Reply("🤷 И двете", "Дипломатично! Като истински дизайнер."));
-
     private static ChatQuestion Tastiest(PetWindow pet)
     {
         var options = Kitchen.Foods
@@ -247,42 +354,6 @@ public static class Conversations
         options.Add(Reply("😋 Всичко!", "Ето затова те обичам."));
         return new ChatQuestion("Кое е най-вкусното на света?", options.ToArray());
     }
-
-    private static ChatQuestion FunFact(PetWindow pet) => new("Искаш ли да чуеш нещо интересно?",
-        new ChatOption("🤓 Да!", p => p.Say(R.Any("conv.funfact"), 8)),
-        Reply("Не сега", "Добре, пазя го за после."));
-
-    private static ChatQuestion LuckyDice(PetWindow pet) => new("Да хвърлим ли зар за късмет?",
-        new ChatOption("🎲 Да!", p => p.RollDice()),
-        Reply("Не", "Добре, пазя късмета за после."));
-
-    private static ChatQuestion Water(PetWindow pet) => new($"Пила ли си вода скоро, {pet.Save.OwnerName}?",
-        new ChatOption("💧 Да", p => p.Cheer("Браво! Мечешко одобрение.")),
-        Reply("😅 Ой, не", "Хайде, една чаша! Аз ще чакам тук."));
-
-    // „Тук ми е удобно“ – само ако наистина чете (иначе беше въпрос без смисъл и „Остани“ не правеше нищо).
-    private static ChatQuestion Couch(PetWindow pet) => pet.IsReading
-        ? new ChatQuestion("Тук ми е много удобно. Да остана ли да чета?",
-            new ChatOption("🛋️ Остани", p => { p.StayHere(); p.Cheer("Ура! Още една глава."); }),
-            new ChatOption("🚶 Разходи се", p => p.GetUp()))
-        : new ChatQuestion("Искаш ли да седна да почета малко?",
-            new ChatOption("🛋️ Да", p => p.StayHere()),
-            Reply("🚶 Не, разхождай се", "Йей, разходка!"));
-
-    // ───────────────────────── Рисуване и анимация (Тут е илюстратор и аниматор) ─────────────────────────
-
-    private static ChatQuestion WhatDrawing(PetWindow pet) => new($"Какво рисуваш днес, {pet.Save.OwnerName}?",
-        Reply("✏️ Скици", "Обичам скиците! Най-живите линии са в тях."),
-        Reply("🎨 Илюстрация", "Ууу! Ще ми покажеш ли, като е готова?"),
-        new ChatOption("🎞️ Анимация", p => p.Ask(new ChatQuestion("Колко кадъра ти остават?",
-            Reply("Малко", "Почти си готова! Аз ще държа палци. Е, лапи."),
-            Reply("Много", "Кадър по кадър. Аз ще ти нося кюфтенца."),
-            Reply("Не ги броя", "Мъдро. Броенето плаши кадрите.")))),
-        Reply("😶 Още нищо", "Празният лист е най-страшен. Нарисувай една линия и тя ще ти каже накъде."));
-
-    private static ChatQuestion SketchOffer(PetWindow pet) => new("Искаш ли тема за бърза скица?",
-        new ChatOption("✏️ Да!", p => p.Ask(SketchPrompt())),
-        Reply("Не сега", "Добре. Пазя ги за после."));
 
     /// <summary>Тема за скица: герой + действие + особеност.</summary>
     public static ChatQuestion SketchPrompt()
@@ -315,120 +386,4 @@ public static class Conversations
     }
 
     private static string Capital(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
-
-    private static ChatQuestion ArtProgress(PetWindow pet) => new("Как върви проектът ти?",
-        Reply("🚀 Добре!", "Знаех си! Ти си най-добрата художничка, която познавам."),
-        new ChatOption("🧱 Заседнала съм", p => p.Ask(new ChatQuestion("Какво те спира?",
-            Reply("🤷 Не знам какво да рисувам", "Нарисувай чашата си. После я нарисувай като чудовище."),
-            Reply("😒 Не ми харесва", "Обърни рисунката огледално. Свежият поглед вижда всичко."),
-            Reply("🎞️ Движението е дървено", "Пробвай с повече разтягане и свиване. И изпревари движението с малко обратно."),
-            new ChatOption("⏳ Нямам време", p2 => p2.Ask(new ChatQuestion($"Едно мечо-доро? Само {pet.PomodoroMode.Focus} минути, аз ще пазя.",
-                new ChatOption("🍯 Хайде", p3 => p3.StartFocus()),
-                Reply("Не сега", "Добре. Тук съм, когато решиш."))))))),
-        Reply("🙊 Не питай", "Добре, мълча. *шшт*"));
-
-    private static ChatQuestion Wrist(PetWindow pet) => new("Как е ръката ти? Много рисуваш днес.",
-        Reply("👍 Добре е", "Супер! Все пак, завърти китките веднъж. За мен."),
-        Reply("😣 Боли малко", "Почивка! Завърти китките 10 пъти, разпери пръсти, погледни надалеч. Аз броя: 1, 2, 3…"),
-        Reply("👀 Очите ме болят", "20-20-20: на всеки 20 минути гледай 20 секунди нещо далеч. Аз ще гледам с теб."));
-
-    private static ChatQuestion DrawMe(PetWindow pet) => new($"{pet.Save.OwnerName}… ще ме нарисуваш ли някой ден?",
-        new ChatOption("🎨 Да!", p => p.Cheer("Ура! Моля те, с шапка. И с кюфтенце.")),
-        Reply("😉 Вече те рисувам", "Знаех си! Затова съм толкова красив."),
-        Reply("🤔 Може би", "Ще чакам. Мечките са търпеливи. Почти."));
-
-    private static ChatQuestion Colour(PetWindow pet) => new("Кой е любимият ти цвят тази седмица?",
-        Reply("🔴 Червен", "Като диванчето ми!"),
-        Reply("🟡 Жълт", "Като мед! Отличен вкус."),
-        Reply("🔵 Син", "Като небето, когато пеперудите летят."),
-        Reply("🟢 Зелен", "Като гората у дома."),
-        Reply("🎨 Всички", "Художничка! Не можеш да избереш едно дете."));
-
-    // ───────────────────────── Още теми (характер) ─────────────────────────
-
-    private static ChatQuestion Dream(PetWindow pet)
-    {
-        string dream = R.Any("conv.dream");
-        return new ChatQuestion("Знаеш ли какво сънувах? " + dream,
-            Reply("😂 Хаха!", R.Any("conv.dream.haha")),
-            Reply("🌙 А аз сънувах…", R.Any("conv.dream.mine")),
-            Reply("🤔 Странно", "Мечешките сънища са странни. Затова са хубави."));
-    }
-
-    private static ChatQuestion GameName(PetWindow pet)
-    {
-        string[] names = { "„Медена война“", "„Лешникова треска“", "„Пионки в гората“", "„Зар и мечок“", "„Кюфтенце рали“", "„Тихо, мечки!“", "„Пуканков купон“", "„Бърлога 3000“" };
-        var picks = names.OrderBy(_ => Rng.Next()).Take(3).ToArray();
-        return new ChatQuestion("Помогни ми да кръстя новата си игра! Кое име е най-хубаво?",
-            Reply(picks[0], R.Any("conv.gamename.1")),
-            Reply(picks[1], R.Any("conv.gamename.2")),
-            Reply(picks[2], R.Any("conv.gamename.3")),
-            Reply("✏️ Измисли друго", "Хм… „Мечо и Тут спасяват деня“? Твърде дълго? Ще мисля."));
-    }
-
-    private static ChatQuestion Joke(PetWindow pet) => new("Искаш ли да ти кажа виц?",
-        new ChatOption("😄 Давай!", p => p.Say(R.Any("conv.joke"), 8)),
-        Reply("Не сега", "Добре. Вицът ще отлежи и ще стане по-смешен."));
-
-    private static ChatQuestion Compliment(PetWindow pet) => new($"Може ли да ти кажа нещо, {pet.Save.OwnerName}?",
-        new ChatOption("💛 Кажи", p => p.Say(R.Any("conv.compliment"), 7)),
-        Reply("😳 Не, срамувам се", "Хи-хи, добре. Но знай, че е нещо хубаво."));
-
-    private static ChatQuestion WouldYouRather(PetWindow pet)
-    {
-        (string a, string b, string ra, string rb)[] pairs =
-        {
-            ("🍯 Безкраен мед", "🍿 Безкрайни пуканки", "Сладко решение! Като мен.", "Шумно и щастливо! Като мен."),
-            ("🐝 Да говориш с пчели", "🥕 Да строиш като Гномчето", "Ще им измъкнем рецептата за мед!", "Ще ми направиш пионки? Ура!"),
-            ("🌙 Вечна нощ със звезди", "☀️ Вечен летен ден", "Романтично. И сънливо.", "Пикник завинаги!"),
-            ("✏️ Да рисуваш само с молив", "🎨 Само с един цвят", "Класика! Всичко е в линиите.", "Смело! Ще стане стилно."),
-            ("🎲 Игра само със зарове", "🃏 Игра само с карти", "Шумна игра!", "Шумоляща игра!"),
-            ("🐻 Да си мечка за ден", "🧑‍🎨 Аз да съм човек за ден", "Ще спиш много и ще ядеш мед. Хубав ден!", "Ще рисувам! И ще нося обувки на два крака."),
-        };
-        var q = pairs[Rng.Next(pairs.Length)];
-        return new ChatQuestion("Кое би избрала?",
-            Reply(q.a, q.ra),
-            Reply(q.b, q.rb),
-            Reply("🤷 И двете!", "Алчна! Харесва ми."));
-    }
-
-    private static ChatQuestion ForestNews(PetWindow pet) => new("Искаш ли новини от гората?",
-        new ChatOption("🌲 Да!", p => p.Say(R.Any("conv.forest"), 7)),
-        Reply("Не сега", "Добре, ще ги пазя. Гората не бърза."));
-
-    private static ChatQuestion TeaOrCoffee(PetWindow pet) => new("Чай или кафе днес?",
-        Reply("☕ Кафе", R.Any("conv.coffee")),
-        Reply("🍵 Чай", R.Any("conv.tea")),
-        Reply("🥤 Сок", "Свежо! Аз съм за боровинков."),
-        Reply("💧 Вода", "Най-мъдрият избор. Мечешко одобрение!"));
-
-    private static ChatQuestion Stretch(PetWindow pet) => new("Хайде да се протегнем заедно!",
-        Reply("🙆 Хайде", R.Any("conv.stretch")),
-        Reply("⏳ После", "Добре, но аз ще ти напомня. Мечешко обещание."));
-
-    private static ChatQuestion BestMoment(PetWindow pet) => new(DateTime.Now.Hour >= 17
-            ? $"Кое беше най-хубавото днес, {pet.Save.OwnerName}?"
-            : $"Какво хубаво те чака днес, {pet.Save.OwnerName}?",
-        Reply("🎨 Нещо, което нарисувах", "Знаех си! Рисуването прави деня хубав."),
-        Reply("🍽️ Нещо вкусно", "Значи сме от един отбор!"),
-        Reply("🐻 Ти!", "*червенее* Аз?! Ох. Ти също си моето най-хубаво."),
-        Reply("🤷 Още не знам", "Ще го намерим заедно. Може да е нещо малко."));
-
-    private static ChatQuestion MechoWisdom(PetWindow pet) => new("Искаш ли мечешка мъдрост?",
-        new ChatOption("🦉 Да", p => p.Say(R.Any("conv.wisdom"), 7)),
-        Reply("Не сега", "Мъдростта ще почака. Тя е търпелива."));
-
-    private static ChatQuestion Hug(PetWindow pet) => new("Искаш ли мечешка прегръдка?",
-        new ChatOption("🤗 Да!", p => { p.Pet(invited: true); }),
-        Reply("Сега не", "Добре. Пазя я за после. Тя не изтича."));
-
-    private static ChatQuestion Music(PetWindow pet) => new("Какво слушаш, докато рисуваш?",
-        Reply("🎵 Музика", "Танцувам вътрешно. И малко външно."),
-        Reply("🎧 Подкаст", "Ууу, интересно! После ми разкажи."),
-        Reply("🤫 Тишина", "Тишината е хубава. Аз ще съм тих. Почти."),
-        Reply("📺 Сериал на фона", "Класика. Аз също гледам с едно око."));
-
-    private static ChatQuestion Secret(PetWindow pet) => new("Мога ли да ти кажа една тайна?",
-        new ChatOption("🤫 Кажи", p => p.Say(R.Any("conv.secret"), 7)),
-        Reply("Не, пази си я", "Добре. Тя ще стане още по-тайна."));
 }
