@@ -3301,6 +3301,7 @@ public sealed partial class PetWindow
             if (AppKind("Photoshop", "") != "adobe.photoshop") throw new Exception("не познава Photoshop");
             if (AppKind("chrome", "Котки – YouTube") != "browser.youtube") throw new Exception("не познава YouTube в браузъра");
             if (AppKind("nqkakva_programa", "") != null) throw new Exception("познава непозната програма");
+            if (!AppsOn) return;   // реакциите на програми са изключени, репликите им са закоментирани
             foreach (var kind in kinds.Values.Distinct())
                 if (AppLinesKey(kind) == null) throw new Exception("няма реплики за програми от вида " + kind);
             foreach (var kind in new[] { "browser.youtube", "browser.pinterest", "browser.art", "browser.mail", "browser.video", "browser.social" })
@@ -3518,7 +3519,9 @@ public sealed partial class PetWindow
         await step("всички реплики са във файла", () =>
         {
             if (R.Keys.Count < 200) throw new Exception("repliki.txt не се зареди");
-            if (R.MissingKeys.Count > 0) throw new Exception("липсват: " + string.Join(", ", R.MissingKeys));
+            // Изключените спомени / програми са закоментирани във файла – не се броят.
+            var missing = R.MissingKeys.Where(k => (MemoriesOn || !k.StartsWith("memory.")) && (AppsOn || !k.StartsWith("app."))).ToList();
+            if (missing.Count > 0) throw new Exception("липсват: " + string.Join(", ", missing));
         }, 100);
     }
 
