@@ -859,8 +859,8 @@ internal sealed class CompletedProjectsWindow : FloatWindow
         string when = f.Started.Length > 0 && f.DoneDay.Length > 0 ? $"{Day(f.Started)} – {Day(f.DoneDay)}" : f.Done;
         if (when.Length > 0) card.Children.Add(new TextBlock { Text = when, Foreground = Muted, FontStyle = FontStyles.Italic, TextAlignment = TextAlignment.Center });
 
-        // Чертичка, после какво реши Тут (тема, герой…).
-        card.Children.Add(new Border { Height = Math.Max(1, P / 2), Background = MenuWindow.Soft(Ink, 0.2), Margin = new Thickness(10 * U, 8 * U, 10 * U, 6 * U) });
+        // Какво реши Тут (тема, герой…).
+        card.Children.Add(new Border { Height = 6 * U });
         var facts = f.Facts.Count > 0 ? f.Facts : new[] { ("Тема", f.Theme), ("Играчите", f.Goal), ("Главен герой", f.Hero) }
             .Where(x => x.Item2.Length > 0).Select(x => x.Item1 + ": " + x.Item2).ToList();
         foreach (var fact in facts)

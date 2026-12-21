@@ -1998,15 +1998,7 @@ public sealed class MenuWindow : Window
         titleLine.HorizontalAlignment = HorizontalAlignment.Center;   // в средата (DockPanel – колкото съдържанието)
         inner.Children.Add(titleLine);
 
-        // Лентата на етапа: зелена, докъдето сте стигнали.
-        if (!done)
-        {
-            double frac = _pet.ProjectProgress;
-            var bar = ProgressBar(frac);
-            bar.Margin = new Thickness(0, 2 * U, 0, 0);
-            inner.Children.Add(bar);
-        }
-        // Под лентата – етапът (удебелен).
+        // Етапът (удебелен), под него подетапът, после лентата.
         var stageRow = Line("pencil", done ? _pet.CurrentProject.DoneText : $"Етап „{pr.Info.Name}“", true);
         if (stageRow is DockPanel sd && sd.Children[0] is FrameworkElement pic) { pic.Width = pic.Height = 16 * U; }
         stageRow.Margin = new Thickness(0, 6 * U, 0, 0);
@@ -2020,6 +2012,13 @@ public sealed class MenuWindow : Window
                 Text = pr.Info.Steps[k], Foreground = Muted, FontStyle = FontStyles.Italic, TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(23 * U, 0, 0, 0),
             });
+        }
+        // Лентата на етапа: зелена, докъдето сте стигнали (под текста).
+        if (!done)
+        {
+            var bar = ProgressBar(_pet.ProjectProgress);
+            bar.Margin = new Thickness(0, 8 * U, 0, 0);
+            inner.Children.Add(bar);
         }
 
         // Бутонът: целият проект (награда за вземане – по-видим).
