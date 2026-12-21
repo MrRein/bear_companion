@@ -1339,6 +1339,23 @@ public sealed partial class PetWindow
             for (int l = 1; l < 6; l++)
                 if (Conversations.HungerAskChance(l) < Conversations.HungerAskChance(l + 1)) throw new Exception("по-гладен трябва да пита по-често");
         }, 300);
+        await step("главни реплики за храната", () =>
+        {
+            foreach (var k in new[] { "tool.any.start", "tool.any.during", "tool.any.check", "tool.any.sit", "tool.any.almost", "tool.any.pop",
+                                      "food.any.receive", "food.any.chew", "food.any.done", "drink.any.receive", "drink.any.chew", "drink.any.done" })
+                if (!R.Has(k)) throw new Exception("няма главни реплики " + k);
+            if (R.Has("memory.missed") || R.Has("app.adobe.photoshop")) throw new Exception("спомените / програмите не са закоментирани");
+            foreach (var f in Kitchen.Foods)
+            {
+                var t = FoodTalk.For(f, f.Tool);
+                if (t.Receive.Length == 0 || t.Chew.Length == 0 || t.Done.Length == 0) throw new Exception(f.Id + ": няма какво да каже, като яде");
+                if (f.Tool != null && f.Id != "berries" && t.During.Length == 0) throw new Exception(f.Id + ": мълчи, докато се готви");
+                if (t.Receive.Concat(t.During).Concat(t.Pop).Any(l => l.Contains("{ястие}") || l.Contains("{уред}") || l.Contains("{Уред}") || l.Contains("{Ястие}")))
+                    throw new Exception(f.Id + ": остана {ястие}/{уред}");
+            }
+            if (!FoodTalk.For(Kitchen.Foods.First(f => f.Id == "latte"), Kitchen.CoffeeMachine).Chew.Intersect(R.Get("drink.any.chew")).Any())
+                throw new Exception("лате не отпива като напитка");
+        }, 300);
         await step("теми от convo.txt", () =>
         {
             if (Conversations.Topics.Count < 20) throw new Exception($"темите в convo.txt са само {Conversations.Topics.Count}");

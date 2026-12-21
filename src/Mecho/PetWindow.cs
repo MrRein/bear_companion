@@ -1656,6 +1656,7 @@ public sealed partial class PetWindow : Window
 
     public void Say(string text, double seconds = 4)
     {
+        if (string.IsNullOrWhiteSpace(text)) return;   // раздел без реплики (махнат или закоментиран) = мълчи
         if (TutorialRunning) return;   // по време на обиколката говори само тя
         if (_intro && !_introSpeaking) return;   // по време на началната сценка – само нейните реплики
         NoteSaid(text);

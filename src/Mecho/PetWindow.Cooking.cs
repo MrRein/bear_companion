@@ -387,7 +387,7 @@ public sealed partial class PetWindow
     }
 
     /// <summary>Уредът с член, за репликите („тенджерата“, „миксера“…).</summary>
-    private static string ToolName(string tool) => tool switch
+    internal static string ToolName(string tool) => tool switch
     {
         Kitchen.Pot => "тенджерата", Kitchen.Pan => "тигана", Kitchen.Oven => "фурната",
         Kitchen.CoffeeMachine => "кафемашината", Kitchen.Kettle => "чайника", Kitchen.Mixer => "миксера",

@@ -22,19 +22,33 @@ public sealed record FoodTalk(
     /// </summary>
     public static FoodTalk For(Food food, string? tool)
     {
-        if (All.TryGetValue(food.Id, out var t)) return t;
         string key = food.Id + "/" + tool;
         if (Built.TryGetValue(key, out var b)) return b;
         string name = food.Name.ToLowerInvariant();
-        string[] T(string role) => tool == null ? Array.Empty<string>()
-            : Array.ConvertAll(R.Get($"tool.{tool}.{role}"), l => l.Replace("{ястие}", name));
-        string[] F(string role, string[] fallback) => R.Has($"food.{food.Id}.{role}") ? R.Get($"food.{food.Id}.{role}") : fallback;
+        string tn = tool == null ? "" : PetWindow.ToolName(tool);
+        string Fill(string l) => l.Replace("{ястие}", name).Replace("{Ястие}", Cap(name)).Replace("{уред}", tn).Replace("{Уред}", Cap(tn));
+        string[] Use(string own, string general, string[] fallback) =>
+            Array.ConvertAll(R.Has(own) ? R.Get(own) : R.Has(general) ? R.Get(general) : fallback, Fill);
+        // Главните реплики (tool.any / food.any / drink.any), ако няма свои или са закоментирани.
+        string[] T(string role) => tool == null ? Array.Empty<string>() : Use($"tool.{tool}.{role}", $"tool.any.{role}", Array.Empty<string>());
+        string eat = Kitchen.IsDrink(food) ? "drink.any" : "food.any";
         var plain = Plain(food);
-        b = new FoodTalk(T("start"), T("during"), T("check"), T("sit"), T("almost"), T("pop"),
-            F("receive", plain.Receive), F("chew", plain.Chew), F("done", plain.Done));
+        string[] F(string role, string[] fallback) => Use($"food.{food.Id}.{role}", $"{eat}.{role}", fallback);
+        if (All.TryGetValue(food.Id, out var t))
+            b = t with
+            {
+                Receive = t.Receive.Length > 0 ? Array.ConvertAll(t.Receive, Fill) : F("receive", plain.Receive),
+                Chew = t.Chew.Length > 0 ? Array.ConvertAll(t.Chew, Fill) : F("chew", plain.Chew),
+                Done = t.Done.Length > 0 ? Array.ConvertAll(t.Done, Fill) : F("done", plain.Done),
+            };
+        else
+            b = new FoodTalk(T("start"), T("during"), T("check"), T("sit"), T("almost"), T("pop"),
+                F("receive", plain.Receive), F("chew", plain.Chew), F("done", plain.Done));
         Built[key] = b;
         return b;
     }
+
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     private static readonly Dictionary<string, FoodTalk> Built = new();
 
