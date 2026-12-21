@@ -122,7 +122,7 @@ public static class Clothes
         new("crown", "Корона на дизайнера", "hat", 158, default, default),
 
         // Тениски (къс ръкав).
-        new("tee_red", "Червена тениска", "shirt", 15, C(179, 56, 49), C(179, 56, 49)),
+        new("tee_red", "Червена тениска", "shirt", 15, C(232, 59, 59), C(232, 59, 59)),
         new("tee_white", "Бяла тениска", "shirt", 18, C(255, 255, 255), C(255, 255, 255)),
         new("tee_stripes", "Тениска на райета", "shirt", 30, C(251, 185, 84), C(255, 244, 230), Pattern.Stripes),
         new("tee_pink", "Розова тениска", "shirt", 21, C(237, 128, 153), C(237, 128, 153)),
@@ -794,12 +794,19 @@ public sealed class Dresser
             int w = art.PixelWidth, h = art.PixelHeight;
             var px = new uint[w * h];
             var levels = GrayLevels(src);
+            var edge = Edges(src, w, h);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     uint m = src[y * w + x];
                     if (m >> 24 == 0) continue;
                     int rx = x + 64, ry = y + 64;
+                    if (levels[(int)((m >> 16) & 0xFF)] == -4 || (edge[y * w + x] && levels[(int)((m >> 16) & 0xFF)] < 0))
+                    {
+                        var o = Outline(g);
+                        px[y * w + x] = (m & 0xFF000000u) | ((uint)o.R << 16) | ((uint)o.G << 8) | o.B;
+                        continue;
+                    }
                     bool alt = g.Pattern switch
                     {
                         Pattern.Stripes => ry / 2 % 2 == 1,
@@ -828,6 +835,8 @@ public sealed class Dresser
     {
         int top = refY;
         var levels = GrayLevels(mask);
+        var edge = Edges(mask, mw, mh);
+        var outline = Outline(g);
 
         for (int y = 0; y < mh; y++)
         {
@@ -836,6 +845,11 @@ public sealed class Dresser
                 uint m = mask[y * mw + x];
                 if (m >> 24 == 0) continue;
                 int gray = (int)((m >> 16) & 0xFF);
+                if (levels[gray] == -4 || (edge[y * mw + x] && levels[gray] < 0))
+                {
+                    px[(y + HatRoom) * w + x] = 0xFF000000u | ((uint)outline.R << 16) | ((uint)outline.G << 8) | outline.B;
+                    continue;
+                }
                 int ry = y - top + 64, rx = x - refX + 64;   // +64: винаги положително
                 bool alt = g.Pattern switch
                 {
@@ -886,11 +900,27 @@ public sealed class Dresser
         var (dark, light) = Palette.Ladder(c);
         if (g.Fluffy)
         {
-            // Пухкаво: по-мек контур (на точици), а платът е на бримки.
-            if (level == -4) level = (rx + ry) % 2 == 0 ? -4 : -3;
-            else if (level == 0) { int knit = (rx + 2 * ry) % 4; level = knit == 0 ? 1 : knit == 2 ? -1 : 0; }
+            // Пухкаво: платът е на бримки (контурът си остава един цвят).
+            if (level == 0) { int knit = (rx + 2 * ry) % 4; level = knit == 0 ? 1 : knit == 2 ? -1 : 0; }
         }
         return level switch { < 0 => dark[Math.Min(dark.Length, -level) - 1], > 0 => light[Math.Min(light.Length, level) - 1], _ => c };
+    }
+
+    /// <summary>Контурът на оцветената дреха: винаги един цвят – най-тъмното стъпало на основния.</summary>
+    private static Color Outline(Garment g) => Palette.Ladder(g.Main).Dark[^1];
+
+    /// <summary>Ръбът на рисунката (тъмните сенки по ръба стават контур, платът – не): пиксел, до който (горе/долу/ляво/дясно) е прозрачно или краят на картинката.</summary>
+    private static bool[] Edges(uint[] px, int w, int h)
+    {
+        var e = new bool[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (px[y * w + x] >> 24 == 0) continue;
+                bool Clear(int xx, int yy) => xx < 0 || yy < 0 || xx >= w || yy >= h || px[yy * w + xx] >> 24 == 0;
+                e[y * w + x] = Clear(x - 1, y) || Clear(x + 1, y) || Clear(x, y - 1) || Clear(x, y + 1);
+            }
+        return e;
     }
 
     /// <summary>Първият непрозрачен пиксел на точков слой (шапка, чаша, храна).</summary>
