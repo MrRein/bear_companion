@@ -112,7 +112,7 @@ public sealed partial class PetWindow
             Play("dance", length: 3);
         }
         // Изяде едно парче, а има още: понякога казва нещо кратко.
-        else if (_rng.Next(10) < 3) Say(R.Pick("ate.piece", _save.OwnerName), 3);
+        else if (R.Has("ate.piece") && _rng.Next(10) < 3) Say(R.Pick("ate.piece", _save.OwnerName), 3);   // махнат раздел = мълчи
     }
 
     /// <summary>
