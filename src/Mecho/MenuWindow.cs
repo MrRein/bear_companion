@@ -2520,7 +2520,7 @@ public sealed class MenuWindow : Window
         }
         int need = Recipes.PagesFor(next);
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Icon("book", 2));
+        row.Children.Add(Icon("recipe_page", 2));
         row.Children.Add(new TextBlock
         {
             Text = "  Следваща рецепта: ",
@@ -2996,7 +2996,7 @@ public sealed class MenuWindow : Window
         var s = _pet.Save;
         string? why = null;
         Button action = page.Bought
-            ? Button("Купена", () => ShowPage(PageFood), icon: "book")
+            ? Button("Купена", () => ShowPage(PageFood), icon: "recipe_page")
             : BuyButton(DailyOffer.PagePrice, () =>
             {
                 if (s.Hazelnuts < DailyOffer.PagePrice) return;

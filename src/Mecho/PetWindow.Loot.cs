@@ -168,7 +168,7 @@ public sealed partial class PetWindow
         return kind switch
         {
             "nuts" => "nut3",
-            "page" => "book",
+            "page" => "recipe_page",
             "coupon" => CouponOf(id).Icon,
             "cloth" => Clothes.All.FirstOrDefault(g => g.Id == id) is { } g ? g.Slot.Icon : "shirt",
             "pajama" => "pajama",

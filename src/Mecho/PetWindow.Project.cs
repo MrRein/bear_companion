@@ -706,7 +706,7 @@ public sealed partial class PetWindow
         {
             "nuts" => "nut3",
             "coupon" => CouponOf(int.TryParse(id, out int cp) ? "pct" + cp : id).Icon,
-            "page" => "book",
+            "page" => "recipe_page",
             "slot" => Clothes.Slots.FirstOrDefault(s => s.Id == id)?.Icon ?? "shirt",
             "cloth" => Clothes.All.FirstOrDefault(g => g.Id == id) is { } g ? g.Slot.Icon : "shirt",
             "up" => "couch",
@@ -760,7 +760,7 @@ public sealed partial class PetWindow
     {
         "nuts" => "nut2",
         "coupon" => "shop",
-        "page" => "book",
+        "page" => "recipe_page",
         "up" => "couch",
         "cloth" => "shirt",
         "bg" => "picture",
