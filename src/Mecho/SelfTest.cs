@@ -217,6 +217,10 @@ public static class SelfTest
             if (unknown.Count > 0) throw new Exception("непознати кодове в loot_list: " + string.Join(", ", unknown));
             foreach (var src in Loot.Sources)
                 if (!Loot.Rows.Any(r => r.W(src) > 0)) throw new Exception("празна колона: " + src);
+            // Всеки вид неща, който се продава, трябва и да пада отнякъде (пижамите бяха 0 навсякъде).
+            foreach (var pre in new[] { "pajama:", "cloth:", "page", "coupon:" })
+                if (!Loot.Rows.Any(r => r.Code.StartsWith(pre) && Loot.Sources.Any(s => r.W(s) > 0)))
+                    throw new Exception("от наградите никога не пада: " + pre);
             if (Math.Abs(Mecho.Core.GiftsModule.BaseChance - Loot.Setting("Подарък шанс за ден %", 70) / 100) > 1e-9) throw new Exception("шансът за подарък не е от loot_list");
         }, 100);
         await pet.SelfTestSteps(Step);
