@@ -1282,6 +1282,12 @@ public sealed partial class PetWindow : Window
     /// <summary>Сега е активно балонче или въпрос на Мечо (тогава менюто не се затваря).</summary>
     internal bool BubbleActive => (_chat?.IsActive ?? false) || _bubbleWindow.IsActive || IsActive;
 
+    /// <summary>Въпросът се затваря: менюто (ако е отворено) взима фокуса веднага, докато още сме на преден план.</summary>
+    internal void KeepMenuFocus()
+    {
+        if (MenuIsOpen && !FloatWindow.AnyActive) _menu!.Activate();
+    }
+
     internal void ChatClosed()
     {
         _chatClosedAt = Now;

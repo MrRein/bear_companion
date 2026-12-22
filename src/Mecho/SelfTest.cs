@@ -1827,6 +1827,23 @@ public sealed partial class PetWindow
             ToggleMenuFrom(MenuWindow.TasksTab, MenuOpenOrJustClosed);
             if (MenuIsOpen) throw new Exception("не се затвори");
         }, 400);
+        await step("въпрос при отворено меню: менюто стои", () =>
+        {
+            ToggleMenuFrom(MenuWindow.TasksTab, MenuOpenOrJustClosed);
+            if (!MenuIsOpen) throw new Exception("менюто не се отвори");
+            _menu!.Activate();
+            Ask(new ChatQuestion("Тест: кое?", new ChatOption("Това", _ => { }), new ChatOption("Онова", _ => { })));
+        }, 800);
+        await step("отговорено: менюто още е отворено", () =>
+        {
+            if (!MenuIsOpen) throw new Exception("менюто се затвори, като Мечо попита");
+            _chat!.AnswerFor(0);
+        }, 800);
+        await step("след отговора менюто е отворено", () =>
+        {
+            if (!MenuIsOpen) throw new Exception("менюто се затвори след отговора");
+            _menu!.Hide();
+        }, 300);
         await step("седмица: дни, местене, маркиране", () =>
         {
             var today = TaskToday;

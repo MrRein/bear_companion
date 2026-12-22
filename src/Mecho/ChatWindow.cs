@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -81,7 +82,7 @@ public sealed class ChatWindow : Window
         };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) Hide();
+            if (e.Key == Key.Escape) Close();
         };
     }
 
@@ -90,17 +91,20 @@ public sealed class ChatWindow : Window
     {
         Ui.SetRichText(_text, question.Text);
         _options.Children.Clear();
+        _answers.Clear();
         foreach (var option in question.Options)
         {
             var o = option;
             // Познатите емоджи стават пикселни иконки, другите отпадат (виж Ui.SetRichText).
             string label = o.Label;
-            var b = Button(label, () =>
+            void Answer()
             {
-                Hide();
+                Close();
                 _pet.NoteAnswer(question.Text, Ui.StripEmoji(label));
                 o.Do(_pet);
-            });
+            }
+            _answers.Add(Answer);
+            var b = Button(label, Answer);
             b.HorizontalAlignment = HorizontalAlignment.Stretch;
             b.HorizontalContentAlignment = HorizontalAlignment.Left;
             b.MaxWidth = 340;
@@ -116,7 +120,7 @@ public sealed class ChatWindow : Window
             {
                 string text = _free.Text.Trim();
                 if (text.Length == 0) return;
-                Hide();
+                Close();
                 _pet.NoteAnswer(question.Text, text);
                 free(_pet, text);
             }
@@ -151,6 +155,21 @@ public sealed class ChatWindow : Window
         Activate();
         if (question.FreeText != null) Dispatcher.BeginInvoke(() => _free.Focus(), System.Windows.Threading.DispatcherPriority.Input);
     }
+
+    /// <summary>
+    /// Отговорено: първо фокусът минава на менюто (ако е отворено), чак после балончето се скрива.
+    /// Иначе Windows дава фокуса на друга програма и менюто се затваря.
+    /// </summary>
+    private new void Close()
+    {
+        _pet.KeepMenuFocus();
+        Hide();
+    }
+
+    private readonly List<Action> _answers = new();
+
+    /// <summary>За самопроверката: като цъкнат i-тия бутон.</summary>
+    internal void AnswerFor(int i) => _answers[i]();
 
     private KeyEventHandler _freeKey = (_, _) => { };
 }
