@@ -2493,9 +2493,16 @@ public sealed class MenuWindow : Window
             // Нова рецепта: свети в ярко жълто и има значка „НОВО!“, докато не я сготвиш веднъж.
             if (s.GlowNew.Contains(f.Id))
             {
-                tile.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(255, 221, 0), BlurRadius = 30 * U, ShadowDepth = 0, Opacity = 1 };
                 var holder = new Grid { Margin = tile.Margin };
                 tile.Margin = new Thickness(0);
+                // Ярко жълто сияние: светеща рамка зад плочката (плюс сянката).
+                var yellow = Color.FromRgb(255, 221, 0);
+                holder.Children.Add(new System.Windows.Shapes.Rectangle
+                {
+                    Stroke = new SolidColorBrush(yellow), StrokeThickness = 4 * U, RadiusX = 4 * U, RadiusY = 4 * U, Margin = new Thickness(-3 * U),
+                    IsHitTestVisible = false,
+                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = yellow, BlurRadius = 24 * U, ShadowDepth = 0, Opacity = 1 },
+                });
                 holder.Children.Add(tile);
                 holder.Children.Add(NewBadge());
                 grid.Children.Add(holder);
@@ -2520,16 +2527,15 @@ public sealed class MenuWindow : Window
     private static Grid WithCount(FrameworkElement chip, int n)
     {
         var g = new Grid { Margin = chip.Margin };
-        chip.Margin = new Thickness(0, 6 * U, 6 * U, 0);
+        chip.Margin = new Thickness(0, 7 * U, 7 * U, 0);
         g.Children.Add(chip);
-        g.Children.Add(new Border
-        {
-            Width = 18 * U, Height = 18 * U, CornerRadius = new CornerRadius(9 * U),
-            Background = new SolidColorBrush(Color.FromRgb(214, 64, 52)), BorderBrush = Ink, BorderThickness = new Thickness(2 * U),
-            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
-            Child = new TextBlock { Text = n.ToString(), Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = Ui.Body,
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        });
+        // Кръгче (Ellipse, не Border – рамките в менюто стават пикселни кутии).
+        var dot = new Grid { Width = 20 * U, Height = 20 * U, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+        dot.Children.Add(new System.Windows.Shapes.Ellipse { Fill = Ink });
+        dot.Children.Add(new System.Windows.Shapes.Ellipse { Fill = new SolidColorBrush(Color.FromRgb(214, 64, 52)), Margin = new Thickness(2 * U) });
+        dot.Children.Add(new TextBlock { Text = n.ToString(), Foreground = Brushes.White, FontWeight = FontWeights.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 1 * U) });
+        g.Children.Add(dot);
         return g;
     }
 
