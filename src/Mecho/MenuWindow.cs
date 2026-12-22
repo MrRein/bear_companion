@@ -414,7 +414,7 @@ public sealed class MenuWindow : Window
     {
         var page = Pages.FirstOrDefault(p => p.Id == id) ?? Pages[0];
         if (page.Tab == WardrobeTab && !DailyOffer.HasWardrobe(_pet.Save)) page = Pages[0];
-        if (page.Id == PageShop && _pet.Save.GuidedStart && !DailyOffer.HasWardrobe(_pet.Save)) page = Pages[0];   // магазинът още е затворен
+        if (page.Id == PageShop && !DailyOffer.ShopOpen(_pet.Save)) page = Pages[0];   // магазинът още е затворен
         _page = page.Id;
         _pet.Save.MenuPage = page.Id;
         if (page.Work) _workNavOpen = true;
@@ -2725,13 +2725,13 @@ public sealed class MenuWindow : Window
     private void BuildShopTiles()
     {
         _shopTiles.Children.Clear();
-        // Нов мечок: магазинът се отваря с гардероба (наградата за първото зинче).
-        if (_pet.Save.GuidedStart && !DailyOffer.HasWardrobe(_pet.Save))
+        // Нов мечок: магазинът се отваря с третото сандъче на първото зинче.
+        if (!DailyOffer.ShopOpen(_pet.Save))
         {
             _shopTiles.Children.Add(Ribbon("Магазинът още е затворен", "lock"));
             _shopTiles.Children.Add(new TextBlock
             {
-                Text = "Отваря се, когато пристигне гардеробът – той е наградата в края на първото зинче.",
+                Text = "Отваря се с третото сандъче на първото зинче.",
                 Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10 * U),
             });
             var go = Button(_pet.HasActiveProject ? "Към проекта" : "Избери проект", () => { if (_pet.HasActiveProject) ProjectWindow.Open(_pet, this); else _pet.ChooseProject(); }, primary: true, icon: "pencil");
@@ -3336,11 +3336,14 @@ public sealed class MenuWindow : Window
             var g = Clothes.Worn(s, slot);
             if (g == null) continue;   // само облеченото
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 3) };
-            // Иконката на вида дреха (шапка, шал, блуза…), а името казва коя е.
-            var slotIcon = Icon(slot.Icon, 2);
+            // Картинката на самата дреха (червената тениска – червена); няма ли – иконката на вида.
+            FrameworkElement slotIcon = _pet.GarmentPreview(g) is { } art
+                ? new Viewbox { Child = Ui.Pixel(art, 2), MaxWidth = 32 * U, MaxHeight = 28 * U, StretchDirection = StretchDirection.DownOnly }
+                : Icon(slot.Icon, 2);
             slotIcon.HorizontalAlignment = HorizontalAlignment.Center;
+            slotIcon.VerticalAlignment = VerticalAlignment.Center;
             FrameworkElement icon = new Grid { Width = 36 * U, Children = { slotIcon } };
-            icon.ToolTip = Tip(slot.Name);
+            icon.ToolTip = Tip(slot.Name + ": " + g.Name);
             icon.Margin = new Thickness(0, 0, 6, 0);
             icon.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(icon, Dock.Left);
@@ -4699,7 +4702,7 @@ public sealed class MenuWindow : Window
             wardrobe.Item.Visibility = DailyOffer.HasWardrobe(s) ? Visibility.Visible : Visibility.Collapsed;
         // Нов мечок: „Магазин“ го няма в лентата, докато не дойде гардеробът.
         if (_navItems.TryGetValue(PageShop, out var shop))
-            shop.Item.Visibility = s.GuidedStart && !DailyOffer.HasWardrobe(s) ? Visibility.Collapsed : Visibility.Visible;
+            shop.Item.Visibility = DailyOffer.ShopOpen(s) ? Visibility.Visible : Visibility.Collapsed;
 
         // Мечо
         _portrait.Source = _pet.Portrait;   // само основното (без различни изражения) – как е, пише в „За Мечо“

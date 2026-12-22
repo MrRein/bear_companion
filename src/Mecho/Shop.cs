@@ -28,6 +28,12 @@ public static class DailyOffer
     public static bool HasWardrobe(SaveData s) => Kitchen.Owns(s, Kitchen.Wardrobe);
 
     /// <summary>
+    /// Магазинът отворен ли е: нов мечок – от третото сандъче на първото зинче (награда „Магазинът“);
+    /// стари записи и след първия проект – винаги.
+    /// </summary>
+    public static bool ShopOpen(SaveData s) => !s.GuidedStart || s.ShopOpen || s.HallOfFame.Count > 0;
+
+    /// <summary>
     /// Всичко, което може да излезе (още не е купено), по групи: всеки вид дреха
     /// (шапки, очила…), тапетите, скиновете за дивана и тези за леглото.
     /// </summary>

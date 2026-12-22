@@ -132,16 +132,16 @@ public sealed partial class PetWindow
             new ProjectQuestion("theme", 0, "Тема", "За какво да е зинчето? Ти реши!", new[] { "Гората", "Храна и рецепти", "Приятелите ми", "Сезоните" }),
             new ProjectQuestion("name", 3, "Име", "Зинчето почти е готово… Как да го кръстим?", Array.Empty<string>(), "Или измисли свое име:"),
         },
-        // Сандъчетата: бюрото – веднага; стативът – точно преди рисунките; накрая – гардеробът.
+        // Сандъчетата: първо бюрото, второ гардеробът (и стативът – трябва за рисунките), трето магазинът.
         FixedTiers = "NSNSGX",
         FixedRewards = new[]
         {
             "up:desk|nuts:4",
-            "up:easel|page",
-            "page|nuts:5",
+            "up:wardrobe|up:easel",
+            "shop|page",
             "coupon:food|nuts:5",
             "page|nuts:6",
-            "box|up:wardrobe|nuts:8",
+            "box|page|nuts:8",
         },
     };
 
@@ -737,6 +737,7 @@ public sealed partial class PetWindow
             "name" => "Името (ти избираш)",
             "box" => "Завършен проект",
             "goal" => "Мечо цел",
+            "shop" => "Магазинът",
             "rank" => RankName(id),
             _ => item,   // стар запис – вече е текст
         };
@@ -760,6 +761,7 @@ public sealed partial class PetWindow
             "name" => "pencil",
             "box" => BoxIcon(),
             "goal" => "star",
+            "shop" => "shop",
             _ => "gift",
         };
     }
@@ -788,6 +790,7 @@ public sealed partial class PetWindow
         "name" => "Името",
         "rank" => "Награда за проект",
         "goal" => "Мечо цел",
+        "shop" => "Магазинът",
         "box" => "Голямата награда",
         _ => "Изненада",
     };
@@ -815,6 +818,7 @@ public sealed partial class PetWindow
         "name" => "pencil",
         "box" => BoxIcon(),
         "goal" => "star",
+        "shop" => "shop",
         _ => "question",
     };
 
@@ -874,6 +878,12 @@ public sealed partial class PetWindow
                 case "up" or "pajama" or "bg" or "theme" or "skin" when GrantLoot(item, ChestOrigin) is { } got:
                     said.Add(got);
                     _gotItems.Add(item);
+                    continue;
+                case "shop":
+                    _save.ShopOpen = true;
+                    said.Add("магазинът е отворен");
+                    _gotItems.Add(item);
+                    NotifyCare();
                     continue;
                 case "name":
                 case "goal":   // целта се отключва сама след първия проект (MissionLocked)
@@ -1068,7 +1078,7 @@ public sealed partial class PetWindow
 
     /// <summary>Всичко получено от сандъчетата на сегашния проект (+ последното, което се отваря сега).</summary>
     private IEnumerable<string> GotItems() =>
-        _save.ProjectGot.SelectMany(RewardItems).Concat(_gotItems).Where(x => x is not ("box" or "name" or "goal") && !x.StartsWith("rank:")).Select(x => x.TrimStart('?'));
+        _save.ProjectGot.SelectMany(RewardItems).Concat(_gotItems).Where(x => x is not ("box" or "name" or "goal" or "shop") && !x.StartsWith("rank:")).Select(x => x.TrimStart('?'));
 
     /// <summary>Отговорен ли е въпросът (името – с името на проекта).</summary>
     public bool Answered(ProjectQuestion q) => q.Key == "name" ? _save.GameName.Length > 0 : _save.ProjectAnswers.ContainsKey(q.Key);

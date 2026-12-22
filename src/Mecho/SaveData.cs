@@ -142,6 +142,7 @@ public sealed class SaveData
     public double ProjectPoints { get; set; }
     public int ProjectPaid { get; set; }
     public bool ProjectIntro { get; set; }
+    public bool ShopOpen { get; set; }                       // магазинът е отключен (нов мечок: наградата от третото сандъче)
     public string GameName { get; set; } = "";
     public string ProjectFanDay { get; set; } = "";
     public string ProjectNote { get; set; } = "";

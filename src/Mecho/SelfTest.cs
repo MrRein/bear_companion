@@ -161,8 +161,12 @@ public static class SelfTest
             pet.StartProject(PetWindow.ZineProject);
             if (!pet.HasActiveProject || pet.ProjectStages.Length != 6) throw new Exception("зинчето не почна");
             if (pet.ProjectTier(5) != 'X' || pet.ProjectTier(0) != 'N') throw new Exception("сандъчетата на зинчето: " + s.ProjectTiers);
+            // Първо бюрото, второ гардеробът (и стативът за рисунките), трето магазинът.
             if (!pet.ProjectRewardPlan(0).Contains("up:" + Kitchen.Desk) || !pet.ProjectRewardPlan(1).Contains("up:" + Kitchen.Easel)
-                || !pet.ProjectRewardPlan(5).Contains("up:" + Kitchen.Wardrobe)) throw new Exception("наградите на зинчето");
+                || !pet.ProjectRewardPlan(1).Contains("up:" + Kitchen.Wardrobe) || !PetWindow.RewardItems(pet.ProjectRewardPlan(2)).Contains("shop"))
+                throw new Exception("наградите на зинчето");
+            if (DailyOffer.ShopOpen(s)) throw new Exception("нов мечок, а магазинът е отворен преди третото сандъче");
+            if (!PetWindow.RewardItems(pet.ProjectRewardPlan(5)).Contains("goal")) throw new Exception("първият проект не показва „Мечо цел“");
             if (!pet.ProjectRewardPlan(5).Contains("rank:wood_1")) throw new Exception("във финалното сандъче няма награда за проект (дървено жълъдче I)");
             if (PetWindow.RankFor(1) != "wood_1" || PetWindow.RankFor(4) != "wood_4" || PetWindow.RankFor(5) != "stone_1" || PetWindow.RankFor(9) != "bronze_1" || PetWindow.RankFor(12) != "bronze_4"
                 || PetWindow.RankFor(80) != "bronze_4")
