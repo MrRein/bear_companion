@@ -2499,15 +2499,15 @@ public sealed class MenuWindow : Window
             {
                 var holder = new Grid { Margin = tile.Margin };
                 tile.Margin = new Thickness(0);
-                // Ярко жълто сияние: светеща рамка зад плочката (плюс сянката).
+                // Ярко жълто сияние: светеща рамка над плочката (около нея, от всички страни) и сянка.
                 var yellow = Color.FromRgb(255, 221, 0);
+                holder.Children.Add(tile);
                 holder.Children.Add(new System.Windows.Shapes.Rectangle
                 {
-                    Stroke = new SolidColorBrush(yellow), StrokeThickness = 4 * U, RadiusX = 4 * U, RadiusY = 4 * U, Margin = new Thickness(-1 * U),
+                    Stroke = new SolidColorBrush(yellow), StrokeThickness = 4 * U, RadiusX = 5 * U, RadiusY = 5 * U, Margin = new Thickness(-4 * U),
                     IsHitTestVisible = false,
-                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = yellow, BlurRadius = 24 * U, ShadowDepth = 0, Opacity = 1 },
+                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = yellow, BlurRadius = 20 * U, ShadowDepth = 0, Opacity = 1 },
                 });
-                holder.Children.Add(tile);
                 holder.Children.Add(NewBadge());
                 // Над съседните плочки – иначе те покриват сиянието отдясно и отдолу.
                 Panel.SetZIndex(holder, 1);
