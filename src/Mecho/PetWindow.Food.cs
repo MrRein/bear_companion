@@ -127,6 +127,7 @@ public sealed partial class PetWindow
         if (!agreed && OpinionGate(CookOpinion(food), () => Cook(food, agreed: true), () => OpenMenuPage(MenuWindow.PageFood))) return;
 
         _save.Hazelnuts -= CookCost(cost);
+        _save.GlowNew.Remove(food.Id);   // новата рецепта вече е сготвена – значката „НОВО!“ изчезва
         if (food.Cost == 0) TutorialEvent("cook:berries");
         if (food.Cost == 0) _save.BerriesReadyAt = DateTime.Now.AddMinutes(Kitchen.BerryMinutes);
         if (food.Energy >= 30) _save.CoffeeTimes.Add(DateTime.Now);

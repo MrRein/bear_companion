@@ -31,6 +31,9 @@ internal abstract class FloatWindow : Window
     /// <summary>Някое от прозорчетата е активно (менюто тогава не се скрива).</summary>
     public static bool AnyActive => Open.Any(w => w.IsActive);
 
+    /// <summary>Активното прозорче (ако има).</summary>
+    public static FloatWindow? ActiveOne => Open.FirstOrDefault(w => w.IsActive);
+
     public static void CloseAll()
     {
         foreach (var w in Open.ToList()) w.Close();

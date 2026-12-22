@@ -172,7 +172,7 @@ public static class SelfTest
             foreach (var (tid, _) in PetWindow.RankTiers)
                 if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "assets", "ui", PetWindow.RankIcon(tid) + ".png"))) throw new Exception("липсва картинка " + tid);
             int pages = Enumerable.Range(0, 6).Sum(i => PetWindow.RewardItems(pet.ProjectRewardPlan(i)).Count(x => x == "page"));
-            if (pages != 5) throw new Exception("страниците рецепта в зинчето: " + pages);
+            if (pages != Recipes.Pages) throw new Exception("страниците рецепта в зинчето: " + pages + " (първата рецепта трябва да е в зинчето)");
             // След първия проект – изборът е от всички видове.
             s.HallOfFame.Add(new FameEntry { Kind = "Зинче с рисунки", Type = "zine", Name = "Проба" });
             if (pet.ProjectChoices.Count < 2) throw new Exception("след първото зинче няма избор");
@@ -2267,6 +2267,9 @@ public sealed partial class PetWindow
             LayoutReport(_pins[PinWindow.Tasks], "board_tasks");
             // Всяка страница на менюто – при началния и при най-малкия размер: нищо да не се реже и да не изчезва.
             OpenMenu(MenuWindow.BearTab);
+            // За снимката на „Храна“: една нова рецепта (значка „НОВО!“ и число на раздела).
+            var glowTest = Kitchen.Foods.FirstOrDefault(f => f.Cost > 0 && Kitchen.HasRecipe(f, _save) && !_save.GlowNew.Contains(f.Id));
+            if (glowTest != null) _save.GlowNew.Add(glowTest.Id);
             foreach (var small in new[] { false, true })
             {
                 foreach (var page in new[] { MenuWindow.PageBear, MenuWindow.PageFood, MenuWindow.PageShop, MenuWindow.PageNotes, MenuWindow.PageMore,
@@ -2279,8 +2282,11 @@ public sealed partial class PetWindow
                     Shot(_menu, $"menu_{page}{(small ? "_small" : "")}");
                     LayoutReport(_menu, $"menu_{page}{(small ? "_small" : "")}");
                     if (!small) ShotNoSprites(_menu, page);
+                    if (page == MenuWindow.PageFood && glowTest != null && !FindAll<System.Windows.Controls.TextBlock>(_menu).Any(t => t.Text == "НОВО!"))
+                        throw new Exception("новата рецепта е без значка „НОВО!“");
                 }
             }
+            if (glowTest != null) _save.GlowNew.Remove(glowTest.Id);
             // Кутиите от кода трябва да са станали спрайтове boxes/*.png (UiSkin.AutoSkin).
             SelfTest.Log($"  кутии-спрайтове: {UiSkin.AutoCount}");
             foreach (var g in FindAll<System.Windows.Controls.Border>(_menu!).Where(x => x.BorderBrush != null || UiSkin.Get(x) != null).GroupBy(UiSkin.Why).OrderByDescending(g => g.Count()))

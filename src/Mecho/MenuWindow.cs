@@ -2378,7 +2378,7 @@ public sealed class MenuWindow : Window
         var wishes = _pet.WishedFoods();   // точните, видът (всички супи…), снак, топла напитка
         string key = string.Join("|", _foodCat, s.Hazelnuts, (int)s.Fullness, (int)s.Energy, Kitchen.BerriesIn(s),
             string.Join(",", wishes.Select(f => f.Id)), s.Owned.Count, s.RecipePages,
-            string.Join(",", s.Skins.Values), _pet.ActiveCoupon, string.Join(",", s.CouponCodes));
+            string.Join(",", s.Skins.Values), _pet.ActiveCoupon, string.Join(",", s.CouponCodes), string.Join(",", s.GlowNew));
         if (!force && key == _foodKey) return;
         _foodKey = key;
         _foodCoupons.Content = CouponBar(shop: false);
@@ -2396,7 +2396,9 @@ public sealed class MenuWindow : Window
             var chip = Chip(c == Wish ? "❤ " + c : c, () => { _foodCat = c; BuildFoodTiles(); });
             chip.Margin = new Thickness(0, 0, 6, 4);
             SetOn(chip, c == _foodCat);
-            _foodCats.Children.Add(chip);
+            // Колко нови рецепти има в раздела: червено кръгче с числото в горния десен ъгъл.
+            int fresh = c == "Всичко" || c == Wish ? 0 : known.Count(f => s.GlowNew.Contains(f.Id) && Kitchen.CategoryOf(f) == c);
+            _foodCats.Children.Add(fresh > 0 ? WithCount(chip, fresh) : chip);
         }
         // Само научените рецепти (боровинките винаги); новите идват от страници.
         var shown = _foodCat == Wish ? wishes.ToList()
@@ -2488,21 +2490,47 @@ public sealed class MenuWindow : Window
             }
             // Сърчице горе вдясно в картинката: това му се яде.
             var tile = MakeTile(WithShadow(_pet.FoodMenuImage(f)), f.Name, effects, action, locked, why, heart: wishes.Contains(f), artWidth: 120 * U);
-            // Нова рецепта: свети в жълто, докато не минеш с мишката през нея (после – никога вече).
+            // Нова рецепта: свети в ярко жълто и има значка „НОВО!“, докато не я сготвиш веднъж.
             if (s.GlowNew.Contains(f.Id))
             {
-                tile.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(249, 194, 43), BlurRadius = 18 * U, ShadowDepth = 0, Opacity = 1 };
-                var glowFood = f;
-                tile.MouseEnter += (_, _) =>
-                {
-                    if (!s.GlowNew.Remove(glowFood.Id)) return;
-                    tile.Effect = null;
-                    _pet.Persist();
-                };
+                tile.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(255, 221, 0), BlurRadius = 30 * U, ShadowDepth = 0, Opacity = 1 };
+                var holder = new Grid { Margin = tile.Margin };
+                tile.Margin = new Thickness(0);
+                holder.Children.Add(tile);
+                holder.Children.Add(NewBadge());
+                grid.Children.Add(holder);
             }
-            grid.Children.Add(tile);
+            else grid.Children.Add(tile);
         }
         BuildRecipeProgress();
+    }
+
+    /// <summary>Червената значка „НОВО!“ (горе вляво върху плочката на новата рецепта).</summary>
+    private static Border NewBadge() => new()
+    {
+        Background = new SolidColorBrush(Color.FromRgb(214, 64, 52)),
+        BorderBrush = Ink, BorderThickness = new Thickness(2 * U), CornerRadius = new CornerRadius(2 * U),
+        Padding = new Thickness(5 * U, 1 * U, 5 * U, 2 * U),
+        HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        Margin = new Thickness(6 * U, 6 * U, 0, 0), IsHitTestVisible = false,
+        Child = new TextBlock { Text = "НОВО!", Foreground = Brushes.White, FontWeight = FontWeights.Bold },
+    };
+
+    /// <summary>Червено кръгче с число в горния десен ъгъл (колко нови има в раздела).</summary>
+    private static Grid WithCount(FrameworkElement chip, int n)
+    {
+        var g = new Grid { Margin = chip.Margin };
+        chip.Margin = new Thickness(0, 6 * U, 6 * U, 0);
+        g.Children.Add(chip);
+        g.Children.Add(new Border
+        {
+            Width = 18 * U, Height = 18 * U, CornerRadius = new CornerRadius(9 * U),
+            Background = new SolidColorBrush(Color.FromRgb(214, 64, 52)), BorderBrush = Ink, BorderThickness = new Thickness(2 * U),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
+            Child = new TextBlock { Text = n.ToString(), Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = Ui.Body,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        });
+        return g;
     }
 
     private readonly StackPanel _recipeProgress = new() { Margin = new Thickness(0, 12, 0, 0) };

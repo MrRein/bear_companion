@@ -92,9 +92,10 @@ internal sealed class ProjectWindow : FloatWindow
         }
         Head.Children.Add(_headTitle);
         // Като другите прозорчета: цъкнеш ли извън него – затваря се.
+        // Мечо говори или пита (балончето/въпросът е на фокус) – остава отворен: отговаряш и оттук.
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            if (!IsLoaded || IsActive || SelfTest.Running) return;
+            if (!IsLoaded || IsActive || SelfTest.Running || pet.BubbleActive || pet.MenuIsActive) return;
             Close();
         }, DispatcherPriority.Input);
         // Отворен сам (празник, без фокус): мине ли мишката отгоре – става активен, за да се затваря като другите.
@@ -650,7 +651,7 @@ internal sealed class ProjectWindow : FloatWindow
         string kind = item.Split(':')[0], id = item.Contains(':') ? item[(item.IndexOf(':') + 1)..] : "";
         BitmapSource? src = kind switch
         {
-            "box" when Pet.CurrentProject.FinalItem.Length > 0 => Pet.PropImage(Pet.CurrentProject.FinalItem),
+            "box" => LoadIcon(PetWindow.ItemIcon(item)),   // корицата на проекта
             _ => Pet.LootArt(item),
         };
         src ??= LoadIcon(PetWindow.ItemIcon(item));
@@ -836,9 +837,10 @@ internal sealed class CompletedProjectsWindow : FloatWindow
         foreach (var f in Enumerable.Reverse(pet.Save.HallOfFame)) list.Children.Add(Card(pet, f));
         if (pet.Save.HallOfFame.Count == 0) list.Children.Add(new TextBlock { Text = "Още няма – първият предстои!", Foreground = Muted });
         Body.Content = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 620 * U };
+        // Мечо говори или пита (балончето/въпросът е на фокус) – остава отворен: отговаряш и оттук.
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            if (!IsLoaded || IsActive || SelfTest.Running) return;
+            if (!IsLoaded || IsActive || SelfTest.Running || pet.BubbleActive || pet.MenuIsActive) return;
             Close();
         }, DispatcherPriority.Input);
     }

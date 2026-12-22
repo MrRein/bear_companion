@@ -192,6 +192,7 @@ public sealed partial class PetWindow : Window
 
         _introPending = !save.FirstRunDone && !SelfTest.Running;
         Updater.DevChannel = save.DevUpdates;   // TrayIcon вдига FirstRunDone след нас
+        BoxIcon = CurrentBoxIcon;   // голямата награда на проекта: default картинка, после – корицата
         var primary = SystemParameters.WorkArea;
         _x = double.IsNaN(save.X) ? primary.Left + primary.Width * 0.75 : save.X;
         _y = double.IsNaN(save.Y) ? primary.Bottom : save.Y;
@@ -1274,6 +1275,8 @@ public sealed partial class PetWindow : Window
         if (!IsVisible && !MenuIsActive && _popIn == null) return;
         if (TutorialRunning || _intro) return;
         HideBubble();   // менюто остава отворено – въпросът е до мечока
+        // Откъде е питано (прозорчето на проекта или менюто) – след отговора фокусът се връща там.
+        if (!(_chat?.IsVisible ?? false)) _askedFrom = (System.Windows.Window?)FloatWindow.ActiveOne ?? (MenuIsActive ? _menu : null);
         _chat ??= new ChatWindow(this);
         NoteQuestion(question.Text);
         _chat.Ask(question, _bearRect, Area);
@@ -1285,8 +1288,13 @@ public sealed partial class PetWindow : Window
     /// <summary>Въпросът се затваря: менюто (ако е отворено) взима фокуса веднага, докато още сме на преден план.</summary>
     internal void KeepMenuFocus()
     {
-        if (MenuIsOpen && !FloatWindow.AnyActive) _menu!.Activate();
+        var from = _askedFrom;
+        _askedFrom = null;
+        if (from is { IsVisible: true } && from != _menu) from.Activate();
+        else if (MenuIsOpen && !FloatWindow.AnyActive) _menu!.Activate();
     }
+
+    private System.Windows.Window? _askedFrom;
 
     internal void ChatClosed()
     {

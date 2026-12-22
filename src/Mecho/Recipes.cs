@@ -13,8 +13,8 @@ public static class Recipes
 {
     private static readonly Random Rng = new();
 
-    /// <summary>Колко страници иска рецептата: винаги 5.</summary>
-    public const int Pages = 5;
+    /// <summary>Колко страници иска рецептата: винаги 3 (страниците се падат по-рядко).</summary>
+    public const int Pages = 3;
 
     public static int PagesFor(Food f) => Pages;
 
@@ -65,7 +65,7 @@ public static class Recipes
         var unknown = Unknown(s);
         if (unknown.Length > 0) next = unknown[Rng.Next(unknown.Length)];
         s.Owned.Add(Kitchen.RecipeId(next));
-        s.GlowNew.Add(next.Id);   // свети в „Храна“, докато не я посочиш
+        s.GlowNew.Add(next.Id);   // свети в „Храна“ (НОВО!), докато не я сготвиш
         s.NextRecipe = null;
         s.RecipePages = 0;
         Next(s);

@@ -139,8 +139,8 @@ public sealed partial class PetWindow
             "up:desk|nuts:4",
             "up:easel|page",
             "page|nuts:5",
-            "coupon:food|page",
-            "page|page|nuts:6",
+            "coupon:food|nuts:5",
+            "page|nuts:6",
             "box|up:wardrobe|nuts:8",
         },
     };
@@ -198,6 +198,19 @@ public sealed partial class PetWindow
             .Select(p => "projects/" + System.IO.Path.GetFileNameWithoutExtension(p))
             .Where(c => !used.Contains(c)).OrderBy(c => c).ToList();
         return free.Count == 0 ? "" : free[Random.Shared.Next(free.Count)];
+    }
+
+    /// <summary>
+    /// Картинката на голямата награда (финалното сандъче): преди края – сивата default картинка
+    /// на вида (projects/default_&lt;вид&gt;), след края – корицата, която проектът получи.
+    /// </summary>
+    internal static Func<string> BoxIcon { get; set; } = () => "star";
+
+    private string CurrentBoxIcon()
+    {
+        if (ProjectDone && _save.HallOfFame.LastOrDefault(f => f.Type == CurrentProject.Id) is { Cover.Length: > 0 } f) return f.Cover;
+        string def = "projects/default_" + CurrentProject.Id;
+        return Ui.LoadIcon(def) != null ? def : "star";
     }
 
     /// <summary>Завършените проекти без корица (и старите) получават.</summary>
@@ -604,6 +617,8 @@ public sealed partial class PetWindow
         string plan = RollProjectRewardItems(i);
         // Финалното сандъче: и наградата за проекти (значката – според това кой поред е проектът).
         if (i == ProjectStages.Length - 1) plan += "|rank:" + RankFor(_save.HallOfFame.Count + 1);
+        // Първият проект отключва целта (мисията) – и тя се вижда като нещо, което получаваш.
+        if (i == ProjectStages.Length - 1 && MissionLocked) plan += "|goal";
         return plan;
     }
 
@@ -632,6 +647,8 @@ public sealed partial class PetWindow
                 && !PlannedElsewhere(c, i)
                 && (!c.StartsWith("up:") || i + 1 >= upFrom));
             if (code == null) break;
+            // Две страници наведнъж – рядко (10%), и тогава са едно нещо: „2 страници“.
+            if (code == "page" && _rng.Next(100) < Loot.Setting("две страници %", 10)) code = "page:2";
             items.Add(code == "nuts" ? "nuts:" + ProjectNutsFor(i) * (final ? 3 : 1) : code);
         }
         if (items.Count == 0) items.Add("nuts:" + ProjectNutsFor(i));
@@ -712,13 +729,14 @@ public sealed partial class PetWindow
         {
             "nuts" => id + " лешника",
             "coupon" => "Купон: " + CouponOf(int.TryParse(id, out int cp) ? "pct" + cp : id).Tip,
-            "page" => "Страница от рецепта",
+            "page" => int.TryParse(id, out int pg) && pg > 1 ? pg + " страници от рецепта" : "Страница от рецепта",
             "slot" => SlotName(id) + " (изненада коя)",
             "cloth" => Clothes.All.FirstOrDefault(g => g.Id == id)?.Name ?? "Дреха",
             "up" => Kitchen.Find(id)?.Name ?? "Мебел",
             "pajama" or "bg" or "theme" or "skin" => LootName(item),
             "name" => "Името (ти избираш)",
-            "box" => CurrentProject.FinalLabel,
+            "box" => "Завършен проект",
+            "goal" => "Мечо цел",
             "rank" => RankName(id),
             _ => item,   // стар запис – вече е текст
         };
@@ -740,7 +758,8 @@ public sealed partial class PetWindow
             "pajama" or "bg" or "theme" or "skin" => LootIcon(item),
             "rank" => RankIcon(id),
             "name" => "pencil",
-            "box" => "star",
+            "box" => BoxIcon(),
+            "goal" => "star",
             _ => "gift",
         };
     }
@@ -768,6 +787,7 @@ public sealed partial class PetWindow
         "pajama" or "bg" or "theme" => "Нещо за гардероба",
         "name" => "Името",
         "rank" => "Награда за проект",
+        "goal" => "Мечо цел",
         "box" => "Голямата награда",
         _ => "Изненада",
     };
@@ -793,7 +813,8 @@ public sealed partial class PetWindow
         "bg" => "picture",
         "theme" => "menu",
         "name" => "pencil",
-        "box" => "star",
+        "box" => BoxIcon(),
+        "goal" => "star",
         _ => "question",
     };
 
@@ -819,8 +840,14 @@ public sealed partial class PetWindow
                     _gotItems.Add(item);
                     continue;
                 case "page" when Recipes.Next(_save) != null:
-                    FindRecipePage();
-                    said.Add(LastLearned != null ? "нова рецепта: " + LastLearned.Name : "страница от рецепта");
+                    int pages = int.TryParse(id, out int pn) ? Math.Max(1, pn) : 1;
+                    var learned = new List<string>();
+                    for (int k = 0; k < pages && Recipes.Next(_save) != null; k++)
+                    {
+                        FindRecipePage();
+                        if (LastLearned != null) learned.Add(LastLearned.Name);
+                    }
+                    said.Add(learned.Count > 0 ? "нова рецепта: " + string.Join(", ", learned) : pages > 1 ? pages + " страници от рецепта" : "страница от рецепта");
                     _gotItems.Add(item);
                     continue;
                 case "slot":
@@ -849,6 +876,8 @@ public sealed partial class PetWindow
                     _gotItems.Add(item);
                     continue;
                 case "name":
+                case "goal":   // целта се отключва сама след първия проект (MissionLocked)
+                    if (kind == "goal") said.Add("мечо цел");
                     _gotItems.Add(item);
                     continue;
                 case "rank":
@@ -858,7 +887,7 @@ public sealed partial class PetWindow
                     continue;
                 case "box":
                     FinishGame();
-                    said.Add(CurrentProject.FinalLabel.ToLowerInvariant());
+                    said.Add("завършен проект");
                     _gotItems.Add(item);
                     continue;
             }
@@ -1039,7 +1068,7 @@ public sealed partial class PetWindow
 
     /// <summary>Всичко получено от сандъчетата на сегашния проект (+ последното, което се отваря сега).</summary>
     private IEnumerable<string> GotItems() =>
-        _save.ProjectGot.SelectMany(RewardItems).Concat(_gotItems).Where(x => x is not ("box" or "name") && !x.StartsWith("rank:")).Select(x => x.TrimStart('?'));
+        _save.ProjectGot.SelectMany(RewardItems).Concat(_gotItems).Where(x => x is not ("box" or "name" or "goal") && !x.StartsWith("rank:")).Select(x => x.TrimStart('?'));
 
     /// <summary>Отговорен ли е въпросът (името – с името на проекта).</summary>
     public bool Answered(ProjectQuestion q) => q.Key == "name" ? _save.GameName.Length > 0 : _save.ProjectAnswers.ContainsKey(q.Key);
@@ -1169,11 +1198,11 @@ public sealed partial class PetWindow
         }
         else if (!working) _nextProjectArrow = 0;
         if (SelfTest.Running || !FreeForWish || _inScene && _scene == Scenes.Focus) return;
-        if (!_save.ProjectIntro)
+        if (!_save.ProjectIntro && HasActiveProject && !ProjectDone)   // само когато има проект – говори за него
         {
             if (Now < 120) return;   // малко след пускането, не веднага
             _save.ProjectIntro = true;
-            string intro = R.Pick("project.intro", _save.OwnerName);
+            string intro = R.Pick("project.intro", _save.OwnerName).Replace("{проект}", CurrentProject.Kind.ToLowerInvariant());
             _save.ProjectNote = intro;
             Say(intro, 9);
             Persist();
