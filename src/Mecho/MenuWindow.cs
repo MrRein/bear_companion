@@ -959,7 +959,11 @@ public sealed class MenuWindow : Window
         top.Children.Add(stats);
 
         _heroBack = Chip("", () => ShowPage(PageBear));
-        _heroBack.Child = new TextBlock { Text = "← Мечо", FontWeight = FontWeights.Bold };
+        // Стрелката е рисунка (assets/ui/arrow_left.png), не знак от шрифта.
+        var backArrow = Ui.SmallArt("arrow_left");
+        backArrow.VerticalAlignment = VerticalAlignment.Center;
+        backArrow.Margin = new Thickness(0, 0, 5 * U, 0);
+        _heroBack.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { backArrow, new TextBlock { Text = "Мечо", FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center } } };
         _heroBack.ToolTip = Tip("Обратно към Мечо");
         _heroBack.Margin = new Thickness(0, 6 * U, 0, 0);
         var corner = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8 * U, 0, 0, 0) };

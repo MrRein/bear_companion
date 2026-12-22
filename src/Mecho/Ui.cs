@@ -394,6 +394,19 @@ public static class Ui
         return image;
     }
 
+    /// <summary>
+    /// Малка картинка (не квадратна, напр. стрелката 3×5) със същия размер на пиксела като иконките 14×14.
+    /// </summary>
+    public static FrameworkElement SmallArt(string name)
+    {
+        var source = LoadIcon(name);
+        if (source == null) return new Border();
+        double px = (double)IconCells * _k / 14 / _dpi;
+        var image = new Image { Source = source, Width = source.PixelWidth * px, Height = source.PixelHeight * px, SnapsToDevicePixels = true, Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+        return image;
+    }
+
     // ───────────────────────── Емоджи → пикселни иконки ─────────────────────────
 
     /// <summary>Кое емоджи (или знак) с коя пикселна иконка се показва.</summary>
