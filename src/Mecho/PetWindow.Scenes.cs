@@ -72,7 +72,7 @@ public static class Scenes
         R.Get("scene.desk.during"),
         R.Get("scene.desk.end"))
     { Doing = "работя на бюрото", Name = "Работи на бюрото", Icon = "tasks", Needs = new[] { Kitchen.Desk }, Item = Kitchen.Desk,
-      Cycle = new[] { "focus", "draw", "focus_write", "write_sit", "read" } };
+      Cycle = new[] { "focus", "draw", "read" } };   // на бюрото рисува/пише с draw (не write)
 
     /// <summary>Пише в тефтера (без предмет).</summary>
     public static readonly Scene Write = new("write", "stool", null, 0, "write",
@@ -175,7 +175,7 @@ public static class Scenes
         R.Get("scene.board.during"),
         R.Get("scene.board.end"))
     { Doing = "измислям нова настолна игра", Name = "Работи върху настолна игра", Icon = "board", Unlock = Kitchen.BoardGame, Item = Kitchen.Desk, Needs = new[] { Kitchen.Desk },
-      Cycle = new[] { "doing_sit", "dice_sit_boardgame", "think", "read", "write_sit" } };
+      Cycle = new[] { "doing_sit", "dice_sit_boardgame", "think", "read", "draw" } };
 
     /// <summary>Почивка: играе си настолна игра сам (същата масичка, но за удоволствие, не тества).</summary>
     public static readonly Scene BoardPlay = new("boardplay", "stool", "desk", 1, "doing_sit",

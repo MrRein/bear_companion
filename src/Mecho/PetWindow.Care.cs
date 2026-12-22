@@ -611,7 +611,9 @@ public sealed partial class PetWindow
         if (CheckFoodWhileWorking()) return;
         if (IsExhausted)
         {
-            string tired = _focusItem == null && Kitchen.Owns(_save, Kitchen.Desk) ? "focus_tired" : "write_sit_tired";
+            string tired = !Kitchen.Owns(_save, Kitchen.Desk) ? "write_sit_tired"
+                : _focusItem == null ? "focus_tired"
+                : FurnishingFor(Scenes.Focus)?.Kind == Kitchen.Desk ? "draw_tired" : "write_sit_tired";   // на бюрото – draw
             if (_anim != tired)
             {
                 _anim = tired;

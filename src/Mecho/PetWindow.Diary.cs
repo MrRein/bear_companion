@@ -102,7 +102,7 @@ public sealed partial class PetWindow
         new("scene:boardplay", "Играе му се настолна игра", "dice", "настолна игра", p => p.SceneOk("boardplay")),
         new("scene:paintfun", "Рисува му се на статива", "easel", "рисуване за удоволствие", p => p.SceneOk("paintfun")),
         new("scene:write", "Пише му се в тефтера", "notes", "идеи в тефтера", p => p.SceneOk("write")),
-        new("nap", "Спи му се", "moon", "дрямка", p => p._save.Energy < 85),
+        new("nap", "Спи му се", "moon", "дрямка", p => p._save.Energy < TiredBelow + 10),   // само когато наистина е уморен (не при 70 % енергия)
         new("focus", "Работи му се с теб", "hourglass", "работа заедно", p => !p.InFocus),
         new("snack", "Снаква му се", "food", "нещо за хапване", p => p._save.Fullness is >= 35 and < 60),
         new("hotdrink", "Иска нещо топло за пиене", "tea", "топла напитка", p => p.IsColdOutside),

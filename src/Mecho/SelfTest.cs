@@ -3112,6 +3112,13 @@ public sealed partial class PetWindow
             _anim = "think";
             UpdateFurnishings();
             if (deskF.Shown.EndsWith("_book") || deskF.Shown.EndsWith("_laptop")) throw new Exception("мисли, а бюрото не е празно (" + deskF.Shown + ")");
+            // На бюрото пише/рисува с draw, не с write; дрямката се иска само ако наистина е уморен.
+            if (Scenes.Desk.Cycle.Concat(Scenes.Board.Cycle).Concat(FocusAnims).Any(x => x.StartsWith("write") || x == "focus_write"))
+                throw new Exception("на бюрото ползва write вместо draw");
+            double en = _save.Energy;
+            _save.Energy = 70;
+            if (Desires.First(d => d.Kind == "nap").Possible!(this)) throw new Exception("при 70 % енергия иска да дремне");
+            _save.Energy = en;
             // Компютърът и настолната игра – видове на същото бюро; столчето е по маркера (на левия край на плота).
             foreach (var (sc, look) in new[] { (Scenes.Gaming, "_computer"), (Scenes.Board, "_boardgame"), (Scenes.BoardPlay, "_boardgame") })
             {

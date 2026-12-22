@@ -580,11 +580,11 @@ public sealed partial class PetWindow
     /// <summary>Анимациите при работа според мебелта на проекта.</summary>
     private string[] FocusAnims => _focusItem switch
     {
-        Kitchen.BoardGame => new[] { "doing_sit", "doing_sit", "think", "write_sit" },
+        Kitchen.BoardGame => new[] { "doing_sit", "doing_sit", "think", "draw" },   // на бюрото – draw, не write
         Kitchen.Easel => new[] { "doing_sit", "doing_sit", "think" },
         Kitchen.Computer => new[] { "game", "game", "think" },   // само за тестване на компютърна игра (засега няма такъв етап)
         // focus (с лаптопа) и draw (рисува върху бюрото) – само на бюрото; без бюро – тефтер и книжка.
-        _ when Kitchen.Owns(_save, Kitchen.Desk) => new[] { "focus", "focus", "draw", "think", "focus_write", "write_sit", "read" },
+        _ when Kitchen.Owns(_save, Kitchen.Desk) => new[] { "focus", "focus", "draw", "think", "draw", "read" },
         _ => new[] { "write_sit", "think", "read" },
     };
 
