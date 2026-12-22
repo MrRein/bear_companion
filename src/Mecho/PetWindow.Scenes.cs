@@ -124,11 +124,11 @@ public static class Scenes
         R.Get("scene.focus.end"))
     { Doing = "работя", Item = Kitchen.Desk };
 
-    public static readonly Scene Gaming = new("gaming", "stool", "computer", -1, "game",
+    public static readonly Scene Gaming = new("gaming", "stool", "desk", 1, "game",   // компютърът е на бюрото (desk_computer)
         R.Get("scene.gaming.start"),
         R.Get("scene.gaming.during"),
         R.Get("scene.gaming.end"))
-    { Doing = "играя на компютъра", Name = "Играй на компютър", Icon = "game", Unlock = Kitchen.Computer, Item = Kitchen.Computer };
+    { Doing = "играя на компютъра", Name = "Играй на компютър", Icon = "game", Unlock = Kitchen.Computer, Item = Kitchen.Desk, Needs = new[] { Kitchen.Desk } };
 
     public static readonly Scene Painting = new("painting", "stool", "easel", 1, "doing_sit",   // с четка в лапата
         R.Get("scene.painting.start"),
@@ -170,19 +170,19 @@ public static class Scenes
         R.Get("scene.guitar.end"))
     { Doing = "свиря на китара", Name = "Свири на китара", Icon = "guitar", Unlock = Kitchen.Guitar, Fallback = "doing_sit" };
 
-    public static readonly Scene Board = new("board", "stool", "table_board", 1, "doing_sit",
+    public static readonly Scene Board = new("board", "stool", "desk", 1, "doing_sit",   // настолната игра е на бюрото (desk_boardgame)
         R.Get("scene.board.start"),
         R.Get("scene.board.during"),
         R.Get("scene.board.end"))
-    { Doing = "измислям нова настолна игра", Name = "Работи върху настолна игра", Icon = "board", Unlock = Kitchen.BoardGame, Item = Kitchen.BoardGame,
+    { Doing = "измислям нова настолна игра", Name = "Работи върху настолна игра", Icon = "board", Unlock = Kitchen.BoardGame, Item = Kitchen.Desk, Needs = new[] { Kitchen.Desk },
       Cycle = new[] { "doing_sit", "dice_sit_boardgame", "think", "read", "write_sit" } };
 
     /// <summary>Почивка: играе си настолна игра сам (същата масичка, но за удоволствие, не тества).</summary>
-    public static readonly Scene BoardPlay = new("boardplay", "stool", "table_board", 1, "doing_sit",
+    public static readonly Scene BoardPlay = new("boardplay", "stool", "desk", 1, "doing_sit",
         R.Get("scene.boardplay.start"),
         R.Get("scene.boardplay.during"),
         R.Get("scene.boardplay.end"))
-    { Doing = "играя настолна игра соло", Name = "Играй настолна игра", Icon = "board", Unlock = Kitchen.BoardGame, Item = Kitchen.BoardGame,
+    { Doing = "играя настолна игра соло", Name = "Играй настолна игра", Icon = "board", Unlock = Kitchen.BoardGame, Item = Kitchen.Desk, Needs = new[] { Kitchen.Desk },
       Cycle = new[] { "doing_sit", "dice_sit_boardgame", "think" } };
 
     /// <summary>Почивка: рисува на статива просто така, за удоволствие.</summary>

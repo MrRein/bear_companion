@@ -2160,9 +2160,7 @@ public sealed class MenuWindow : Window
         Add(Kitchen.Feeder, "Хранилка", _pet.FeederPlaced);
         Add(Kitchen.PlantPot, "Растение", _pet.PlantOut);
         Add(Kitchen.Desk, "Бюро", _pet.FurniturePlaced(Kitchen.Desk));
-        Add(Kitchen.Computer, "Компютър", _pet.FurniturePlaced(Kitchen.Computer));
         Add(Kitchen.Easel, "Статив", _pet.FurniturePlaced(Kitchen.Easel));
-        Add(Kitchen.BoardGame, "Настолна игра", _pet.FurniturePlaced(Kitchen.BoardGame));
         Add(Kitchen.YarnBasket, "Кошница с прежда", _pet.FurniturePlaced(Kitchen.YarnBasket));
         Add(Kitchen.Couch, "Диван", _pet.FurniturePlaced(Kitchen.Couch));
         Add(Kitchen.YogaMat, "Постелка", _pet.FurniturePlaced(Kitchen.YogaMat));

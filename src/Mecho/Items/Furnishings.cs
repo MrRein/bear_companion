@@ -51,9 +51,7 @@ public sealed partial class PetWindow
         _furnishings = new[]
         {
             new Furnishing { Kind = Kitchen.Desk, Noun = "бюрото", Title = "Бюро", Art = DeskArt, W = 24, H = 22 },
-            new Furnishing { Kind = Kitchen.Computer, Noun = "компютъра", Title = "Компютър", Art = () => "computer", W = 20, H = 22 },
             new Furnishing { Kind = Kitchen.Easel, Noun = "статива", Title = "Статив", Art = EaselArt, W = 18, H = 36 },
-            new Furnishing { Kind = Kitchen.BoardGame, Noun = "настолната игра", Title = "Настолна игра", Art = () => "table_board", W = 20, H = 16 },
             new Furnishing { Kind = Kitchen.YarnBasket, Noun = "кошницата с преждата", Title = "Кошница с прежда", Art = () => "yarn_basket", W = 16, H = 12 },
             new Furnishing { Kind = Kitchen.Couch, Noun = "дивана", Title = "Диван", Art = () => Furniture.Current(_save, Kitchen.Couch).Prop, Seat = true, W = 48, H = 24 },
             new Furnishing { Kind = Kitchen.YogaMat, Noun = "постелката", Title = "Постелка", Art = () => "mat", Seat = true, W = 40, H = 3 },
@@ -64,7 +62,7 @@ public sealed partial class PetWindow
 
     /// <summary>Видовете мебели за слагане (за менюто „Неща на Мечо“), по ред.</summary>
     public static readonly string[] FurnitureKinds =
-        { Kitchen.Desk, Kitchen.Computer, Kitchen.Easel, Kitchen.BoardGame, Kitchen.YarnBasket, Kitchen.Couch, Kitchen.YogaMat, Kitchen.Bed, GameBox };
+        { Kitchen.Desk, Kitchen.Easel, Kitchen.YarnBasket, Kitchen.Couch, Kitchen.YogaMat, Kitchen.Bed, GameBox };
 
     private Furnishing? FurnishingOf(string? kind) => kind == null ? null : _furnishings.FirstOrDefault(f => f.Kind == kind);
 
@@ -78,33 +76,56 @@ public sealed partial class PetWindow
     /// бюро на същото място, лаптопът стърчи наляво към мечока).
     /// </summary>
     /// <summary>
-    /// Бюрото е един предмет с три вида: празно (desk), с книга (desk_book) – докато пише,
-    /// рисува или чете на него, с лаптоп (desk_laptop) – докато работи. Облик (desk_oak…) –
-    /// неговите _book / _laptop, ако ги има.
+    /// Бюрото е ЕДИН предмет (един прозорец, с него се говори), а видът му зависи от това какво
+    /// прави мечокът на него: празно (desk), с книга (desk_book – пише, рисува, чете), с лаптоп
+    /// (desk_laptop – работи), с компютъра (desk_computer – играе) или с настолната игра
+    /// (desk_boardgame). Компютърът и настолната игра са части на бюрото, не отделни мебели.
+    /// Облик (desk_oak…) – неговите _book/_laptop/…, ако ги има. Всички рисунки са подравнени:
+    /// плотът е на едно и също място (лявият му край е 12 пиксела вляво от средата на рисунката).
     /// </summary>
-    private string DeskArt()
+    private string DeskArt() => AtDesk() ? DeskArtFor(DeskLook()) : Furniture.CurrentArt(_save, Kitchen.Desk);
+
+    private string DeskArtFor(string look)
     {
         string desk = Furniture.CurrentArt(_save, Kitchen.Desk);
-        if (AtDeskWith("focus"))
-            return SpriteLibrary.PropFile(desk + "_laptop") != null ? desk + "_laptop" : "desk_laptop";
-        if (BookAnims.Any(AtDeskWith))
-            return SpriteLibrary.PropFile(desk + "_book") != null ? desk + "_book" : desk;
-        return desk;
+        if (look.Length == 0) return desk;
+        return SpriteLibrary.PropFile(desk + look) != null ? desk + look : SpriteLibrary.PropFile("desk" + look) != null ? "desk" + look : desk;
+    }
+
+    /// <summary>Видът на бюрото за сегашното занимание и анимация („“, „_book“, „_laptop“, „_computer“, „_boardgame“).</summary>
+    private string DeskLook()
+    {
+        if (_scene == null || SceneItem(_scene) != Kitchen.Desk) return "";
+        string item = _scene == Scenes.Focus ? _focusItem ?? Kitchen.Desk : _scene.Unlock ?? Kitchen.Desk;
+        if (item == Kitchen.Computer) return "_computer";
+        if (item == Kitchen.BoardGame) return "_boardgame";
+        string a = _anim.EndsWith("_tired") ? _anim[..^6] : _anim;
+        if (a == "focus") return "_laptop";
+        if (BookAnims.Contains(a)) return "_book";
+        return "";
     }
 
     /// <summary>Анимациите на бюрото, при които на него има книга/тефтер.</summary>
     private static readonly string[] BookAnims = { "draw", "write_sit", "focus_write", "read" };
 
-    /// <summary>Седи на бюрото (стигнал е, не е вдигнат) и анимацията е тази (или _tired).</summary>
-    private bool AtDeskWith(string anim) =>
-        _inScene && _scene != null && SceneItem(_scene) == Kitchen.Desk && _state == BearState.Couch && !_anchorWalk && _placing == null
-        && (_anim == anim || _anim == anim + "_tired");
-
     /// <summary>
-    /// Къде седи мечокът зад бюрото (от средата му наляво, в пиксели): бюрото е пред него.
-    /// Както на рисунките на Тут: рисува (draw) – 8, на лаптопа (focus) – 10.
+    /// МАРКЕРЪТ НА СТОЛЧЕТО: къде е средата на столчето (и на мечока) спрямо левия край на
+    /// плота, в пиксели (по-голямо – по-навътре под плота). Както на рисунките на Тут.
     /// </summary>
-    private double DeskSeatOffset => (_anim.StartsWith("focus") && !_anim.StartsWith("focus_write") ? 10 : 8) * PixelSize;
+    internal static readonly Dictionary<string, int> DeskSeatMarker = new()
+    {
+        [""] = 4, ["_book"] = 4, ["_laptop"] = 2, ["_computer"] = 0, ["_boardgame"] = 0,
+    };
+
+    /// <summary>Седи на бюрото (стигнал е, не е вдигнат).</summary>
+    private bool AtDesk() =>
+        _inScene && _scene != null && SceneItem(_scene) == Kitchen.Desk && _state == BearState.Couch && !_anchorWalk && _placing == null;
+
+    /// <summary>Седи на бюрото и анимацията е тази (или _tired).</summary>
+    private bool AtDeskWith(string anim) => AtDesk() && (_anim == anim || _anim == anim + "_tired");
+
+    /// <summary>Къде седи мечокът зад бюрото: от средата на рисунката наляво, в пиксели (по маркера).</summary>
+    private double DeskSeatOffset => (12 - DeskSeatMarker.GetValueOrDefault(DeskLook(), 4)) * PixelSize;
 
     /// <summary>Мебелта на кътчето (ако е купена), или null.</summary>
     private Furnishing? FurnishingFor(Scene scene) =>

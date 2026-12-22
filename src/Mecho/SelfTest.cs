@@ -2218,7 +2218,7 @@ public sealed partial class PetWindow
                 if (StageNeeds(3) != Kitchen.BoardGame || StageNeeds(7) != Kitchen.Easel || StageNeeds(8) != Kitchen.Desk) throw new Exception("етапите искат други неща");
                 if (ProjectDefs.Any(d => d.Stages.Any(s => s.Needs == Kitchen.Computer))) throw new Exception("работи на компютъра (той е за почивка – работата е на лаптопа на бюрото)");
                 _focusItem = Kitchen.BoardGame;
-                if (Kitchen.Owns(_save, Kitchen.BoardGame) && FurnishingFor(Scenes.Focus)?.Kind != Kitchen.BoardGame) throw new Exception("работата по етапа не е при масичката");
+                if (Kitchen.Owns(_save, Kitchen.BoardGame) && Kitchen.Owns(_save, Kitchen.Desk) && FurnishingFor(Scenes.Focus)?.Kind != Kitchen.Desk) throw new Exception("работата по настолната игра не е на бюрото");
                 _focusItem = null;
                 // Снимката: етап 3, сандъчето на етап 2 чака.
                 Reset();
@@ -3112,6 +3112,23 @@ public sealed partial class PetWindow
             _anim = "think";
             UpdateFurnishings();
             if (deskF.Shown.EndsWith("_book") || deskF.Shown.EndsWith("_laptop")) throw new Exception("мисли, а бюрото не е празно (" + deskF.Shown + ")");
+            // Компютърът и настолната игра – видове на същото бюро; столчето е по маркера (на левия край на плота).
+            foreach (var (sc, look) in new[] { (Scenes.Gaming, "_computer"), (Scenes.Board, "_boardgame"), (Scenes.BoardPlay, "_boardgame") })
+            {
+                if (!_save.Owned.Contains(sc.Unlock!)) _save.Owned.Add(sc.Unlock!);
+                LeaveScene();
+                StartScene(sc, quiet: true);
+                if (FurnishingFor(sc)?.Kind != Kitchen.Desk) throw new Exception(sc.Id + ": не е на бюрото");
+                if (_inScene && _scene == sc) FollowSceneAnchor(sc, 0);
+                _anim = sc.Anim;
+                UpdateScene(Now);
+                UpdateFurnishings();
+                if (!deskF.Shown.EndsWith(look)) throw new Exception(sc.Id + ": на бюрото не е " + look + " (" + deskF.Shown + ")");
+                if (Math.Abs(DeskSeatOffset - (12 - DeskSeatMarker[look]) * PixelSize) > 0.01) throw new Exception(sc.Id + ": столчето не е по маркера");
+                if (SpriteLibrary.PropFile("desk" + look) == null) throw new Exception("няма рисунка desk" + look);
+                if (deskF.Window is { } dw3 && Math.Abs(_x - (dw3.Bounds.Left + dw3.Bounds.Width / 2 - (12 - DeskSeatMarker[look]) * PixelSize)) > 1 && _x > Area.Left + HalfWidth + 1)
+                    throw new Exception(sc.Id + ": мечокът не седи на маркера на бюрото");
+            }
             // Без бюро мечо-дорото не пуска focus/draw (няма на какво).
             _save.Owned.Remove(Kitchen.Desk);
             if (FocusAnims.Any(a => a is "focus" or "draw")) throw new Exception("без бюро работи на лаптоп/рисува във въздуха");
@@ -3135,23 +3152,24 @@ public sealed partial class PetWindow
         {
             foreach (var kind in FurnitureKinds) SetFurniture(kind, false);
             StartScene(Scenes.Gaming, quiet: true);
-            var p = CoreEngine.Store.Get<Mecho.Core.PlacementState>().Get(Kitchen.Computer);
-            if (!p.Placed || p.Owner != Mecho.Core.PlacedBy.Bear) throw new Exception("не сложи компютъра сам");
+            var p = CoreEngine.Store.Get<Mecho.Core.PlacementState>().Get(Kitchen.Desk);
+            if (!p.Placed || p.Owner != Mecho.Core.PlacedBy.Bear) throw new Exception("не сложи бюрото сам (за компютъра)");
             if (_sideProp != null) throw new Exception("компютърът е нарисуван и до мечока");
+            if (FurnishingOf(Kitchen.Computer) != null || FurnishingOf(Kitchen.BoardGame) != null) throw new Exception("компютърът/настолната игра са отделни мебели, а са част от бюрото");
         }, 600);
         await step("мебели: в свой прозорец, свърши ли – изчезва", () =>
         {
-            if (FurnishingOf(Kitchen.Computer)?.Window == null) throw new Exception("компютърът не е на земята");
+            if (FurnishingOf(Kitchen.Desk)?.Window == null) throw new Exception("бюрото (с компютъра) не е на земята");
             LeaveScene();
             SetIdle();
         }, 600);
         await step("мебели: сложеното от Тут остава", () =>
         {
             // Кратко прекъсване не прибира мебелта (да не мига); след FurnitureGrace секунди – да.
-            if (!FurniturePlaced(Kitchen.Computer)) throw new Exception("компютърът изчезна веднага щом стана");
-            if (FurnishingOf(Kitchen.Computer) is { } pc) pc.UnneededSince = Now - FurnitureGrace - 1;
+            if (!FurniturePlaced(Kitchen.Desk)) throw new Exception("бюрото изчезна веднага щом стана");
+            if (FurnishingOf(Kitchen.Desk) is { } pc) pc.UnneededSince = Now - FurnitureGrace - 1;
             UpdateFurnishings();
-            if (FurniturePlaced(Kitchen.Computer)) throw new Exception("сам сложеният компютър не се прибра");
+            if (FurniturePlaced(Kitchen.Desk)) throw new Exception("сам сложеното бюро не се прибра");
             ToggleFromMenu(Kitchen.Couch);
             if (!FurniturePlaced(Kitchen.Couch)) throw new Exception("Тут сложи дивана, а го няма");
             StartScene(Scenes.Reading, quiet: true);

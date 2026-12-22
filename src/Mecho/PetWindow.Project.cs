@@ -561,14 +561,21 @@ public sealed partial class PetWindow
     private string? _focusItem;
 
     private string? ProjectFocusItem() =>
-        !ProjectDone && StageNeeds(ProjectNow.Stage) is { } need && need != Kitchen.Desk && Kitchen.Owns(_save, need) ? need : null;
+        !ProjectDone && StageNeeds(ProjectNow.Stage) is { } need && need != Kitchen.Desk && Kitchen.Owns(_save, need)
+        && (!OnDesk(need) || Kitchen.Owns(_save, Kitchen.Desk)) ? need : null;
+
+    /// <summary>Компютърът и настолната игра са части на бюрото (не отделни мебели).</summary>
+    internal static bool OnDesk(string? item) => item is Kitchen.Computer or Kitchen.BoardGame;
 
     /// <summary>Мебелта на кътчето (работата – според проекта).</summary>
-    private string? SceneItem(Scene scene) => scene == Scenes.Focus && _focusItem != null ? _focusItem : scene.Item;
+    private string? SceneItem(Scene scene)
+    {
+        string? item = scene == Scenes.Focus && _focusItem != null ? _focusItem : scene.Item;
+        return OnDesk(item) ? Kitchen.Desk : item;
+    }
 
     /// <summary>От коя страна е мебелта (компютърът е отляво).</summary>
-    private int SceneSideDir(Scene? scene) =>
-        scene == Scenes.Focus && _focusItem == Kitchen.Computer ? -1 : scene?.SideDir ?? 1;
+    private int SceneSideDir(Scene? scene) => scene?.SideDir ?? 1;
 
     /// <summary>Анимациите при работа според мебелта на проекта.</summary>
     private string[] FocusAnims => _focusItem switch
