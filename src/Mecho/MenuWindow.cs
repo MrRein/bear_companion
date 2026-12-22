@@ -131,7 +131,7 @@ public sealed class MenuWindow : Window
     private string? _weatherIconName;
     // Мрежа по 3: всички плочки в един ред са еднакво високи, бутоните са на една линия.
     /// <summary>Храните: раздели (в „Всичко“ – по вид, всеки от нов ред), всеки с мрежа от плочки.</summary>
-    private readonly StackPanel _foodTiles = new();
+    private readonly StackPanel _foodTiles = new() { Margin = new Thickness(8, 0, 8, 8) };   // място за сиянието на новите рецепти (да не се реже отстрани)
     private int _foodCols = 3;
 
     /// <summary>Колко колони храни се събират: широко меню – още колони, не разтеглени плочки.</summary>
@@ -2499,12 +2499,14 @@ public sealed class MenuWindow : Window
                 var yellow = Color.FromRgb(255, 221, 0);
                 holder.Children.Add(new System.Windows.Shapes.Rectangle
                 {
-                    Stroke = new SolidColorBrush(yellow), StrokeThickness = 4 * U, RadiusX = 4 * U, RadiusY = 4 * U, Margin = new Thickness(-3 * U),
+                    Stroke = new SolidColorBrush(yellow), StrokeThickness = 4 * U, RadiusX = 4 * U, RadiusY = 4 * U, Margin = new Thickness(-1 * U),
                     IsHitTestVisible = false,
                     Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = yellow, BlurRadius = 24 * U, ShadowDepth = 0, Opacity = 1 },
                 });
                 holder.Children.Add(tile);
                 holder.Children.Add(NewBadge());
+                // Над съседните плочки – иначе те покриват сиянието отдясно и отдолу.
+                Panel.SetZIndex(holder, 1);
                 grid.Children.Add(holder);
             }
             else grid.Children.Add(tile);
