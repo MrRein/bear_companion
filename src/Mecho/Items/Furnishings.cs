@@ -77,12 +77,23 @@ public sealed partial class PetWindow
     /// Бюрото: докато мечокът работи с „focus“ на него – с лаптопа отгоре (desk_laptop: същото
     /// бюро на същото място, лаптопът стърчи наляво към мечока).
     /// </summary>
+    /// <summary>
+    /// Бюрото е един предмет с три вида: празно (desk), с книга (desk_book) – докато пише,
+    /// рисува или чете на него, с лаптоп (desk_laptop) – докато работи. Облик (desk_oak…) –
+    /// неговите _book / _laptop, ако ги има.
+    /// </summary>
     private string DeskArt()
     {
         string desk = Furniture.CurrentArt(_save, Kitchen.Desk);
-        if (!AtDeskWith("focus")) return desk;
-        return SpriteLibrary.PropFile(desk + "_laptop") != null ? desk + "_laptop" : "desk_laptop";
+        if (AtDeskWith("focus"))
+            return SpriteLibrary.PropFile(desk + "_laptop") != null ? desk + "_laptop" : "desk_laptop";
+        if (BookAnims.Any(AtDeskWith))
+            return SpriteLibrary.PropFile(desk + "_book") != null ? desk + "_book" : desk;
+        return desk;
     }
+
+    /// <summary>Анимациите на бюрото, при които на него има книга/тефтер.</summary>
+    private static readonly string[] BookAnims = { "draw", "write_sit", "focus_write", "read" };
 
     /// <summary>Седи на бюрото (стигнал е, не е вдигнат) и анимацията е тази (или _tired).</summary>
     private bool AtDeskWith(string anim) =>

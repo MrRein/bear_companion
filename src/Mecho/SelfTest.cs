@@ -3101,8 +3101,13 @@ public sealed partial class PetWindow
             UpdateScene(Now);
             UpdateFurnishings();
             if (deskF.Shown.EndsWith("_laptop")) throw new Exception("рисува, а лаптопът още е на бюрото");
+            if (!deskF.Shown.EndsWith("_book")) throw new Exception("рисува, а на бюрото няма книга (" + deskF.Shown + ")");
             if (deskF.Window is { } dw2 && Math.Abs(_x - (dw2.Bounds.Left + dw2.Bounds.Width / 2 - 8 * PixelSize)) > 1 && _x > Area.Left + HalfWidth + 1)
                 throw new Exception("рисува, а не седи точно зад бюрото");
+            // Мисли (не пише/рисува/работи) – празното бюро.
+            _anim = "think";
+            UpdateFurnishings();
+            if (deskF.Shown.EndsWith("_book") || deskF.Shown.EndsWith("_laptop")) throw new Exception("мисли, а бюрото не е празно (" + deskF.Shown + ")");
             // Без бюро мечо-дорото не пуска focus/draw (няма на какво).
             _save.Owned.Remove(Kitchen.Desk);
             if (FocusAnims.Any(a => a is "focus" or "draw")) throw new Exception("без бюро работи на лаптоп/рисува във въздуха");
