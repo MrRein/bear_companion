@@ -100,7 +100,7 @@ internal sealed class LoadingWindow : Window
 {
     private const int Frames = 11, FrameW = 43, FrameH = 12, Step = 15;
     private readonly Image _bar = new() { SnapsToDevicePixels = true, Stretch = Stretch.Fill };
-    private readonly TextBlock _dots = new() { Width = 30, TextAlignment = TextAlignment.Left };
+    private readonly System.Collections.Generic.List<TextBlock> _dotLayers = new();
     private readonly BitmapSource?[] _frames = new BitmapSource?[Frames];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(0.1) };
     private readonly DateTime _start = DateTime.Now;
@@ -108,7 +108,7 @@ internal sealed class LoadingWindow : Window
 
     internal int ShownFrame { get; private set; } = -1;
     internal double Elapsed => (DateTime.Now - _start).TotalSeconds;
-    internal string Dots => _dots.Text;
+    internal string Dots => _dotLayers.Count > 0 ? _dotLayers[^1].Text : "";
 
     public LoadingWindow(double pixelSize, double seconds)
     {
@@ -135,18 +135,12 @@ internal sealed class LoadingWindow : Window
         _bar.Height = FrameH * px;
         RenderOptions.SetBitmapScalingMode(_bar, BitmapScalingMode.NearestNeighbor);
 
-        var text = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(Ui.Body * 2, 0, 0, 2 * px) };   // отляво място колкото точките – текстът е в средата
-        var label = new TextBlock { Text = "Зареждане на мечки" };
-        foreach (var t in new[] { label, _dots })
-        {
-            t.FontFamily = Ui.GameFont;
-            t.FontSize = Ui.Body * 2;
-            t.FontWeight = FontWeights.Bold;
-            t.Foreground = Ui.Ink;
-        }
-        _dots.Width = Ui.Body * 2;
-        text.Children.Add(label);
-        text.Children.Add(_dots);
+        // Бял текст с тъмен пикселен контур (чете се на всеки тапет), точно над лентата, в средата.
+        double fs = Ui.Body;
+        var text = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(fs * 1.2, 0, 0, 2 * px) };   // отляво място колкото точките
+        text.Children.Add(Outlined("Зареждане на мечки", fs, null));
+        text.Children.Add(Outlined("", fs, _dotLayers));
+        ((FrameworkElement)text.Children[1]).Width = fs * 1.2;
         var stack = new StackPanel();
         stack.Children.Add(text);
         stack.Children.Add(_bar);
@@ -165,11 +159,33 @@ internal sealed class LoadingWindow : Window
         _timer.Start();
     }
 
+    /// <summary>Текст с пикселния шрифт: бял, с тъмен контур от 1 точка на шрифта (8 тъмни копия отдолу).</summary>
+    private static Grid Outlined(string value, double size, System.Collections.Generic.List<TextBlock>? layers)
+    {
+        var g = new Grid();
+        double d = size / 9;   // една точка на Pixeloid
+        var dark = new SolidColorBrush(Color.FromRgb(46, 34, 47));
+        foreach (var (x, y) in new[] { (-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (0, 0) })
+        {
+            bool top = x == 0 && y == 0;
+            var t = new TextBlock
+            {
+                Text = value, FontFamily = Ui.GameFont, FontSize = size, FontWeight = FontWeights.Bold,
+                Foreground = top ? Brushes.White : dark, RenderTransform = new TranslateTransform(x * d, y * d),
+            };
+            TextOptions.SetTextRenderingMode(t, TextRenderingMode.Aliased);
+            g.Children.Add(t);
+            layers?.Add(t);
+        }
+        return g;
+    }
+
     private void Tick()
     {
         double t = (DateTime.Now - _start).TotalSeconds;
         int f = Math.Clamp((int)(t / _seconds * Frames), 0, Frames - 1);
         if (f != ShownFrame) { ShownFrame = f; _bar.Source = _frames[f]; }
-        _dots.Text = new string('.', 1 + (int)(t / 0.5) % 3);   // . .. ... . .. ...
+        string dots = new('.', 1 + (int)(t / 0.5) % 3);   // . .. ... . .. ...
+        foreach (var d in _dotLayers) d.Text = dots;
     }
 }
