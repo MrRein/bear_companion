@@ -144,6 +144,7 @@ internal sealed class LoadingWindow : Window
         var stack = new StackPanel();
         stack.Children.Add(text);
         stack.Children.Add(_bar);
+        stack.Margin = new Thickness(fs / 9 * 2);   // място за контура (иначе горният му ред се отрязва)
         Content = stack;   // само текст с пикселния шрифт точно над лентата, без рамка
 
         _timer.Tick += (_, _) => Tick();
