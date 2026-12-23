@@ -87,7 +87,8 @@ public static class Loot
     public static double RarityWeight(string source, Rarity r) =>
         Math.Max(0, Setting($"рядкост {source} {Rarities.Name(r)}", RarityDefaults.TryGetValue(source, out var d) ? d[(int)r] : 1));
 
-    private static string Category(string code) => code.StartsWith("skin:") ? "skin" : code.Split(':')[0];
+    /// <summary>Видът за тегленето. Пижамите са дрехи (един общ дял и една таблица за рядкост).</summary>
+    private static string Category(string code) => code.StartsWith("skin:") ? "skin" : code.StartsWith("pajama:") ? "cloth" : code.Split(':')[0];
 
     /// <summary>
     /// Тегли едно нещо от източника: само от редовете с тегло &gt; 0, за които available казва „да“.
