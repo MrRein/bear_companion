@@ -1073,7 +1073,7 @@ public sealed partial class PetWindow
             Shot(_menu, "wardrobe_rarity");
         }, 600);
         LoadingWindow? loading = null;
-        await step("първо пускане: „Зареждане на мечоци…“", () =>
+        await step("първо пускане: „Зареждане на мечки…“", () =>
         {
             loading = new LoadingWindow(PixelSize, 1.2);
             loading.Show();

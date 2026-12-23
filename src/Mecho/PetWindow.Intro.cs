@@ -9,7 +9,7 @@ using System.Windows.Threading;
 namespace Mecho;
 
 // Първото пускане (подаръкът): мечокът не просто се появява, а влиза като в сценка.
-// Първо в средата на екрана: лента „Зареждане на мечоци…“ (около 10 с, още докато мечокът се зарежда), после изчезва. Мечокът
+// Първо в средата на екрана: лента „Зареждане на мечки…“ (около 10 с, още докато мечокът се зарежда), после изчезва. Мечокът
 // не наднича (Тут не иска): стои зад десния ръб. 6–7 с след лентата иззад ъгъла (без да се вижда)
 // идва балонче „Ъъъъм. Има ли Патутници тук?“, после „Добре, излизам.“ – и излиза
 // оттам, откъдето бяха балончетата: „А! Здравей, Тут. Аз съм Мечо. Ще бъда твоя
@@ -20,7 +20,7 @@ public sealed partial class PetWindow
     private bool _introPending;   // нов запис: при OnStart вместо поздрав – сценката
     private bool _intro;          // сценката тече (не се скита, не излиза в екрана сам)
 
-    /// <summary>Колко трае лентата „Зареждане на мечоци…“ при първото пускане.</summary>
+    /// <summary>Колко трае лентата „Зареждане на мечки…“ при първото пускане.</summary>
     internal const double LoadSeconds = 10;
 
     /// <summary>Лентата, показана от App веднага при пускане (преди мечокът да се зареди).</summary>
@@ -40,7 +40,7 @@ public sealed partial class PetWindow
         SetIdle();
         UpdateLayoutAndWindow();
 
-        // „Зареждане на мечоци…“ в средата на екрана; 6–7 с след
+        // „Зареждане на мечки…“ в средата на екрана; 6–7 с след
         // лентата първото балонче иззад ръба.
         // Обикновено вече е на екрана (App я показва още преди мечока да се зареди).
         var loading = EarlyLoading ?? new LoadingWindow(PixelSize, LoadSeconds);
@@ -92,7 +92,7 @@ public sealed partial class PetWindow
 }
 
 /// <summary>
-/// „Зареждане на мечоци…“: лентата (assets/ui/loading_bar.png – 11 кадъра един под друг, горе
+/// „Зареждане на мечки…“: лентата (assets/ui/loading_bar.png – 11 кадъра един под друг, горе
 /// пълна, долу празна) се пълни за seconds секунди, точките се редуват „.“, „..“, „...“.
 /// Не взима фокуса и кликовете минават през нея.
 /// </summary>
@@ -121,7 +121,7 @@ internal sealed class LoadingWindow : Window
         ShowActivated = false;
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
-        Title = "Зареждане на мечоци";
+        Title = "Зареждане на мечки";
 
         if (Ui.LoadIcon("loading_bar") is { } strip)
             for (int i = 0; i < Frames; i++)
@@ -130,17 +130,17 @@ internal sealed class LoadingWindow : Window
                 if (y + FrameH <= strip.PixelHeight && FrameW <= strip.PixelWidth)
                     _frames[i] = new CroppedBitmap(strip, new Int32Rect(0, y, FrameW, FrameH));
             }
-        double px = Math.Max(2, pixelSize);
+        double px = Math.Max(6, pixelSize * 2);   // голяма лента (двойно на мечока)
         _bar.Width = FrameW * px;
         _bar.Height = FrameH * px;
         RenderOptions.SetBitmapScalingMode(_bar, BitmapScalingMode.NearestNeighbor);
 
         var text = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(Ui.Body * 2, 0, 0, 2 * px) };   // отляво място колкото точките – текстът е в средата
-        var label = new TextBlock { Text = "Зареждане на мечоци" };
+        var label = new TextBlock { Text = "Зареждане на мечки" };
         foreach (var t in new[] { label, _dots })
         {
             t.FontFamily = Ui.GameFont;
-            t.FontSize = Ui.Body * 1.5;
+            t.FontSize = Ui.Body * 2;
             t.FontWeight = FontWeights.Bold;
             t.Foreground = Ui.Ink;
         }

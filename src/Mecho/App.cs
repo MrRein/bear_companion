@@ -48,7 +48,7 @@ public static class Program
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject as Exception);
         var save = SaveData.Load();
-        // Първо пускане: лентата „Зареждане на мечоци…“ веднага, докато мечокът се зарежда.
+        // Първо пускане: лентата „Зареждане на мечки…“ веднага, докато мечокът се зарежда.
         if (!save.FirstRunDone)
         {
             PetWindow.EarlyLoading = new LoadingWindow(3, PetWindow.LoadSeconds);
