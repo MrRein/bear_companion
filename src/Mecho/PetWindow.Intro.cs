@@ -10,7 +10,7 @@ namespace Mecho;
 
 // Първото пускане (подаръкът): мечокът не просто се появява, а влиза като в сценка.
 // Първо в средата на екрана: лента „Мечо зарежда…“ (около 10 с), после изчезва. Мечокът
-// леко наднича от десния ъгъл и пак се скрива. След 10 с от ъгъла (без да се вижда)
+// не наднича (Тут не иска): стои зад десния ръб. 6–7 с след лентата иззад ъгъла (без да се вижда)
 // идва балонче „Ъъъъм. Има ли Патутници тук?“, после „Добре, излизам.“ – и излиза
 // оттам, откъдето бяха балончетата: „А! Здравей, Тут. Аз съм Мечо. Ще бъда твоя
 // помощник.“ След това – обиколката „Как се живее с Мечо?“.
@@ -23,17 +23,13 @@ public sealed partial class PetWindow
     /// <summary>Колко трае лентата „Мечо зарежда…“ при първото пускане.</summary>
     internal const double LoadSeconds = 10;
 
-    private double _introStart;
-
     private void StartIntro()
     {
         _intro = true;
-        _introStart = Now;
         _peeking = true;
         var area = Area;
         double half = HalfWidth;
         double gone = area.Right + half * 1.3;    // изцяло зад ръба
-        double peek = area.Right + half * 0.55;   // подава се малко
         double inside = area.Right - half * 3;
         _x = gone;
         _y = Ground(area.Bottom);
@@ -46,30 +42,24 @@ public sealed partial class PetWindow
         var loading = new LoadingWindow(PixelSize, LoadSeconds);
         loading.Show();
         Later(LoadSeconds, () => loading.Close());
-        Later(LoadSeconds + 0.5, () => WalkTo(peek, () =>
+        // Без надничане: стои зад ръба, 6–7 с след лентата – първото балонче.
+        Later(LoadSeconds + 6.5, () =>
         {
             _facingLeft = true;
-            Play("idle", length: 1.8, after: () => WalkTo(gone, () =>
+            IntroSay("Ъъъъм. Има ли Патутници тук?", 4);
+            Later(5.5, () =>
             {
-                _facingLeft = true;
-                Later(Math.Max(0.5, LoadSeconds + 6.5 - (Now - _introStart)), () =>
+                IntroSay("Добре, излизам.", 2.5);
+                Later(3, () => WalkTo(inside, () =>
                 {
-                    IntroSay("Ъъъъм. Има ли Патутници тук?", 4);
-                    Later(5.5, () =>
-                    {
-                        IntroSay("Добре, излизам.", 2.5);
-                        Later(3, () => WalkTo(inside, () =>
-                        {
-                            _facingLeft = true;
-                            _peeking = false;
-                            Play("happy");
-                            IntroSay($"А! Здравей, {_save.OwnerName}. Аз съм Мечо. Ще бъда твоя помощник.", 5);
-                            Later(5, EndIntro);
-                        }));
-                    });
-                });
-            }));
-        }));
+                    _facingLeft = true;
+                    _peeking = false;
+                    Play("happy");
+                    IntroSay($"А! Здравей, {_save.OwnerName}. Аз съм Мечо. Ще бъда твоя помощник.", 5);
+                    Later(5, EndIntro);
+                }));
+            });
+        });
         // Резерва: нещо е прекъснало сценката (влачене, падане…) – не остава зад ръба.
         Later(60 + LoadSeconds, () => { if (_intro) EndIntro(); });
     }
