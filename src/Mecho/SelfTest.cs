@@ -1072,6 +1072,24 @@ public sealed partial class PetWindow
             _menu.UpdateLayout();
             Shot(_menu, "wardrobe_rarity");
         }, 600);
+        LoadingWindow? loading = null;
+        await step("първо пускане: „Мечо зарежда…“", () =>
+        {
+            loading = new LoadingWindow(PixelSize, 1.2);
+            loading.Show();
+        }, 700);
+        await step("първо пускане: лентата се пълни, точките се сменят", () =>
+        {
+            var w = loading!;
+            if (Ui.LoadIcon("loading_bar") == null) throw new Exception("няма assets/ui/loading_bar.png");
+            if (w.ShownFrame < 3) throw new Exception("лентата не се пълни (кадър " + w.ShownFrame + ")");
+            if (w.Dots.Length is < 1 or > 3) throw new Exception("точките не са . .. ...");
+            var work = SystemParameters.WorkArea;
+            if (Math.Abs(w.Left + w.ActualWidth / 2 - (work.Left + work.Width / 2)) > 2) throw new Exception("не е в средата на екрана");
+            Shot(w, "loading");
+            w.Close();
+            if (LoadSeconds < 8 || LoadSeconds > 12) throw new Exception("зареждането не е около 10 секунди");
+        }, 100);
         await step("скин на менюто", () =>
         {
             foreach (var t in UiThemes.All)
