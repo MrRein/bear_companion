@@ -9,7 +9,7 @@ using System.Windows.Threading;
 namespace Mecho;
 
 // Първото пускане (подаръкът): мечокът не просто се появява, а влиза като в сценка.
-// Първо в средата на екрана: лента „Мечо зарежда…“ (около 10 с), после изчезва. Мечокът
+// Първо в средата на екрана: лента „Зареждане на мечоци…“ (около 10 с, още докато мечокът се зарежда), после изчезва. Мечокът
 // не наднича (Тут не иска): стои зад десния ръб. 6–7 с след лентата иззад ъгъла (без да се вижда)
 // идва балонче „Ъъъъм. Има ли Патутници тук?“, после „Добре, излизам.“ – и излиза
 // оттам, откъдето бяха балончетата: „А! Здравей, Тут. Аз съм Мечо. Ще бъда твоя
@@ -20,8 +20,11 @@ public sealed partial class PetWindow
     private bool _introPending;   // нов запис: при OnStart вместо поздрав – сценката
     private bool _intro;          // сценката тече (не се скита, не излиза в екрана сам)
 
-    /// <summary>Колко трае лентата „Мечо зарежда…“ при първото пускане.</summary>
+    /// <summary>Колко трае лентата „Зареждане на мечоци…“ при първото пускане.</summary>
     internal const double LoadSeconds = 10;
+
+    /// <summary>Лентата, показана от App веднага при пускане (преди мечокът да се зареди).</summary>
+    internal static LoadingWindow? EarlyLoading;
 
     private void StartIntro()
     {
@@ -37,13 +40,16 @@ public sealed partial class PetWindow
         SetIdle();
         UpdateLayoutAndWindow();
 
-        // „Мечо зарежда…“ в средата на екрана; като свърши – надничането, и 6–7 с след
+        // „Зареждане на мечоци…“ в средата на екрана; 6–7 с след
         // лентата първото балонче иззад ръба.
-        var loading = new LoadingWindow(PixelSize, LoadSeconds);
-        loading.Show();
-        Later(LoadSeconds, () => loading.Close());
+        // Обикновено вече е на екрана (App я показва още преди мечока да се зареди).
+        var loading = EarlyLoading ?? new LoadingWindow(PixelSize, LoadSeconds);
+        EarlyLoading = null;
+        if (!loading.IsVisible) loading.Show();
+        double left = Math.Max(0, LoadSeconds - loading.Elapsed);
+        Later(left, () => loading.Close());
         // Без надничане: стои зад ръба, 6–7 с след лентата – първото балонче.
-        Later(LoadSeconds + 6.5, () =>
+        Later(left + 6.5, () =>
         {
             _facingLeft = true;
             IntroSay("Ъъъъм. Има ли Патутници тук?", 4);
@@ -61,7 +67,7 @@ public sealed partial class PetWindow
             });
         });
         // Резерва: нещо е прекъснало сценката (влачене, падане…) – не остава зад ръба.
-        Later(60 + LoadSeconds, () => { if (_intro) EndIntro(); });
+        Later(60 + left, () => { if (_intro) EndIntro(); });
     }
 
     private bool _introSpeaking;
@@ -86,7 +92,7 @@ public sealed partial class PetWindow
 }
 
 /// <summary>
-/// „Мечо зарежда…“: лентата (assets/ui/loading_bar.png – 11 кадъра един под друг, горе
+/// „Зареждане на мечоци…“: лентата (assets/ui/loading_bar.png – 11 кадъра един под друг, горе
 /// пълна, долу празна) се пълни за seconds секунди, точките се редуват „.“, „..“, „...“.
 /// Не взима фокуса и кликовете минават през нея.
 /// </summary>
@@ -101,6 +107,7 @@ internal sealed class LoadingWindow : Window
     private readonly double _seconds;
 
     internal int ShownFrame { get; private set; } = -1;
+    internal double Elapsed => (DateTime.Now - _start).TotalSeconds;
     internal string Dots => _dots.Text;
 
     public LoadingWindow(double pixelSize, double seconds)
@@ -114,7 +121,7 @@ internal sealed class LoadingWindow : Window
         ShowActivated = false;
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
-        Title = "Мечо зарежда";
+        Title = "Зареждане на мечоци";
 
         if (Ui.LoadIcon("loading_bar") is { } strip)
             for (int i = 0; i < Frames; i++)
@@ -128,8 +135,8 @@ internal sealed class LoadingWindow : Window
         _bar.Height = FrameH * px;
         RenderOptions.SetBitmapScalingMode(_bar, BitmapScalingMode.NearestNeighbor);
 
-        var text = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 3 * px) };
-        var label = new TextBlock { Text = "Мечо зарежда" };
+        var text = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(Ui.Body * 2, 0, 0, 2 * px) };   // отляво място колкото точките – текстът е в средата
+        var label = new TextBlock { Text = "Зареждане на мечоци" };
         foreach (var t in new[] { label, _dots })
         {
             t.FontFamily = Ui.GameFont;
@@ -143,11 +150,7 @@ internal sealed class LoadingWindow : Window
         var stack = new StackPanel();
         stack.Children.Add(text);
         stack.Children.Add(_bar);
-        Content = new Border
-        {
-            Background = Ui.Cream, BorderBrush = Ui.Ink, BorderThickness = new Thickness(px),
-            Padding = new Thickness(5 * px, 4 * px, 5 * px, 5 * px), Child = stack,
-        };
+        Content = stack;   // само текст с пикселния шрифт точно над лентата, без рамка
 
         _timer.Tick += (_, _) => Tick();
         Loaded += (_, _) =>

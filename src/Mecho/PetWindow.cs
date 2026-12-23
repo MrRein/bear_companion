@@ -281,6 +281,7 @@ public sealed partial class PetWindow : Window
             : newDay ? Lines.Greeting(_save.OwnerName)
             : _startAway >= 0.33 ? Lines.GreetingBack(_save.OwnerName)
             : R.Pick("greet.restart", _save.OwnerName);
+        if (!_introPending && EarlyLoading != null) { EarlyLoading.Close(); EarlyLoading = null; }   // няма сценка – и лента няма
         if (_introPending)
         {
             _introPending = false;

@@ -48,6 +48,13 @@ public static class Program
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject as Exception);
         var save = SaveData.Load();
+        // Първо пускане: лентата „Зареждане на мечоци…“ веднага, докато мечокът се зарежда.
+        if (!save.FirstRunDone)
+        {
+            PetWindow.EarlyLoading = new LoadingWindow(3, PetWindow.LoadSeconds);
+            PetWindow.EarlyLoading.Show();
+            app.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, () => { });   // нарисувай я сега
+        }
         var window = new PetWindow(save);
         using var tray = new TrayIcon(window, save);
         // Изключване/излизане от Windows: записва веднага (обикновено записът е отложен с 2 с).
