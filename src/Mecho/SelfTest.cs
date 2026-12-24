@@ -1181,8 +1181,10 @@ public sealed partial class PetWindow
             CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
             if (PajamaDay) throw new Exception("пижамен ден без пижама");
             // Първата пижама – веднага пижамен ден (и сънчо шапчицата с нея).
+            _save.OwnedClothes.Add("pajama_mint");
             if (!FirstPajama(true) || !PajamaDay) throw new Exception("първата пижама не пусна пижамен ден");
             CoreEngine.Bus.Send(new Mecho.Core.EndGameEvent(Mecho.Core.GameEvents.PajamaDay, "тест"));
+            _save.OwnedClothes.Remove("pajama_mint");
             foreach (var k in hadPj) _save.OwnedClothes.Add(k);
             if (!_save.OwnedClothes.Contains("pajama_classic")) _save.OwnedClothes.Add("pajama_classic");
             // Некупена пижама не се облича; купената – да.
