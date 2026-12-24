@@ -1174,12 +1174,23 @@ public sealed partial class PetWindow
                     for (int i = 0; i < 4; i++) _dresser.Frame(_lib, anim, i, night);
                 if (Clothes.Find(p.Top) == null || Clothes.Find(p.Pants) == null) throw new Exception("пижама без дрехи: " + p.Id);
             }
+            // Без нито една пижама: няма пижама вечер, нито пижамен ден (идва с първата).
+            var hadPj = Clothes.PajamaSets.Where(p => _save.OwnedClothes.Contains(p.Key)).Select(p => p.Key).ToList();
+            foreach (var k in hadPj) _save.OwnedClothes.Remove(k);
+            if (Clothes.HasPajama(_save) || Clothes.CurrentPajama(_save) != null || PajamaTime) throw new Exception("пижама без да е отключена");
+            CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
+            if (PajamaDay) throw new Exception("пижамен ден без пижама");
+            // Първата пижама – веднага пижамен ден (и сънчо шапчицата с нея).
+            if (!FirstPajama(true) || !PajamaDay) throw new Exception("първата пижама не пусна пижамен ден");
+            CoreEngine.Bus.Send(new Mecho.Core.EndGameEvent(Mecho.Core.GameEvents.PajamaDay, "тест"));
+            foreach (var k in hadPj) _save.OwnedClothes.Add(k);
+            if (!_save.OwnedClothes.Contains("pajama_classic")) _save.OwnedClothes.Add("pajama_classic");
             // Некупена пижама не се облича; купената – да.
             _save.Pajama = "stars";
             _save.OwnedClothes.Remove("pajama_stars");
-            if (Clothes.CurrentPajama(_save).Id != "classic") throw new Exception("некупена пижама");
+            if (Clothes.CurrentPajama(_save)?.Id != "classic") throw new Exception("некупена пижама");
             _save.OwnedClothes.Add("pajama_stars");
-            if (Clothes.CurrentPajama(_save).Id != "stars") throw new Exception("купената пижама не е сложена");
+            if (Clothes.CurrentPajama(_save)?.Id != "stars") throw new Exception("купената пижама не е сложена");
             _save.Pajama = "classic";
             SetPajamas(false);
             SetPajamas(true);
@@ -3059,7 +3070,7 @@ public sealed partial class PetWindow
         {
             CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
             var outfit = EffectiveOutfit;
-            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save), _save.Nightcap))
+            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save)!, _save.Nightcap))
                 if (!outfit.TryGetValue(slot, out var worn) || worn != id) throw new Exception("в пижамен ден не е по пижама");
             bool cap = _save.Nightcap;
             SetNightcap(false);

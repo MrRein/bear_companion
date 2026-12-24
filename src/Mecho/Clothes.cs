@@ -291,10 +291,11 @@ public static class Clothes
         catch { return C(179, 56, 49); }
     }
 
-    /// <summary>Пижамите (сетове): горнище и долнище, с нощната шапка и пантофите. Първата е безплатна.</summary>
+    /// <summary>Пижамите (сетове): горнище и долнище, с нощната шапка и пантофите. Нито една не е
+    /// отключена от началото – първата (от подарък или магазина) носи и сънчо шапчицата и пижамен ден.</summary>
     public static readonly PajamaSet[] PajamaSets =
     {
-        new("classic", "Синя пижама", 0, "pj_top", "pj_pants"),
+        new("classic", "Синя пижама", 30, "pj_top", "pj_pants"),
         new("pink", "Розова на точки", 30, "pj_pink_top", "pj_pink_pants"),
         new("stars", "Звездна пижама", 38, "pj_stars_top", "pj_stars_pants"),
         new("honey", "Медено каре", 38, "pj_honey_top", "pj_honey_pants"),
@@ -305,10 +306,14 @@ public static class Clothes
 
     public static PajamaSet PajamaById(string? id) => PajamaSets.FirstOrDefault(p => p.Id == id) ?? PajamaSets[0];
 
-    public static bool Owns(SaveData save, PajamaSet p) => p.Price == 0 || save.OwnedClothes.Contains(p.Key);
+    public static bool Owns(SaveData save, PajamaSet p) => save.OwnedClothes.Contains(p.Key);
 
-    /// <summary>Избраната пижама, ако е купена (иначе синята).</summary>
-    public static PajamaSet CurrentPajama(SaveData save) => PajamaById(save.Pajama) is var p && Owns(save, p) ? p : PajamaSets[0];
+    /// <summary>Има ли поне една пижама (без нея – няма пижама вечер, сънчо шапчица и пижамен ден).</summary>
+    public static bool HasPajama(SaveData save) => PajamaSets.Any(p => Owns(save, p));
+
+    /// <summary>Избраната пижама, ако е негова (иначе първата негова; няма – null).</summary>
+    public static PajamaSet? CurrentPajama(SaveData save) =>
+        PajamaById(save.Pajama) is var p && Owns(save, p) ? p : PajamaSets.FirstOrDefault(x => Owns(save, x));
 
     /// <summary>Пижамата като дрехи (слот → дреха), които сменят облеклото вечер; със или без сънчо шапчицата.</summary>
     public static Dictionary<string, string> PajamaOutfit(PajamaSet p, bool nightcap = true)

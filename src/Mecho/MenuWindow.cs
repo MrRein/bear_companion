@@ -3329,6 +3329,7 @@ public sealed class MenuWindow : Window
             ? (_pet.PajamaTime ? "Пижама вечер: вкл. (сега е с пижама)" : "Пижама вечер: вкл.")
             : "Пижама вечер: изкл.");
         SetOn(_pajamaChip, s.PajamasAtNight);
+        _pajamaChip.Visibility = Clothes.HasPajama(s) ? Visibility.Visible : Visibility.Collapsed;   // без пижама – няма какво да се включва
         _model.Source = _pet.Portrait;
 
         _wornList.Children.Clear();
@@ -3379,7 +3380,7 @@ public sealed class MenuWindow : Window
         var clothes = Clothes.Shelves
             .Where(slot => Clothes.All.Any(g => g.SlotId == slot.Id && !g.Hidden && Clothes.Owns(s, g)))
             .Select(slot => (Id: slot.Id, Name: slot.Name, Icon: slot.Icon)).ToList();
-        clothes.Add(("pajamas", "Пижами", "pajama"));   // синята е безплатна, а сънчо шапчицата се слага/маха оттук
+        if (Clothes.HasPajama(s)) clothes.Add(("pajamas", "Пижами", "pajama"));   // с първата пижама идва и сънчо шапчицата (слага/маха се оттук)
         var home = SkinItems(s).Select(id => (Id: id, Name: ((Kitchen.Find(id)?.Icon ?? "") + " " + (Kitchen.Find(id)?.Name ?? id)).Trim(), Icon: "")).ToList();
         var other = new List<(string Id, string Name, string Icon)>();
         if (Backdrops.All.Count(b => Backdrops.Owns(s, b)) > 1) other.Add(("wallpapers", "Тапети", "picture"));

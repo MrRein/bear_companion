@@ -95,7 +95,7 @@ public sealed partial class PetWindow
     {
         get
         {
-            if (!_save.PajamasAtNight) return false;
+            if (!_save.PajamasAtNight || !Clothes.HasPajama(_save)) return false;
             int h = DateTime.Now.Hour;
             return h >= 22 || h < 7 || (IsAsleep && (h >= 20 || h < 9));
         }
@@ -108,13 +108,13 @@ public sealed partial class PetWindow
         {
             // На път към гардероба: още със старите дрехи (сменя ги зад вратата).
             IReadOnlyDictionary<string, string> outfit = (IReadOnlyDictionary<string, string>?)_shownOutfit ?? _save.Outfit;
-            if (!PajamaTime && !PajamaDay) return WithCup(outfit);
+            if (Clothes.CurrentPajama(_save) is not { } pj || (!PajamaTime && !PajamaDay)) return WithCup(outfit);
             var night = new Dictionary<string, string>(outfit);
             night.Remove(Clothes.Glasses.Id);
             night.Remove(Clothes.Neck.Id);
             night.Remove(Clothes.Gloves.Id);
             night.Remove(Clothes.Hat.Id);   // в леглото – само сънчо шапчицата (ако е сложена)
-            foreach (var (slot, id) in Clothes.PajamaOutfit(Clothes.CurrentPajama(_save), _save.Nightcap)) night[slot] = id;
+            foreach (var (slot, id) in Clothes.PajamaOutfit(pj, _save.Nightcap)) night[slot] = id;
             return WithCup(night);
         }
     }
@@ -133,9 +133,18 @@ public sealed partial class PetWindow
     {
         if (Clothes.Owns(_save, p) || _save.Hazelnuts < WithCoupon(p.Price, "cloth")) return;
         _save.Hazelnuts -= PayWithCoupon(p.Price, "cloth");
+        bool first = !Clothes.HasPajama(_save);
         _save.OwnedClothes.Add(p.Key);
         UsePajama(p);
-        Say($"Нова пижама! {p.Name}. Чакам вечерта!", 4);
+        if (!FirstPajama(first)) Say($"Нова пижама! {p.Name}. Чакам вечерта!", 4);
+    }
+
+    /// <summary>Първата пижама (с нея идва и сънчо шапчицата): веднага пижамен ден. true – почна.</summary>
+    internal bool FirstPajama(bool first)
+    {
+        if (!first || PajamaDay) return false;
+        CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
+        return true;
     }
 
     public void UsePajama(PajamaSet p)

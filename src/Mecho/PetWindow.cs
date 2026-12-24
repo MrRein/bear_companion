@@ -191,6 +191,12 @@ public sealed partial class PetWindow : Window
         _sprite.MouseRightButtonUp += OnRightUp;
 
         _introPending = !save.FirstRunDone && !SelfTest.Running;
+        // Синята пижама беше безплатна: старите записи си я запазват (новите почват без пижама).
+        if (!save.PajamaGate)
+        {
+            if (save.FirstRunDone && !save.OwnedClothes.Contains(Clothes.PajamaSets[0].Key)) save.OwnedClothes.Add(Clothes.PajamaSets[0].Key);
+            save.PajamaGate = true;
+        }
         Updater.DevChannel = save.DevUpdates;   // TrayIcon вдига FirstRunDone след нас
         BoxIcon = CurrentBoxIcon;   // голямата награда на проекта: default картинка, после – корицата
         var primary = SystemParameters.WorkArea;

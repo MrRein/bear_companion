@@ -88,7 +88,9 @@ public sealed partial class PetWindow
             case "pajama":
             {
                 var p = Clothes.PajamaSets.First(x => x.Id == id);
+                bool first = !Clothes.HasPajama(_save);
                 _save.OwnedClothes.Add(p.Key);
+                if (first) { _save.Pajama = p.Id; Later(6, () => FirstPajama(true)); }   // след „Получи…“ – пижамен ден
                 return p.Name;
             }
             case "bg":

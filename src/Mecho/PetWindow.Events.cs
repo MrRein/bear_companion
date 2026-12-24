@@ -50,6 +50,10 @@ public partial class PetWindow
             case GameEvents.SickDay:
                 Emote("sad", 4);
                 break;
+            case GameEvents.PajamaDay when !Clothes.HasPajama(_save):
+                // Още няма пижама – няма и пижамен ден (идва с първата пижама).
+                CoreEngine.Bus.Send(new EndGameEvent(GameEvents.PajamaDay, NoPajama));
+                return;
             case GameEvents.Christmas:
             case GameEvents.PajamaDay:
                 Emote("sparkle", 3);
@@ -59,8 +63,11 @@ public partial class PetWindow
         NotifyCare();
     }
 
+    private const string NoPajama = "няма пижама";
+
     private void EventEnded(string id, string reason)
     {
+        if (reason == NoPajama) { NotifyCare(); return; }
         string key = id == GameEvents.SickDay && reason == "лекарство" ? "event.sick_day.cured" : $"event.{id}.end";
         if (reason != "свърши" || id != GameEvents.Butterfly)
             if (R.Has(key) && !IsAsleep) Say(R.Pick(key, _save.OwnerName), 5);
