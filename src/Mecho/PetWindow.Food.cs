@@ -280,7 +280,7 @@ public sealed partial class PetWindow
         _save.Ordered.Remove(upgrade.Id);
         if (!_save.Owned.Contains(upgrade.Id)) _save.Owned.Add(upgrade.Id);
         TodayRec.Bought.Add(upgrade.Name.ToLowerInvariant());
-        LearnDefaultRecipe(upgrade.Id);
+        LearnDefaultRecipe(upgrade.Id, fresh: true);
         // Гардеробът идва с подарък: червена тениска и дънки.
         if (upgrade.Id == Kitchen.Wardrobe)
             foreach (var id in WardrobeBonus)

@@ -374,6 +374,14 @@ public sealed partial class PetWindow
         }
     }
 
+    /// <summary>Първият родител от вида T, за който ok казва „да“.</summary>
+    private static T? FindAncestor<T>(DependencyObject d, Func<T, bool> ok) where T : DependencyObject
+    {
+        for (var p = VisualTreeHelper.GetParent(d); p != null; p = VisualTreeHelper.GetParent(p))
+            if (p is T t && ok(t)) return t;
+        return null;
+    }
+
     /// <summary>Снимка на част (например изскачащо меню).</summary>
     private static void Shot(FrameworkElement v, string name)
     {
@@ -2312,7 +2320,23 @@ public sealed partial class PetWindow
                         throw new Exception("новата рецепта е без значка „НОВО!“");
                 }
             }
-            if (glowTest != null) _save.GlowNew.Remove(glowTest.Id);
+            if (glowTest != null)
+            {
+                // Без светеща рамка; мине ли мишката през плочката – „НОВО!“ изчезва.
+                _menu!.SelfTestPage(MenuWindow.PageFood);
+                _menu.SelfTestSize(false);
+                _menu.UpdateLayout();
+                var badge = FindAll<System.Windows.Controls.TextBlock>(_menu).FirstOrDefault(t => t.Text == "НОВО!");
+                var holder = badge == null ? null : FindAncestor<System.Windows.Controls.Grid>(badge, g => g.Children.Count == 2);
+                if (holder == null) throw new Exception("няма плочка с „НОВО!“");
+                if (FindAll<System.Windows.Shapes.Rectangle>(holder).Any(r => r.Effect != null)) throw new Exception("новата рецепта още свети с рамка");
+                holder.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = UIElement.MouseEnterEvent });
+                if (_save.GlowNew.Contains(glowTest.Id)) throw new Exception("мина с мишката, а „НОВО!“ остана");
+                _save.GlowNew.Remove(glowTest.Id);
+            }
+            // Началните рецепти (портокаловият сок, сандвичът) не са „нови“.
+            LearnOwnedDefaultRecipes();
+            if (_save.GlowNew.Contains("juice_orange")) throw new Exception("портокаловият сок е „НОВО!“ от самото начало");
             // Кутиите от кода трябва да са станали спрайтове boxes/*.png (UiSkin.AutoSkin).
             SelfTest.Log($"  кутии-спрайтове: {UiSkin.AutoCount}");
             foreach (var g in FindAll<System.Windows.Controls.Border>(_menu!).Where(x => x.BorderBrush != null || UiSkin.Get(x) != null).GroupBy(UiSkin.Why).OrderByDescending(g => g.Count()))

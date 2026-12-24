@@ -2492,23 +2492,22 @@ public sealed class MenuWindow : Window
             }
             // Сърчице горе вдясно в картинката: това му се яде.
             var tile = MakeTile(WithShadow(_pet.FoodMenuImage(f)), f.Name, effects, action, locked, why, heart: wishes.Contains(f), artWidth: 120 * U);
-            // Нова рецепта: свети в ярко жълто и има значка „НОВО!“, докато не я сготвиш веднъж.
+            // Нова рецепта: значка „НОВО!“ (без светеща рамка). Минеш ли с мишката през нея –
+            // вече си я видяла: значката и числото на раздела изчезват.
             if (s.GlowNew.Contains(f.Id))
             {
                 var holder = new Grid { Margin = tile.Margin };
                 tile.Margin = new Thickness(0);
-                // Ярко жълто сияние: плътно жълто зад плочката (подава се от всички страни и в
-                // изрязаните пикселни ъгли) и мека жълта сянка около него.
-                var yellow = Color.FromRgb(255, 221, 0);
-                holder.Children.Add(new System.Windows.Shapes.Rectangle
-                {
-                    Fill = new SolidColorBrush(yellow), Margin = new Thickness(-4 * U), IsHitTestVisible = false,
-                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = yellow, BlurRadius = 20 * U, ShadowDepth = 0, Opacity = 1 },
-                });
                 holder.Children.Add(tile);
-                holder.Children.Add(NewBadge());
-                // Над съседните плочки – иначе те покриват сиянието отдясно и отдолу.
-                Panel.SetZIndex(holder, 1);
+                var badge = NewBadge();
+                holder.Children.Add(badge);
+                string id = f.Id;
+                holder.MouseEnter += (_, _) =>
+                {
+                    if (!s.GlowNew.Remove(id)) return;
+                    badge.Visibility = Visibility.Collapsed;
+                    _pet.Persist();   // числото на раздела се смята наново при следващото опресняване на менюто
+                };
                 grid.Children.Add(holder);
             }
             else grid.Children.Add(tile);

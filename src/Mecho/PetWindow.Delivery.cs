@@ -243,13 +243,15 @@ public sealed partial class PetWindow
     }
 
     /// <summary>Купен уред идва със своята първа рецепта (каничката – с портокаловия сок от самото начало).</summary>
-    private void LearnDefaultRecipe(string tool)
+    private void LearnDefaultRecipe(string tool, bool fresh = false)
     {
         if (Kitchen.DefaultRecipe(tool) is not { } id) return;
         var food = Kitchen.Foods.FirstOrDefault(f => f.Id == id);
         if (food == null || Kitchen.HasRecipe(food, _save)) return;
         _save.Owned.Add(Kitchen.RecipeId(food));
-        if (_save.FirstRunDone && tool != Kitchen.Table) _save.GlowNew.Add(food.Id);   // нов уред – новата му рецепта свети
+        // „НОВО!“ – само за рецептата на току-що получен уред (не за началните: соковете/сандвича
+        // от самото начало и рецептите на стари записи при пускане).
+        if (fresh && tool != Kitchen.Table && tool != Kitchen.Jug) _save.GlowNew.Add(food.Id);
         // Ако тъкмо събираше страници за нея, почва следващата.
         if (_save.NextRecipe == id)
         {
