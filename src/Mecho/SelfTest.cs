@@ -3163,6 +3163,21 @@ public sealed partial class PetWindow
             if (!deskF.Shown.EndsWith("_book")) throw new Exception("рисува, а на бюрото няма книга (" + deskF.Shown + ")");
             if (deskF.Window is { } dw2 && Math.Abs(_x - (dw2.Bounds.Left + dw2.Bounds.Width / 2 - 8 * PixelSize)) > 1 && _x > Area.Left + HalfWidth + 1)
                 throw new Exception("рисува, а не седи точно зад бюрото");
+            // Без самопроверъчния пряк път: смяната лаптоп ↔ книга не го вдига да върви (иначе
+            // върви–сяда–върви всеки кадър и анимациите трепкат).
+            InstantModes = false;
+            try
+            {
+                foreach (var an in new[] { "focus", "draw", "read", "focus", "think", "draw", "focus" })
+                {
+                    _anim = an;
+                    for (int i = 0; i < 3; i++) FollowSceneAnchor(Scenes.Desk, 1 / 30.0);
+                    if (_anchorWalk || _anim.StartsWith("walk")) throw new Exception("на бюрото: смяна към " + an + " го вдигна да върви (трепкане)");
+                    if (deskF.Window is { } dw4 && Math.Abs(_x - (dw4.Bounds.Left + dw4.Bounds.Width / 2 - DeskSeatOffset)) > 0.5 && _x > Area.Left + HalfWidth + 1)
+                        throw new Exception("на бюрото: при " + an + " не е на мястото си");
+                }
+            }
+            finally { InstantModes = true; }
             // Мисли (не пише/рисува/работи) – празното бюро.
             _anim = "think";
             UpdateFurnishings();

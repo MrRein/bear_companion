@@ -99,7 +99,10 @@ public sealed partial class PetWindow
         string item = _scene == Scenes.Focus ? _focusItem ?? Kitchen.Desk : _scene.Unlock ?? Kitchen.Desk;
         if (item == Kitchen.Computer) return "_computer";
         if (item == Kitchen.BoardGame) return "_boardgame";
-        string a = _anim.EndsWith("_tired") ? _anim[..^6] : _anim;
+        // Докато върви към бюрото – видът за анимацията, с която ще седне. Иначе мястото зад
+        // бюрото подскача (празно ↔ лаптоп са на 2 пиксела) и той почва да върви–сяда–върви.
+        string anim = _anchorWalk || _anim.StartsWith("walk") ? SceneAnim(_scene) : _anim;
+        string a = anim.EndsWith("_tired") ? anim[..^6] : anim;
         if (a == "focus") return "_laptop";
         if (BookAnims.Contains(a)) return "_book";
         return "";

@@ -129,8 +129,11 @@ public sealed partial class PetWindow
         }
         // Достатъчно близо е – прави си нещото; иначе отива точно до мястото
         // (до мебелта – точно на мястото си, за да пасне на столчето/дивана).
+        // Седнал на бюрото: смяната на анимацията (лаптоп ↔ книга) мести мястото с до 4 пиксела –
+        // това не е „далече“; само го премества точно (долу), без да тръгва да върви.
+        bool seatedAtDesk = a.Kind == Kitchen.Desk && !_anchorWalk;
         bool near = a.Kind == "plant" ? Math.Abs(_x - spot) <= SpriteWidth * 0.35
-            : furniture ? Math.Abs(_x - spot) <= PixelSize * 2
+            : furniture ? Math.Abs(_x - spot) <= PixelSize * (seatedAtDesk ? 4.5 : 2)
             : NearAnchor(a);
         if (!_anchorWalk && near)
         {
