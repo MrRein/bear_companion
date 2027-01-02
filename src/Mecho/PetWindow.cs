@@ -454,6 +454,8 @@ public sealed partial class PetWindow : Window
             P("подреждане");
         }
 
+        UpdateRemoteChat(now);
+
         if (now > _nextUpdateCheck)
         {
             _nextUpdateCheck = now + 6 * 3600;

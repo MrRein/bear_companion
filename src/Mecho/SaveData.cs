@@ -35,7 +35,10 @@ public sealed class SaveData
     /// <summary>Къде са били прозорчетата (проектът, задачите…) последно: ключ → [ляво, горе].</summary>
     public Dictionary<string, double[]> FloatPlaces { get; set; } = new();
     public bool FirstRunDone { get; set; }
-    public bool PajamaGate { get; set; }                         // пижамите вече не са безплатни: стар запис получи синята веднъж
+    public bool PajamaGate { get; set; }
+    public string RemoteTopic { get; set; } = "";                // тайните съобщения (RemoteChat): канал в ntfy.sh
+    public string RemoteKey { get; set; } = "";                  // … и ключът (AES-GCM)
+    public string RemoteSince { get; set; } = "";                // id на последното казано съобщение                         // пижамите вече не са безплатни: стар запис получи синята веднъж
     public bool TutorialDone { get; set; }                       // обиколката „Как се живее с Мечо?“ е показана
     public HashSet<string> GlowNew { get; set; } = new();        // нови рецепти (id на храната): светят в „Храна“ със значка „НОВО!“, докато не ги сготвиш
     public DateTime LastSeen { get; set; }

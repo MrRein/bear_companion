@@ -773,6 +773,9 @@ public sealed partial class PetWindow
             Persist();
             Say(_save.DevUpdates ? "Dev ъпдейти: ВКЛ. – взимам и тестовите версии." : "Dev ъпдейти: ИЗКЛ. – само официалните.", 5);
         });
+        yield return (misc, "Тайни съобщения: нова връзка (линкът – в клипборда)", () => NewRemoteLink());
+        yield return (misc, "Тайни съобщения: копирай линка пак", () => CopyRemoteLink());
+        yield return (misc, "Тайни съобщения: спри", () => StopRemote());
         yield return (misc, "Сценка при първо пускане", () => { _save.TutorialDone = false; StartIntro(); });
         yield return (misc, "Скрий / покажи всички рисунки", () => SetDrawingsHidden(!DrawingsHidden));
         yield return (misc, "Магазин: днешният лимит е изчерпан", () => { TodayRec.UpgradesBought = UpgradeLimitToday; NotifyCare(); });

@@ -3068,6 +3068,51 @@ public sealed partial class PetWindow
             if (IsSick || Kitchen.CanCook(med, _save)) throw new Exception("лекарството не го излекува");
             HideBubble();
         }, 300);
+        await step("тайни съобщения: криптиране, въпрос с поле, отговорът стига до страницата", () =>
+        {
+            string key = RemoteChat.NewKey(), topic = RemoteChat.NewTopic();
+            string enc = RemoteChat.Encrypt(key, "{\"text\":\"Здрасти, Тут! 🐻\"}");
+            if (RemoteChat.Decrypt(key, enc) != "{\"text\":\"Здрасти, Тут! 🐻\"}") throw new Exception("криптирането не се връща същото");
+            if (RemoteChat.Decrypt(RemoteChat.NewKey(), enc) != null) throw new Exception("чужд ключ разкрива съобщението");
+            if (enc.Contains("Тут")) throw new Exception("текстът се вижда в криптираното");
+            var sent = new List<(string Topic, string Json)>();
+            RemoteChat.SendHook = (t, j) => sent.Add((t, j));
+            var (oldT, oldK, oldS) = (_save.RemoteTopic, _save.RemoteKey, _save.RemoteSince);
+            try
+            {
+                (_save.RemoteTopic, _save.RemoteKey) = (topic, key);
+                _chat?.Hide();
+                SayRemote(("msg1", "Какво правиш днес?"));
+                if (!ChatIsOpen) throw new Exception("съобщението не е казано");
+                if (_save.RemoteSince != "msg1") throw new Exception("казаното не е запомнено");
+                if (!sent.Any(x => x.Json.Contains("\"seen\"") && x.Topic == topic + "b")) throw new Exception("страницата не разбира, че е казано");
+                var box = FindAll<System.Windows.Controls.TextBox>(_chat!).FirstOrDefault(b => b.IsVisible) ?? throw new Exception("няма поле за отговор");
+                box.Text = "Рисувам!";
+                box.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(box)!, 0, System.Windows.Input.Key.Enter)
+                    { RoutedEvent = System.Windows.Input.Keyboard.KeyDownEvent });
+                if (!sent.Any(x => x.Json.Contains("Рисувам!") && x.Json.Contains("reply") && x.Json.Contains("Какво правиш днес?"))) throw new Exception("отговорът не стигна до страницата");
+                if (ChatIsOpen) throw new Exception("след отговора въпросът остана отворен");
+            }
+            finally
+            {
+                RemoteChat.SendHook = null;
+                (_save.RemoteTopic, _save.RemoteKey, _save.RemoteSince) = (oldT, oldK, oldS);
+                _chat?.Hide();
+            }
+        }, 300);
+        await step("тайни съобщения: истински път през ntfy.sh (само предупреждение)", () =>
+        {
+            string key = RemoteChat.NewKey(), topic = RemoteChat.NewTopic();
+            try
+            {
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+                var body = new System.Net.Http.StringContent(RemoteChat.Encrypt(key, "{\"text\":\"проба\"}"));
+                http.PostAsync(RemoteChat.Server + topic + "a", body).GetAwaiter().GetResult().EnsureSuccessStatusCode();
+                var got = RemoteChat.Poll(topic, key, "all").GetAwaiter().GetResult();
+                SelfTest.Log(got.Any(m => m.Text == "проба") ? "  ntfy.sh: съобщението мина и се разкри" : "  ПРЕДУПРЕЖДЕНИЕ: ntfy.sh не върна съобщението");
+            }
+            catch (Exception ex) { SelfTest.Log("  ПРЕДУПРЕЖДЕНИЕ: ntfy.sh не се стигна: " + ex.Message); }
+        }, 100);
         await step("събития: пижамен ден – по пижама и денем", () =>
         {
             CoreEngine.Bus.Send(new Mecho.Core.StartGameEvent(Mecho.Core.GameEvents.PajamaDay, Force: true));
